@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1517">
+<title>Plaza Mitre 3D</title>
+<meta name="description" content="Recreación 3D en tiempo real de la Plaza Mitre de San Fernando (Buenos Aires) sobre datos reales de OpenStreetMap: comercios, iglesia, municipio, tránsito, vecinos y dos personajes del barrio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f3f0e7;--muted:#a3aea8;--glass:rgba(13,20,22,.74);--glass2:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--accent:#e7c37b;--mudo:#ff8a3d;--horm:#7fd3ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1416;color:var(--ink);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%!important;height:100%!important;touch-action:none;outline:none}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 9px 4px 7px;border-radius:99px;background:rgba(10,16,18,.78);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);display:flex;align-items:center;gap:6px;will-change:transform}
+.tag i{width:8px;height:8px;border-radius:9px;display:inline-block}
+.tag small{font-weight:600;color:var(--muted);letter-spacing:0}
+.bubble{position:absolute;left:0;top:0;transform:translate(-50%,-100%);max-width:240px;white-space:normal;font-size:12.5px;line-height:1.35;padding:8px 11px;border-radius:13px;background:#fbf8f0;color:#1d2321;box-shadow:0 6px 22px rgba(0,0,0,.35);font-weight:600;will-change:transform}
+.bubble:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fbf8f0}
+.bubble.gesture{background:#2a2016;color:#ffd7b5;font-style:italic;font-weight:500;border:1px solid #ff8a3d66}
+.bubble.gesture:after{border-top-color:#2a2016}
+.bubble.npc{background:#e9eef0;color:#27302f;font-weight:500}
+.bubble.npc:after{border-top-color:#e9eef0}
+.bubble.horm{background:#eaf7ff;color:#0f2733;border:1px solid #7fd3ff88}
+.bubble.horm:after{border-top-color:#eaf7ff}
+#loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1d2a2c,#0b1112 70%);transition:opacity .8s}
+#loader.done{opacity:0;pointer-events:none}
+.ld{width:min(380px,82vw);text-align:center}
+.ld h2{font-family:Fraunces,Georgia,serif;font-size:44px;margin:0 0 4px;letter-spacing:-.02em;font-weight:800}
+.ld h2 em{color:var(--accent);font-style:normal}
+.ld p{margin:0 0 22px;color:var(--muted);font-size:13px}
+.ld .bar{height:3px;background:#ffffff18;border-radius:3px;overflow:hidden}
+.ld .bar i{display:block;height:100%;width:2%;background:linear-gradient(90deg,#e7c37b,#f6e2b4);transition:width .3s}
+.ld small{display:block;margin-top:12px;color:#7f8b86;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.top{position:fixed;z-index:6;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{display:flex;gap:11px;align-items:center}
+.mark{width:38px;height:38px;border-radius:11px;background:var(--accent);color:#1d1a12;display:grid;place-items:center;font-weight:900;font-size:14px;letter-spacing:-.04em;box-shadow:0 6px 20px #0005}
+.brand b{display:block;font-size:12px;letter-spacing:.2em}
+.brand span{display:block;font-size:10px;color:#d8ddd6b0;letter-spacing:.12em;margin-top:3px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);font-size:11.5px;font-weight:700;letter-spacing:.02em;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#ffffff40}
+.btn.on{background:var(--accent);color:#1b1810;border-color:var(--accent)}
+.panel{position:fixed;z-index:6;left:16px;top:70px;bottom:16px;width:340px;overflow:auto;scrollbar-width:thin;padding:20px 18px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);box-shadow:0 20px 60px #0007;transition:transform .3s,opacity .3s}
+.panel.hide{transform:translateX(-110%);opacity:0;pointer-events:none}
+.kick{font-size:10px;font-weight:800;letter-spacing:.22em;color:var(--accent)}
+.panel h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:38px;line-height:1;margin:10px 0 8px;letter-spacing:-.02em}
+.panel h1 em{font-style:normal;color:var(--accent)}
+.lead{font-size:12.5px;line-height:1.6;color:#c3ccc6;margin:0 0 6px}
+.grp{margin-top:18px}
+.eb{font-size:10px;font-weight:800;letter-spacing:.16em;color:#aab6af;margin-bottom:8px;text-transform:uppercase}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:#00000038;border:1px solid #ffffff0d}
+.seg.s4{grid-template-columns:repeat(4,1fr)}
+.seg button{border:0;background:transparent;padding:9px 4px;border-radius:9px;font-size:11.5px;font-weight:700;color:#b9c4be}
+.seg button.on{background:#f1ecdf;color:#1b211f}
+.char{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:11px;border-radius:14px;background:var(--glass2);border:1px solid #ffffff12;margin-bottom:8px}
+.av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:15px;color:#141414}
+.av.m{background:linear-gradient(140deg,#ffb067,#ff7a2c)}
+.av.h{background:linear-gradient(140deg,#ffffff,#9ad9ff)}
+.char b{font-size:13.5px;display:block}
+.char .role{font-size:10.5px;color:var(--muted);display:block;margin-top:2px}
+.char .st{font-size:11px;color:#e9e2cf;display:block;margin-top:5px;min-height:14px}
+.char .k{font-size:10.5px;color:#9fb0a7;display:block;margin-top:3px}
+.char .k em{font-style:normal;color:var(--accent);font-weight:800}
+.char button{border:1px solid #ffffff26;background:#ffffff10;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800}
+.char button.on{background:var(--accent);color:#1a170f;border-color:var(--accent)}
+.spots{display:grid;gap:4px}
+.spot{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:11px;border:1px solid transparent;background:transparent;text-align:left;width:100%}
+.spot:hover{background:#ffffff0d;border-color:#ffffff14}
+.spot .n{width:26px;height:26px;border-radius:8px;border:1px solid #e7c37b55;color:var(--accent);font-size:10.5px;display:grid;place-items:center;flex-shrink:0}
+.spot b{font-size:12.5px;display:block}
+.spot span{font-size:10.5px;color:var(--muted)}
+.note{font-size:10.5px;line-height:1.55;color:#84928b;margin:18px 0 0}
+.note b{color:#b9c4be}
+#ptoggle{position:fixed;z-index:7;left:16px;bottom:16px;display:none}
+.mapbox{position:fixed;z-index:6;right:16px;top:70px;width:236px;padding:12px;border-radius:18px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:0 16px 50px #0006}
+.mh{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;letter-spacing:.14em;margin-bottom:9px}
+.mh b:before{content:'';display:inline-block;width:7px;height:7px;border-radius:9px;background:#7fe08f;box-shadow:0 0 8px #7fe08f;margin-right:6px;vertical-align:1px}
+.mh span{color:var(--muted);letter-spacing:.02em;font-weight:600}
+#minimap{width:100%;aspect-ratio:1;display:block;border-radius:11px;cursor:crosshair}
+.mf{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:#c9d1cc;margin-top:8px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:9px;margin-right:4px;vertical-align:-1px}
+.hint{position:fixed;z-index:5;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:9px 14px;border-radius:13px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);font-size:11px;color:#dfe5e0;white-space:nowrap}
+.key{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;border:1px solid #ffffff38;font-size:10px;font-weight:800}
+.sep{width:1px;height:16px;background:#ffffff26}
+.attr{position:fixed;z-index:5;right:16px;bottom:16px;font-size:10px;color:#ffffffb0;background:#0008;padding:3px 7px;border-radius:6px}
+.attr a{color:inherit}
+#prompt{position:fixed;z-index:12;left:50%;bottom:74px;transform:translateX(-50%);width:min(440px,92vw);padding:14px 16px;border-radius:16px;background:rgba(10,24,32,.92);border:1px solid #7fd3ff66;box-shadow:0 18px 50px #000a;backdrop-filter:blur(14px);transition:opacity .25s,transform .25s}
+#prompt.hidden{opacity:0;pointer-events:none;transform:translate(-50%,12px)}
+#prompt p{margin:0 0 11px;font-size:13px;line-height:1.5}
+#prompt p b{color:var(--horm)}
+#prompt div{display:flex;gap:8px}
+#prompt button{flex:1;height:38px;border-radius:10px;border:1px solid #ffffff2a;background:#ffffff10;font-weight:800;font-size:12px}
+#prompt button.pri{background:var(--horm);color:#082230;border-color:var(--horm)}
+#toast{position:fixed;z-index:20;left:50%;top:72px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:#132022ee;border:1px solid #ffffff22;font-size:12px;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.show{opacity:1}
+.pad{position:fixed;z-index:7;right:16px;bottom:40px;display:none;gap:6px;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px)}
+.pad button{border-radius:12px;border:1px solid #ffffff33;background:var(--glass);font-size:18px;font-weight:800;touch-action:none}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+@media (pointer:coarse),(max-width:900px){body.walk .pad{display:grid}}
+body.imm .panel,body.imm .mapbox,body.imm .hint{display:none}
+#fatal{display:none;position:fixed;inset:0;z-index:60;place-items:center;background:#0d1416;padding:30px;text-align:center}
+@media (max-width:900px){.panel{width:300px}.mapbox{width:180px}.hint{display:none}}
+@media (max-width:700px){
+ .panel{top:64px;left:10px;right:10px;width:auto;bottom:auto;max-height:62vh}
+ .panel.hide{transform:translateY(-120%)}
+ #ptoggle{display:inline-flex}
+ .mapbox{top:auto;bottom:34px;right:10px;width:132px;padding:7px}
+ .mapbox .mf,.mapbox .legend,.mh span{display:none}
+ .actions .btn.opt{display:none}
+ .brand span{display:none}
+ body.walk .mapbox{display:none}
+ .top{padding:12px 10px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="labels"></div>
+<div id="loader"><div class="ld"><h2>Plaza <em>Mitre</em></h2><p>San Fernando · Buenos Aires</p><div class="bar"><i id="ldBar"></i></div><small id="ldText">Cargando motor 3D…</small></div></div>
+<div id="fatal"><div><h2>No se pudo iniciar el 3D</h2><p>Abrí el archivo con Chrome o Edge actualizados y con aceleración por hardware activada. Hace falta internet para descargar Three.js y los modelos de personas.</p></div></div>
+<header class="top">
+ <div class="brand"><div class="mark">SF</div><div><b>PLAZA MITRE</b><span>SAN FERNANDO · BUENOS AIRES</span></div></div>
+ <div class="actions">
+  <button class="btn opt" id="bImm" title="Ocultar paneles (H)">Inmersivo</button>
+  <button class="btn opt" id="bSnd" title="Sonido ambiente sintetizado">Sonido</button>
+  <button class="btn opt" id="bShot" title="Guardar captura PNG">Captura</button>
+  <button class="btn" id="bFull" title="Pantalla completa">Pantalla</button>
+ </div>
+</header>
+<aside class="panel" id="panel">
+ <div class="kick">MAPA REAL · TIEMPO REAL</div>
+ <h1>Plaza <em>Mitre.</em></h1>
+ <p class="lead">Trazado, edificios y comercios tomados de OpenStreetMap: la plaza girada como en el mapa, la Parroquia Aránzazu sobre Constitución, la Municipalidad sobre Madero, el tránsito en el sentido real de cada calle.</p>
+ <div class="grp"><div class="eb">Cómo recorrer</div>
+  <div class="seg" id="segMode"><button data-m="orbit" class="on">Vista libre</button><button data-m="walk">Caminar</button><button data-m="cine">Cine</button></div></div>
+ <div class="grp"><div class="eb">Hora del día</div>
+  <div class="seg s4" id="segTime"><button data-t="manana">Mañana</button><button data-t="mediodia" class="on">Mediodía</button><button data-t="tarde">Tarde</button><button data-t="noche">Noche</button></div></div>
+ <div class="grp"><div class="eb">Personajes del barrio</div>
+  <div class="char"><div class="av m">M</div><div><b>El Mudo</b><span class="role">Cuidacoches · Constitución, frente a la iglesia</span><span class="st" id="stMudo">Llegando a su cuadra</span><span class="k"><em id="kMudo">0</em> monedas · <em id="pMudo">0</em> autos acomodados</span></div><button data-follow="mudo">Seguir</button></div>
+  <div class="char"><div class="av h">H</div><div><b>El Hormiga</b><span class="role">En situación de calle · pide monedas en la plaza</span><span class="st" id="stHorm">Dando vueltas</span><span class="k"><em id="kHorm">0</em> monedas · <em id="aHorm">0</em> pedidos</span></div><button data-follow="horm">Seguir</button></div>
+ </div>
+ <div class="grp"><div class="eb">Lugares</div><div class="spots" id="spots"></div></div>
+ <div class="grp"><div class="eb">Calidad gráfica</div>
+  <div class="seg" id="segQ"><button data-q="media">Media</button><button data-q="alta" class="on">Alta</button><button data-q="ultra">Ultra</button></div></div>
+ <p class="note"><b>Qué es real:</b> forma y giro de la plaza, sus senderos y los 18 bancos de piedra; la planta de cada edificio mapeado; los nombres y la ubicación de los comercios y bancos; el sentido de circulación y el solado de cada calle (todo de OpenStreetMap). <b>Qué es interpretación:</b> alturas y fachadas (OSM casi no tiene pisos cargados), los edificios donde el mapa tiene huecos, los colores de los carteles, el monumento y la arboleda. Las personas son modelos 3D genéricos.</p>
+</aside>
+<button class="btn" id="ptoggle">Panel</button>
+<section class="mapbox" id="mapbox">
+ <div class="mh"><b>EN VIVO</b><span id="live">—</span></div>
+ <canvas id="minimap" width="440" height="440" title="Hacé clic para mirar ese punto"></canvas>
+ <div class="legend"><span><i style="background:#ff8a3d"></i>Mudo</span><span><i style="background:#7fd3ff"></i>Hormiga</span><span><i style="background:#f2efe6"></i>Autos</span><span><i style="background:#c9a86a"></i>Vecinos</span></div>
+ <div class="mf"><span>Norte arriba</span><span id="fps"></span></div>
+</section>
+<div class="hint" id="hint"><span class="key">Arrastrar</span><span>girar</span><span class="sep"></span><span class="key">Rueda</span><span>zoom</span><span class="sep"></span><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span>mover</span><span class="sep"></span><span class="key">M</span><span>caminar</span><span class="sep"></span><span class="key">L</span><span>etiquetas</span></div>
+<div class="attr">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a></div>
+<div id="prompt" class="hidden"><p><b>El Hormiga</b> se te arrima: <i id="promptText"></i></p><div><button class="pri" id="pGive">Darle una moneda</button><button id="pNo">"No tengo, disculpá"</button></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="pad" id="pad"><button class="u" data-k="w">↑</button><button class="l" data-k="a">←</button><button class="d" data-k="s">↓</button><button class="r" data-k="d">→</button></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

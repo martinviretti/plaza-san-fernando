@@ -1,0 +1,17 @@
+{
+  "name": "plaza-san-fernando",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Plaza Mitre de San Fernando (Buenos Aires) en 3D, en tiempo real, con fidelidad de Street View y camino a juego con roles.",
+  "type": "module",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "lint": "node tools/qa/lint.mjs --all",
+    "smoke": "node tools/qa/smoke.mjs",
+    "shots": "node tools/qa/shots.mjs",
+    "sv": "node tools/streetview/capture.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.49.1"
+  }
+}

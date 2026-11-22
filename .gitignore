@@ -1,0 +1,10 @@
+node_modules/
+# Imágenes de Google Street View: solo referencia local, no se publican (términos de uso de Google)
+refs/streetview/*.png
+refs/streetview/*.jpg
+# Salidas de QA
+qa/out/
+# Versiones viejas (el historial queda en git)
+archive/
+.claude/settings.local.json
+*.log

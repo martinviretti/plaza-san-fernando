@@ -1,0 +1,13 @@
+[
+ { "id": "G001", "area": "entorno", "sev": 3, "status": "open", "owner": "modelador", "title": "Los árboles de la plaza son casi todos plátanos grandes; la escena mezcla tipas, jacarandás y palmeras", "evidence": ["pz_n1", "pz_b1", "pz_b3", "pz_r1"] },
+ { "id": "G002", "area": "entorno", "sev": 2, "status": "open", "owner": "modelador", "title": "Arbustos sueltos apoyados sobre las baldosas cerca del círculo central que no existen", "evidence": ["pz_m1", "pz_c3"] },
+ { "id": "G003", "area": "entorno", "sev": 2, "status": "open", "owner": "modelador", "title": "Faltan las rejas bajas verde oscuro alrededor de los canteros de pasto", "evidence": ["pz_n1"] },
+ { "id": "G004", "area": "vida", "sev": 2, "status": "open", "owner": "modelador", "title": "No hay colectivos; por Madero pasa uno verde y blanco", "evidence": ["pz_b3"] },
+ { "id": "G005", "area": "fachadas", "sev": 2, "status": "open", "owner": "modelador", "title": "Esquina Madero y 3 de Febrero aproximada: falta foto buena (esq_mf, esq_mc fallaron)", "evidence": ["mad_36"] },
+ { "id": "G006", "area": "vehiculos", "sev": 2, "status": "open", "owner": "modelador", "title": "Autos genéricos: faltan modelos comunes en Argentina (Gol, Cronos, 208, Hilux, Kangoo) y patrulleros municipales", "evidence": ["pz_f1", "mad_0"] },
+ { "id": "G007", "area": "arte", "sev": 3, "status": "open", "owner": "director-arte", "title": "Materiales planos: faltan texturas PBR reales (revoque, ladrillo, baldosa, asfalto con normal y roughness)", "evidence": [] },
+ { "id": "G008", "area": "arte", "sev": 3, "status": "open", "owner": "director-arte", "title": "Iluminación: falta cielo HDRI, oclusión ambiental (SSAO/GTAO) y sombras de contacto", "evidence": [] },
+ { "id": "G009", "area": "arquitectura", "sev": 2, "status": "open", "owner": "modelador", "title": "src/main.js tiene 215 KB: pasar fachadas a fichas en data/facades/*.json y separar módulos (core, world, buildings, people, traffic)", "evidence": [] },
+ { "id": "G010", "area": "fachadas", "sev": 1, "status": "open", "owner": "modelador", "title": "Toldos rayados se ven como una línea fina desde lejos", "evidence": ["con_36"] },
+ { "id": "G011", "area": "juego", "sev": 1, "status": "open", "owner": "disenador-juego", "title": "Definir el sistema de roles (fichas en data/roles) y el primer rol jugable: cuidacoches", "evidence": [] }
+]

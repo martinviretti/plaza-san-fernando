@@ -1,0 +1,6 @@
+{
+ "_nota": "Presupuesto medido con tools/qa/shots.mjs en la notebook de referencia (Intel integrado, calidad Media). Una mejora que lo supere se rechaza o se compensa.",
+ "maxAvgMs": 33,
+ "maxDrawCalls": 900,
+ "maxLoadSec": 70
+}

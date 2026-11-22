@@ -1,0 +1,21 @@
+# Aprendizajes
+
+Lo que costó descubrir. **Todo agente lo lee antes de empezar** y suma una línea cuando resuelve algo que le hizo perder tiempo. Formato: fecha · tema · qué pasó · qué hacer.
+
+## Street View
+- 2026-11-21 · URL directa · Abrir un panorama por URL (`!3m...`) sale en negro. · Abrir el mapa a zoom 19 y arrastrar el muñequito (`tools/streetview/capture.mjs`).
+- 2026-11-21 · agent-browser · Se colgaba y dejaba el mouse "apretado" entre comandos. · Usar playwright-core con `channel: 'chrome'` (sin descargar navegadores).
+- 2026-11-22 · muñequito · El botón aparece recién al mover el mouse sobre el mapa. · Mover el mouse antes de buscar `button[aria-label*="Street View"]`.
+- 2026-11-22 · capturas borrosas · Los panoramas de 2017 (adentro de la plaza) tardan en cargar en alta. · Esperar 14 s antes del screenshot.
+- 2026-11-22 · posición · La cámara "salta" al panorama más cercano, que puede estar a varios metros del punto pedido. · Usar la posición real que queda en `refs/streetview/index.json` (campo `camera`), no el objetivo.
+- 2026-11-22 · cobertura · Sobre Sarmiento y Constitución casi solo hay panoramas de feb 2017 desde el sendero de la plaza. · Desconfiar de comercios que pudieron cambiar (HSBC pasó a Galicia Más).
+
+## Escena
+- 2026-11-20 · retargeting · `Skeleton.pose()` rompe huesos cuyo padre no es Bone. · Guardar y restaurar la pose de reposo a mano.
+- 2026-11-22 · pestaña oculta · Con el panel de vista previa oculto, Chrome frena los timers y la carga parece colgada en "Parroquia Aránzazu". · No es un bug: usar `tools/qa/*` (lanzan Chrome sin throttling) o mostrar el panel.
+- 2026-11-22 · carteles · Los carteles de OSM se ubican por cercanía; si un POI cae fuera de su fachada, le roba el lugar al vecino (pasó con Gervasio Ipuche y la Farmacia Traynor). · Ajustar los límites de `regF` para que cada POI quede dentro de su fachada.
+- 2026-11-22 · z-fighting · Un cartel a la misma profundidad que la faja negra no se ve. · Poner el cartel al menos 0,04 m por delante.
+- 2026-11-22 · mergeGeometries · Falla si las geometrías no tienen los mismos atributos (ShapeGeometry trae uv, un BufferGeometry a mano no). · Borrar atributos sobrantes antes de unir.
+
+## Herramientas
+- 2026-11-22 · `cat tasks/*.output` · Leer la carpeta de salidas de tareas desde una tarea que escribe ahí mismo crea un bucle infinito. · Nunca hacer glob sobre la carpeta de salidas propia.

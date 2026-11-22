@@ -1,0 +1,25 @@
+{
+  "_como_activar": "Revisalo y, si estás de acuerdo, copialo a .claude/settings.json. Agrega un hook que valida sintaxis/JSON después de cada edición (<1 s) y permisos para correr las herramientas de QA y commits locales sin preguntar. NO incluye git push.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/tools/qa/lint.mjs\"", "timeout": 30 }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node tools/qa/*)",
+      "Bash(node tools/streetview/capture.mjs *)",
+      "Bash(npm run *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ]
+  }
+}
