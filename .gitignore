@@ -8,3 +8,4 @@ qa/out/
 archive/
 .claude/settings.local.json
 *.log
+.claude/worktrees/
