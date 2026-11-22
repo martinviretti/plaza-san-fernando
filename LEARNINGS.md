@@ -18,4 +18,5 @@ Lo que costó descubrir. **Todo agente lo lee antes de empezar** y suma una lín
 - 2026-11-22 · mergeGeometries · Falla si las geometrías no tienen los mismos atributos (ShapeGeometry trae uv, un BufferGeometry a mano no). · Borrar atributos sobrantes antes de unir.
 
 ## Herramientas
+- 2026-11-22 · QA timeout · Con la red lenta el CDN (jsdelivr) tardaba ~60 s por pedido y `page.goto` cortaba a los 30 s (Chrome arranca con perfil limpio, sin caché). · `tools/qa/browser.mjs` ahora cachea en disco todo pedido externo (`node_modules/.cache/qa-cdn`); si algo externo cambia, borrar esa carpeta.
 - 2026-11-22 · `cat tasks/*.output` · Leer la carpeta de salidas de tareas desde una tarea que escribe ahí mismo crea un bucle infinito. · Nunca hacer glob sobre la carpeta de salidas propia.

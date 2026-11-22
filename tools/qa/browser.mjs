@@ -1,17 +1,33 @@
 // Abre la escena en Chrome (playwright-core + Chrome del sistema) y espera a que termine de cargar.
 import { chromium } from 'playwright-core';
-import { serve } from '../serve.mjs';
+import { serve, ROOT } from '../serve.mjs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Caché en disco de lo que viene de afuera (three.js por CDN, fuentes, modelos): cada corrida lanza un Chrome con perfil limpio
+// y con la red lenta el CDN tarda >30 s y la carga se corta. Se guarda en node_modules/.cache/qa-cdn (ignorado por git).
+const CACHE = join(ROOT, 'node_modules', '.cache', 'qa-cdn');
+async function cacheExternal(route) {
+  const req = route.request(), url = req.url(); if (req.method() !== 'GET') return route.continue();
+  const f = join(CACHE, createHash('sha1').update(url).digest('hex'));
+  if (existsSync(f) && existsSync(f + '.json')) return route.fulfill({ status: 200, headers: JSON.parse(readFileSync(f + '.json', 'utf8')), body: readFileSync(f) });
+  const resp = await route.fetch({ timeout: 120000 }), body = await resp.body();
+  if (resp.status() === 200) { mkdirSync(CACHE, { recursive: true }); const h = resp.headers(); writeFileSync(f, body); writeFileSync(f + '.json', JSON.stringify({ 'content-type': h['content-type'] || 'application/octet-stream', 'access-control-allow-origin': '*' })); }
+  return route.fulfill({ response: resp, body });
+}
 
 export async function openScene({ headed = true, width = 1280, height = 760, port = +process.env.QA_PORT || 8791 } = {}) {
   const server = await serve(port);
   const browser = await chromium.launch({ channel: 'chrome', headless: !headed, args: ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--ignore-gpu-blocklist', `--window-size=${width + 20},${height + 140}`] });
   const page = await browser.newPage({ viewport: { width, height } });
+  await page.route(u => !/^https?:\/\/localhost[:/]/.test(u.href), cacheExternal);
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
   page.on('response', r => { if (r.status() >= 400 && !/favicon\.ico$/.test(r.url())) errors.push(`http ${r.status()}: ${r.url()}`); });
   const t0 = Date.now();
-  await page.goto(`http://localhost:${port}/?test`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://localhost:${port}/?test`, { waitUntil: 'domcontentloaded', timeout: 150000 });
   await page.waitForFunction(() => window.__plaza || /ERROR/.test(document.body.innerText), null, { timeout: 180000, polling: 1000 });
   const loadMs = Date.now() - t0;
   const failed = await page.evaluate(() => !window.__plaza ? (document.body.innerText.match(/ERROR.*/) || ['sin __plaza'])[0] : null);
