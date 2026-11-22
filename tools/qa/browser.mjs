@@ -2,7 +2,7 @@
 import { chromium } from 'playwright-core';
 import { serve } from '../serve.mjs';
 
-export async function openScene({ headed = true, width = 1280, height = 760, port = 8791 } = {}) {
+export async function openScene({ headed = true, width = 1280, height = 760, port = +process.env.QA_PORT || 8791 } = {}) {
   const server = await serve(port);
   const browser = await chromium.launch({ channel: 'chrome', headless: !headed, args: ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--ignore-gpu-blocklist', `--window-size=${width + 20},${height + 140}`] });
   const page = await browser.newPage({ viewport: { width, height } });
