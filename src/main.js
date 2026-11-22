@@ -475,6 +475,8 @@ function buildPlaza(root) {
     { const g = new THREE.CircleGeometry(2.3, 28).rotateX(-Math.PI / 2); _m.makeTranslation(b.x, .235, b.y); addGeo('soil', g, '#ffffff', _m); g.dispose(); }
     { const g = new THREE.TorusGeometry(2.35, .12, 6, 32).rotateX(Math.PI / 2); _m.makeTranslation(b.x, .24, b.y); addGeo('concrete', g, '#d4cec2', _m); g.dispose(); }
   }
+  // G003: rejas bajas de hierro verde oscuro alrededor de los canteros (Street View pz_n1)
+  for (const b of BEDS) { const N = 14, r = 2.95, pts = []; for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2; pts.push([b.x + Math.cos(a) * r, b.y + Math.sin(a) * r]); } lowFence(pts, true); }
   buildMonument();
   // setos bajos recortados: anillo alrededor del monumento, borde del círculo central y canteros junto a la ronda
   const hedge = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < .4) return; box('grass', (x0 + x1) / 2, .2, (z0 + z1) / 2, .55, .62, L, '#4f7a32', 0, Math.atan2(x1 - x0, z1 - z0)); };
@@ -498,6 +500,17 @@ function buildPlaza(root) {
   for (let k = 0; k < 4; k++) { const a = Math.PI / 8 + k * Math.PI / 2; farola(Math.cos(a) * 15.3, Math.sin(a) * 15.3); }
   for (const [x, z] of [[3, 22], [-3, -22], [22, -3], [-22, 3], [3, LOOP + 2.4], [-LOOP - 2.4, 3]]) { cyl('metal', x, .2, z, .26, .22, .9, 12, '#2f4a3c'); cyl('metal', x, 1.1, z, .28, .28, .06, 12, '#26382f'); }
   flush(root);
+}
+// reja baja de hierro (~0,65 m): postes, dos planchuelas y barrotes cada 12 cm; todo va al balde 'metal' (geometría fusionada)
+function lowFence(pts, closed = false, h = .65, color = '#1e3326', y0 = .17) {
+  const n = closed ? pts.length : pts.length - 1;
+  for (let i = 0; i < n; i++) {
+    const [x0, z0] = pts[i], [x1, z1] = pts[(i + 1) % pts.length], dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), ry = Math.atan2(dx, dz); if (L < .05) continue;
+    box('metal', x0, y0, z0, .05, h + .04, .05, color);
+    for (const y of [y0 + .07, y0 + h - .05]) box('metal', (x0 + x1) / 2, y, (z0 + z1) / 2, .022, .035, L, color, 0, ry);
+    const nb = Math.max(1, Math.round(L / .12)); for (let k = 1; k < nb; k++) { const t = k / nb; box('metal', x0 + dx * t, y0 + .07, z0 + dz * t, .014, h - .09, .014, color); }
+  }
+  if (!closed) { const [x, z] = pts[pts.length - 1]; box('metal', x, y0, z, .05, h + .04, .05, color); }
 }
 function stoneBench(x, z, yaw) {
   push(x, .2, z, yaw); const W = '#ebe8e1';
