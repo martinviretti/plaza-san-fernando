@@ -1128,7 +1128,7 @@ function buildTrees(root) {
     placed.push(new V2(x, z)); count++; const r = rnd();
     if (r < .32) tTipa(x, z, R(.8, 1.05)); else if (r < .58) tJac(x, z, R(.9, 1.1)); else if (r < .78) tPlat(x, z, R(.85, 1.05)); else if (r < .9) tPalo(x, z, R(.9, 1.05)); else tPlat(x, z, R(.7, .85), COLS.fres);
   }
-  for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283 + .2; shrub(OSM.memorial[0] + Math.cos(a) * 7.1, OSM.memorial[1] + Math.sin(a) * 7.1, .7); }
+  // G002: sin arbustos sueltos sobre el granito del círculo central (Street View pz_m1, pz_c3); los arbustos van dentro del seto del monumento y de los canteros
   for (const b of BEDS) for (let k = 0; k < 3; k++) { const a = k * 2.1; shrub(b.x + Math.cos(a) * 1.2, b.y + Math.sin(a) * 1.2, .42); }
   const okStreetTree = (x, z) => !CROSS.some(c => x > c.zone.x0 - 3 && x < c.zone.x1 + 3 && (Math.abs(z - c.zone.z0) < 9 || Math.abs(z - c.zone.z1) < 9)) && !occupied(x, z);
   let alt = 0;
