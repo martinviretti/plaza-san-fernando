@@ -1,8 +1,28 @@
 // Abre la escena en Chrome (playwright-core + Chrome del sistema) y espera a que termine de cargar.
 import { chromium } from 'playwright-core';
 import { serve } from '../serve.mjs';
+import { mkdirSync, existsSync, statSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+// Turnos de Chrome compartidos por todas las sesiones y worktrees de la máquina (D004): máximo SLOTS a la vez.
+const SLOTS = 2, LOCKDIR = join(tmpdir(), 'plaza-qa-slots');
+async function acquireSlot() {
+  mkdirSync(LOCKDIR, { recursive: true });
+  for (let t = 0; ; t++) {
+    for (let i = 0; i < SLOTS; i++) {
+      const d = join(LOCKDIR, 'slot-' + i);
+      try { if (existsSync(d) && Date.now() - statSync(d).mtimeMs > 15 * 60e3) rmSync(d, { recursive: true, force: true }); mkdirSync(d); return d; } catch {}
+    }
+    if (t % 12 === 0) console.error('esperando turno de Chrome (hay 2 pruebas corriendo)…');
+    await new Promise(r => setTimeout(r, 5000));
+  }
+}
 
 export async function openScene({ headed = true, width = 1280, height = 760, port = +process.env.QA_PORT || 8791 } = {}) {
+  const slot = await acquireSlot();
+  const release = () => { try { rmSync(slot, { recursive: true, force: true }); } catch {} };
+  process.once('exit', release); process.once('SIGINT', () => { release(); process.exit(130); });
   const server = await serve(port);
   const browser = await chromium.launch({ channel: 'chrome', headless: !headed, args: ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--ignore-gpu-blocklist', `--window-size=${width + 20},${height + 140}`] });
   const page = await browser.newPage({ viewport: { width, height } });
@@ -17,7 +37,7 @@ export async function openScene({ headed = true, width = 1280, height = 760, por
   const failed = await page.evaluate(() => !window.__plaza ? (document.body.innerText.match(/ERROR.*/) || ['sin __plaza'])[0] : null);
   if (failed) errors.push('carga: ' + failed);
   await page.addStyleTag({ content: 'aside.panel,.hint,.tip,#tip{display:none!important}' });
-  const close = async () => { await browser.close(); server.close(); };
+  const close = async () => { try { await browser.close(); } finally { server.close(); release(); } };
   return { page, browser, errors, loadMs, close };
 }
 
