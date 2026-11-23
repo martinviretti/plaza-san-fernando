@@ -120,6 +120,49 @@ body.imm .panel,body.imm .mapbox,body.imm .hint{display:none}
  body.walk .mapbox{display:none}
  .top{padding:12px 10px}
 }
+/* ---- Juego: HUD del rol (D007: estilos y marcado acá; src/game/ solo actualiza los valores) ---- */
+#gHud{display:none;position:fixed;inset:0;pointer-events:none;z-index:8;font-family:Inter,system-ui,sans-serif}
+body.rol #gHud{display:block}
+#gHud .gbar{position:absolute;top:66px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:7px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 12px 40px #0006}
+#gHud .gk{min-width:74px;padding:5px 10px;border-radius:11px;background:#ffffff0a;display:flex;flex-direction:column;gap:2px}
+#gHud .gk small{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+#gHud .gk b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+#gHud .gk.plata b{color:var(--accent)}
+#gHud .gk.rep{min-width:120px}
+#gHud .gmeter{height:6px;border-radius:9px;background:#ffffff1c;overflow:hidden;margin:4px 0 1px}
+#gHud .gmeter i{display:block;height:100%;width:50%;border-radius:9px;background:linear-gradient(90deg,#e8664a,#e7c37b 45%,#7fd39a);transition:width .25s}
+#gHud .gobj{position:absolute;top:128px;left:50%;transform:translateX(-50%);font-size:11.5px;color:#e9e2cf;background:#0009;padding:4px 10px;border-radius:9px;white-space:nowrap}
+#gHud .gfeed{position:absolute;top:158px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
+#gHud .gfeed div{font-size:12px;font-weight:700;padding:5px 11px;border-radius:10px;background:#101a1ccc;border:1px solid #ffffff1a;white-space:nowrap}
+#gHud .gfeed .plata{color:#ffe08a;border-color:#e7c37b66}#gHud .gfeed .bien{color:#9be3b0}#gHud .gfeed .mal{color:#ff9f8a}
+#gHud .gctx{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:9px;align-items:center;padding:9px 14px;border-radius:13px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);font-size:12.5px;font-weight:700;white-space:nowrap}
+#gHud .gctx.on{border-color:#e7c37b;box-shadow:0 0 0 1px #e7c37b55,0 10px 30px #0006}
+#gHud .gtiming{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);width:min(360px,86vw);padding:10px 12px;border-radius:13px;background:#101a1ce6;border:1px solid #e7c37b66;display:none;font-size:11.5px;font-weight:700;text-align:center}
+#gHud .gtiming.on{display:block}
+#gHud .gtrack{position:relative;height:12px;margin-top:8px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+#gHud .gtrack .gwin{position:absolute;top:0;bottom:0;background:#7fd39a88}
+#gHud .gtrack .gcur{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;border-radius:2px}
+#gHud .gact{pointer-events:auto;position:absolute;right:16px;bottom:40px;width:76px;height:76px;border-radius:50%;border:2px solid #e7c37b;background:#e7c37bdd;color:#1a170f;font-weight:900;font-size:12px;line-height:1.1;padding:6px;box-shadow:0 10px 30px #0008;touch-action:manipulation}
+#gHud .gact:disabled{opacity:.45}
+#gHud .gsalir{pointer-events:auto;position:absolute;left:16px;bottom:16px;height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--glass);font-size:11px;font-weight:800}
+#gHud .gcard{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);max-height:80vh;overflow:auto;padding:22px 22px 18px;border-radius:20px;background:rgba(13,20,22,.94);border:1px solid var(--line);box-shadow:0 24px 70px #000b;display:none}
+#gHud .gcard.on{display:block}
+#gHud .gcard h2{font-family:Fraunces,Georgia,serif;font-size:28px;margin:0 0 8px;line-height:1.05}
+#gHud .gcard h2 em{font-style:normal;color:var(--accent)}
+#gHud .gcard p{font-size:13px;line-height:1.5;color:#dfe5e0;margin:0 0 10px}
+#gHud .gcard ol{margin:0 0 12px;padding-left:20px;font-size:12.5px;line-height:1.5;color:#dfe5e0}
+#gHud .gcard .gsmall{font-size:11.5px;color:var(--muted)}
+#gHud .gcard .gstars{font-size:30px;letter-spacing:6px;color:var(--accent);margin:2px 0 8px}
+#gHud .gcard table{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 14px}
+#gHud .gcard td{padding:5px 0;border-bottom:1px solid #ffffff12}#gHud .gcard td+td{text-align:right;font-weight:800}
+#gHud .gcard .gbtns{display:flex;gap:8px}
+#gHud .gcard button{flex:1;height:40px;border-radius:11px;border:1px solid #ffffff2a;background:#ffffff10;font-weight:800;font-size:12.5px}
+#gHud .gcard button.pri{background:var(--accent);color:#1a170f;border-color:var(--accent)}
+.gtag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:4px 8px;border-radius:7px;background:#1a170fdd;color:#ffe08a;border:1px solid #e7c37b;will-change:transform}
+.gtag[data-k=guiado]{color:#9be3b0;border-color:#7fd39a}.gtag[data-k=sale]{color:#ffb38a;border-color:#ff8a3d}
+.av.j{background:linear-gradient(140deg,#ffe08a,#e7a53b)}
+body.rol .hint{display:none}
+@media (pointer:coarse),(max-width:900px){body.rol .pad{display:grid}#gHud .gact{right:186px;bottom:44px}#gHud .gctx{bottom:136px;font-size:11.5px}#gHud .gtiming{bottom:186px}#gHud .gbar{top:58px}#gHud .gk{min-width:58px;padding:4px 7px}#gHud .gk.rep{min-width:90px}#gHud .gk b{font-size:14px}#gHud .gobj{top:112px}#gHud .gfeed{top:140px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -148,6 +191,7 @@ body.imm .panel,body.imm .mapbox,body.imm .hint{display:none}
  <div class="grp"><div class="eb">Personajes del barrio</div>
   <div class="char"><div class="av m">M</div><div><b>El Mudo</b><span class="role">Cuidacoches · Constitución, frente a la iglesia</span><span class="st" id="stMudo">Llegando a su cuadra</span><span class="k"><em id="kMudo">0</em> monedas · <em id="pMudo">0</em> autos acomodados</span></div><button data-follow="mudo">Seguir</button></div>
   <div class="char"><div class="av h">H</div><div><b>El Hormiga</b><span class="role">En situación de calle · pide monedas en la plaza</span><span class="st" id="stHorm">Dando vueltas</span><span class="k"><em id="kHorm">0</em> monedas · <em id="aHorm">0</em> pedidos</span></div><button data-follow="horm">Seguir</button></div>
+  <div class="char"><div class="av j">J</div><div><b>Jugar: cuidacoches</b><span class="role">Tres minutos en la cuadra del Mudo</span><span class="st">Hacé señas, acomodá autos, ganate la propina</span></div><button id="gPlay">Jugar</button></div>
  </div>
  <div class="grp"><div class="eb">Lugares</div><div class="spots" id="spots"></div></div>
  <div class="grp"><div class="eb">Calidad gráfica</div>
@@ -166,6 +210,31 @@ body.imm .panel,body.imm .mapbox,body.imm .hint{display:none}
 <div id="prompt" class="hidden"><p><b>El Hormiga</b> se te arrima: <i id="promptText"></i></p><div><button class="pri" id="pGive">Darle una moneda</button><button id="pNo">"No tengo, disculpá"</button></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="pad" id="pad"><button class="u" data-k="w">↑</button><button class="l" data-k="a">←</button><button class="d" data-k="s">↓</button><button class="r" data-k="d">→</button></div>
+<!-- Juego: HUD del rol (D007). Oculto salvo con body.rol; src/game/cuidacoches.js llena los textos desde data/roles/<rol>.json. -->
+<div id="gHud">
+ <div class="gbar">
+  <div class="gk"><small>Tiempo</small><b id="gTime">3:00</b></div>
+  <div class="gk plata"><small>Propinas</small><b id="gPlata">$0</b></div>
+  <div class="gk rep"><small>Reputación</small><div class="gmeter"><i id="gRepBar"></i></div></div>
+  <div class="gk"><small>Autos</small><b id="gAutos">0</b></div>
+ </div>
+ <div class="gobj" id="gObj"></div>
+ <div class="gfeed" id="gFeed"></div>
+ <div class="gtiming" id="gTiming"><span>Cortá cuando entre en la franja verde</span><div class="gtrack"><i class="gwin" id="gWin"></i><i class="gcur" id="gCur"></i></div></div>
+ <div class="gctx" id="gCtx"><span class="key">E</span><span id="gCtxTxt"></span></div>
+ <button class="gact" id="gAct">Acción</button>
+ <button class="gsalir" id="gSalir">Salir del rol</button>
+ <div class="gcard" id="gIntro">
+  <h2 id="gIntroTit"></h2><p id="gIntroTxt"></p><ol id="gPasos"></ol>
+  <p class="gsmall" id="gIntroObj"></p><p class="gsmall" id="gIntroCtrl"></p>
+  <div class="gbtns"><button class="pri" id="gGo">Empezar</button><button id="gNo">Ahora no</button></div>
+ </div>
+ <div class="gcard" id="gFin">
+  <h2 id="gFinTit"></h2><div class="gstars" id="gStars"></div><p id="gFinTxt"></p>
+  <table id="gFinTabla"></table>
+  <div class="gbtns"><button class="pri" id="gAgain">Otro turno</button><button id="gExit">Salir del rol</button></div>
+ </div>
+</div>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -53,6 +53,7 @@
   "reputacion": { "justo": 4, "normal": 1, "temprano": -3, "lejos": -2, "ayudaSalida": 3, "abandonaSalida": -6, "limpiar": 1 },
 
   "textos": {
+    "titulo": "Cuidacoches de <em>Constitución</em>",
     "intro": "Sos el cuidacoches de la cuadra de Constitución, frente a la parroquia. Tenés tres minutos.",
     "pasos": [
       "Cuando un auto tiene el cartel BUSCA LUGAR, parate al lado de un lugar libre y hacé señas.",

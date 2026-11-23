@@ -215,66 +215,15 @@ function gameStop() {
   Object.assign(GAME, { on: false, playing: false, scripts: [], buscan: [], salen: [], guide: null, lock: 0 });
   const P = mudoP; P.gesture = null; P.faceTarget = null; MUDO.next = clock.elapsedTime + 2;
   const tg = TAGS.find(x => x.p === P); if (tg && GAME.tagHTML) tg.el.innerHTML = GAME.tagHTML;
-  document.body.classList.remove('rol'); if (GAME.ui) { GAME.ui.remove(); GAME.ui = null; }
+  document.body.classList.remove('rol'); gCard(null);
   if (follow === 'mudo') { follow = null; markFollow(); }
   const b = $('gPlay'); if (b) b.textContent = 'Jugar';
 }
 
-// --- Interfaz (se crea por JS para no tocar index.html; estilos en G_CSS) ---
-const G_CSS = `
-#gHud{position:fixed;inset:0;pointer-events:none;z-index:8;font-family:Inter,system-ui,sans-serif}
-#gHud .gbar{position:absolute;top:66px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:7px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 12px 40px #0006}
-#gHud .gk{min-width:74px;padding:5px 10px;border-radius:11px;background:#ffffff0a;display:flex;flex-direction:column;gap:2px}
-#gHud .gk small{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
-#gHud .gk b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
-#gHud .gk.plata b{color:var(--accent)}
-#gHud .gk.rep{min-width:120px}
-#gHud .gmeter{height:6px;border-radius:9px;background:#ffffff1c;overflow:hidden;margin:4px 0 1px}
-#gHud .gmeter i{display:block;height:100%;width:50%;border-radius:9px;background:linear-gradient(90deg,#e8664a,#e7c37b 45%,#7fd39a);transition:width .25s}
-#gHud .gobj{position:absolute;top:128px;left:50%;transform:translateX(-50%);font-size:11.5px;color:#e9e2cf;background:#0009;padding:4px 10px;border-radius:9px;white-space:nowrap}
-#gHud .gfeed{position:absolute;top:158px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
-#gHud .gfeed div{font-size:12px;font-weight:700;padding:5px 11px;border-radius:10px;background:#101a1ccc;border:1px solid #ffffff1a;white-space:nowrap}
-#gHud .gfeed .plata{color:#ffe08a;border-color:#e7c37b66}#gHud .gfeed .bien{color:#9be3b0}#gHud .gfeed .mal{color:#ff9f8a}
-#gHud .gctx{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:9px;align-items:center;padding:9px 14px;border-radius:13px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);font-size:12.5px;font-weight:700;white-space:nowrap}
-#gHud .gctx.on{border-color:#e7c37b;box-shadow:0 0 0 1px #e7c37b55,0 10px 30px #0006}
-#gHud .gtiming{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);width:min(360px,86vw);padding:10px 12px;border-radius:13px;background:#101a1ce6;border:1px solid #e7c37b66;display:none;font-size:11.5px;font-weight:700;text-align:center}
-#gHud .gtiming.on{display:block}
-#gHud .gtrack{position:relative;height:12px;margin-top:8px;border-radius:9px;background:#ffffff1a;overflow:hidden}
-#gHud .gtrack .gwin{position:absolute;top:0;bottom:0;background:#7fd39a88}
-#gHud .gtrack .gcur{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;border-radius:2px}
-#gHud .gact{pointer-events:auto;position:absolute;right:16px;bottom:40px;width:76px;height:76px;border-radius:50%;border:2px solid #e7c37b;background:#e7c37bdd;color:#1a170f;font-weight:900;font-size:12px;line-height:1.1;padding:6px;box-shadow:0 10px 30px #0008;touch-action:manipulation}
-#gHud .gact:disabled{opacity:.45}
-#gHud .gsalir{pointer-events:auto;position:absolute;left:16px;bottom:16px;height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--glass);font-size:11px;font-weight:800}
-#gHud .gcard{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);max-height:80vh;overflow:auto;padding:22px 22px 18px;border-radius:20px;background:rgba(13,20,22,.94);border:1px solid var(--line);box-shadow:0 24px 70px #000b;display:none}
-#gHud .gcard.on{display:block}
-#gHud .gcard h2{font-family:Fraunces,Georgia,serif;font-size:28px;margin:0 0 8px;line-height:1.05}
-#gHud .gcard h2 em{font-style:normal;color:var(--accent)}
-#gHud .gcard p{font-size:13px;line-height:1.5;color:#dfe5e0;margin:0 0 10px}
-#gHud .gcard ol{margin:0 0 12px;padding-left:20px;font-size:12.5px;line-height:1.5;color:#dfe5e0}
-#gHud .gcard .gsmall{font-size:11.5px;color:var(--muted)}
-#gHud .gcard .gstars{font-size:30px;letter-spacing:6px;color:var(--accent);margin:2px 0 8px}
-#gHud .gcard table{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 14px}
-#gHud .gcard td{padding:5px 0;border-bottom:1px solid #ffffff12}#gHud .gcard td+td{text-align:right;font-weight:800}
-#gHud .gcard .gbtns{display:flex;gap:8px}
-#gHud .gcard button{flex:1;height:40px;border-radius:11px;border:1px solid #ffffff2a;background:#ffffff10;font-weight:800;font-size:12.5px}
-#gHud .gcard button.pri{background:var(--accent);color:#1a170f;border-color:var(--accent)}
-.gtag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:4px 8px;border-radius:7px;background:#1a170fdd;color:#ffe08a;border:1px solid #e7c37b;will-change:transform}
-.gtag[data-k=guiado]{color:#9be3b0;border-color:#7fd39a}.gtag[data-k=sale]{color:#ffb38a;border-color:#ff8a3d}
-body.rol .hint{display:none}
-@media (pointer:coarse),(max-width:900px){body.rol .pad{display:grid}#gHud .gact{right:186px;bottom:44px}#gHud .gctx{bottom:136px;font-size:11.5px}#gHud .gtiming{bottom:186px}#gHud .gbar{top:58px}#gHud .gk{min-width:58px;padding:4px 7px}#gHud .gk.rep{min-width:90px}#gHud .gk b{font-size:14px}#gHud .gobj{top:112px}#gHud .gfeed{top:140px}}
-`;
+// --- Interfaz: el marcado y los estilos están en index.html (#gHud, D007); acá solo se llenan y actualizan ---
 function gUI() {
-  if (GAME.ui) return;
-  const d = document.createElement('div'); d.id = 'gHud';
-  d.innerHTML = `<div class="gbar"><div class="gk"><small>Tiempo</small><b id="gTime">3:00</b></div><div class="gk plata"><small>Propinas</small><b id="gPlata">$0</b></div><div class="gk rep"><small>Reputación</small><div class="gmeter"><i id="gRepBar"></i></div></div><div class="gk"><small>Autos</small><b id="gAutos">0</b></div></div>
-  <div class="gobj" id="gObj"></div><div class="gfeed" id="gFeed"></div>
-  <div class="gtiming" id="gTiming"><span>Cortá cuando entre en la franja verde</span><div class="gtrack"><i class="gwin" id="gWin"></i><i class="gcur" id="gCur"></i></div></div>
-  <div class="gctx" id="gCtx"><span class="key">E</span><span id="gCtxTxt"></span></div>
-  <button class="gact" id="gAct">Acción</button><button class="gsalir" id="gSalir">Salir del rol</button>
-  <div class="gcard" id="gCard"></div>`;
-  document.body.appendChild(d); GAME.ui = d;
-  $('gAct').addEventListener('pointerdown', e => { e.preventDefault(); gAccion(); });
-  $('gSalir').onclick = () => gameStop();
+  if (GAME.ui) return; GAME.ui = $('gHud');
+  if (!GAME.ui.dataset.ok) { GAME.ui.dataset.ok = 1; $('gAct').addEventListener('pointerdown', e => { e.preventDefault(); gAccion(); }); $('gSalir').onclick = () => gameStop(); $('gGo').onclick = () => gamePlay(); $('gNo').onclick = () => gameStop(); $('gAgain').onclick = () => gameStart(GAME.rol, { intro: false }); $('gExit').onclick = () => gameStop(); }
 }
 function gHUD() {
   if (!GAME.ui) return; const R = GAME.R, s = Math.ceil(GAME.left);
@@ -288,29 +237,21 @@ function gHUD() {
   if (on) { const [a, b] = R.acciones.cortar.ventana; $('gWin').style.left = a * 100 + '%'; $('gWin').style.width = (b - a) * 100 + '%'; $('gCur').style.left = (g.car.man.t / g.car.man.dur * 100).toFixed(1) + '%'; }
 }
 function gCard(kind) {
-  const el = GAME.ui && $('gCard'); if (!el) return; if (!kind) { el.classList.remove('on'); return; }
+  if (!GAME.ui) return; $('gIntro').classList.toggle('on', kind === 'intro'); $('gFin').classList.toggle('on', kind === 'fin'); if (!kind) return;
   const R = GAME.R, T = R.textos;
   if (kind === 'intro') {
-    el.innerHTML = `<h2>Cuidacoches de <em>Constitución</em></h2><p>${T.intro}</p><ol>${T.pasos.map(p => `<li>${p}</li>`).join('')}</ol><p class="gsmall">${R.objetivos.map(o => o.texto).join(' · ')}</p><p class="gsmall">${T.controles}</p><div class="gbtns"><button class="pri" id="gGo">Empezar</button><button id="gNo">Ahora no</button></div>`;
-    $('gGo').onclick = () => gamePlay(); $('gNo').onclick = () => gameStop();
+    $('gIntroTit').innerHTML = T.titulo; $('gIntroTxt').textContent = T.intro; $('gPasos').innerHTML = T.pasos.map(p => `<li>${p}</li>`).join('');
+    $('gIntroObj').textContent = R.objetivos.map(o => o.texto).join(' · '); $('gIntroCtrl').textContent = T.controles;
   } else {
     const E = GAME.ended, tit = E.why === 'reputacion' ? R.fracaso.texto : E.exito ? T.fin_exito : T.fin_corto;
-    el.innerHTML = `<h2>${E.why === 'reputacion' ? 'Se terminó <em>antes</em>' : T.fin_tiempo}</h2><div class="gstars">${'★'.repeat(E.estrellas)}${'☆'.repeat(3 - E.estrellas)}</div><p>${tit}</p>
-    <table><tr><td>Propinas</td><td>${gPlata(E.propinas)}</td></tr><tr><td>Reputación</td><td>${E.rep} / 100</td></tr><tr><td>Autos acomodados</td><td>${E.autos} (${E.justos} perfectos)</td></tr><tr><td>Vecinos que ayudaste a salir</td><td>${E.salidas}</td></tr><tr><td>Salidas sin ayuda · autos que se te pasaron</td><td>${E.abandonos} · ${E.perdidos}</td></tr></table>
-    <div class="gbtns"><button class="pri" id="gAgain">Otro turno</button><button id="gExit">Salir del rol</button></div>`;
-    $('gAgain').onclick = () => gameStart(GAME.rol, { intro: false }); $('gExit').onclick = () => gameStop();
+    $('gFinTit').innerHTML = E.why === 'reputacion' ? 'Se terminó <em>antes</em>' : T.fin_tiempo; $('gStars').textContent = '★'.repeat(E.estrellas) + '☆'.repeat(3 - E.estrellas); $('gFinTxt').textContent = tit;
+    $('gFinTabla').innerHTML = `<tr><td>Propinas</td><td>${gPlata(E.propinas)}</td></tr><tr><td>Reputación</td><td>${E.rep} / 100</td></tr><tr><td>Autos acomodados</td><td>${E.autos} (${E.justos} perfectos)</td></tr><tr><td>Vecinos que ayudaste a salir</td><td>${E.salidas}</td></tr><tr><td>Salidas sin ayuda · autos que se te pasaron</td><td>${E.abandonos} · ${E.perdidos}</td></tr>`;
   }
-  el.classList.add('on');
 }
 function gameInit() {
-  const st = document.createElement('style'); st.textContent = G_CSS; document.head.appendChild(st);
-  const grp = $('stMudo') && $('stMudo').closest('.grp');
-  if (grp) {
-    const c = document.createElement('div'); c.className = 'char';
-    c.innerHTML = '<div class="av" style="background:linear-gradient(140deg,#ffe08a,#e7a53b)">J</div><div><b>Jugar: cuidacoches</b><span class="role">Tres minutos en la cuadra del Mudo</span><span class="st">Hacé señas, acomodá autos, ganate la propina</span></div><button id="gPlay">Jugar</button>';
-    grp.appendChild(c); $('gPlay').onclick = () => { if (GAME.on) gameStop(); else gameStart('cuidacoches').catch(e => { console.warn(e); toast('No se pudo cargar el rol'); }); if (innerWidth < 700) $('panel').classList.add('hide'); };
-  }
-  addEventListener('keydown', e => { if (!GAME.on || e.repeat) return; const k = e.key.toLowerCase(); if (GAME.playing && (k === 'e' || k === ' ')) gAccion(); else if (!GAME.playing && k === 'enter') { const b = $('gGo') || $('gAgain'); if (b) b.click(); } });
+  gUI();
+  $('gPlay').onclick = () => { if (GAME.on) gameStop(); else gameStart('cuidacoches').catch(e => { console.warn(e); toast('No se pudo cargar el rol'); }); if (innerWidth < 700) $('panel').classList.add('hide'); };
+  addEventListener('keydown', e => { if (!GAME.on || e.repeat) return; const k = e.key.toLowerCase(); if (GAME.playing && (k === 'e' || k === ' ')) gAccion(); else if (!GAME.playing && k === 'enter') { const b = $('gIntro').classList.contains('on') ? $('gGo') : $('gFin').classList.contains('on') ? $('gAgain') : null; if (b) b.click(); } });
   const rol = new URLSearchParams(location.search).get('rol'); if (rol) gameStart(rol).catch(e => { console.warn(e); toast(`No encontré el rol "${rol}"`); });
 }
 /** API de prueba (window.__plaza.game): permite jugar el loop sin teclado ni mouse. */
