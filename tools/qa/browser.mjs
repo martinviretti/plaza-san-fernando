@@ -62,7 +62,9 @@ export async function viewAndMeasure(page, pos, tgt, frames = 90) {
     const ts = []; let last = performance.now();
     await new Promise(r => { let n = 0; const f = () => { const now = performance.now(); ts.push(now - last); last = now; if (++n < frames) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
     ts.sort((a, b) => a - b); const avg = ts.reduce((a, b) => a + b, 0) / ts.length;
-    const info = p.renderer.info.render;
+    // Con EffectComposer, renderer.info se resetea en cada pasada y quedaría solo la última (OutputPass = 1 call):
+    // se cuenta un cuadro completo con autoReset apagado.
+    const r = p.renderer; r.info.autoReset = false; r.info.reset(); p.composer.render(); const info = { ...r.info.render }; r.info.autoReset = true;
     return { avgMs: +avg.toFixed(1), p95Ms: +ts[Math.floor(ts.length * .95)].toFixed(1), calls: info.calls, tris: info.triangles };
   }, [pos, tgt, frames]);
 }

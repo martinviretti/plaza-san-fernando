@@ -18,7 +18,10 @@ Lo que costó descubrir. **Todo agente lo lee antes de empezar** y suma una lín
 - 2026-11-22 · mergeGeometries · Falla si las geometrías no tienen los mismos atributos (ShapeGeometry trae uv, un BufferGeometry a mano no). · Borrar atributos sobrantes antes de unir.
 
 - 2026-11-22 · corteza clara · `M.bark` tiene textura oscura (~120/255) y el color de vértice solo la multiplica: un tronco claro (plátano) salía gris oscuro. · Para cortezas claras usar un material propio con textura clara (`platBarkMat`) y tint cerca de blanco.
+- 2026-11-22 · GTAOPass (three 0.160) · Por defecto re-renderiza toda la escena con MeshNormalMaterial: duplica draw calls y las hojas con alphaTest salen como cuadrados negros. · Darle DepthTexture al render target del composer y pasarlo con `gtao.setGBuffer(depth)` (normales reconstruidas). Ojo: llamarlo después del constructor, pasarlo en `parameters` rompe (`normalRenderTarget` undefined).
+- 2026-11-22 · luz de día · Con cielo en el environment (PMREM) + HemisphereLight el cielo se cuenta dos veces y las sombras quedan lavadas. · Bajar el hemi y escalar el env (`uOut` del cielo al generar el PMREM).
 
 ## Herramientas
 - 2026-11-22 · QA timeout · Con la red lenta el CDN (jsdelivr) tardaba ~60 s por pedido y `page.goto` cortaba a los 30 s (Chrome arranca con perfil limpio, sin caché). · `tools/qa/browser.mjs` ahora cachea en disco todo pedido externo (`%TEMP%/plaza-qa-cdn`, compartida entre worktrees); si algo externo cambia, borrar esa carpeta.
+- 2026-11-22 · draw calls en QA · Con EffectComposer `renderer.info` se resetea en cada pasada y `shots` informaba `calls: 1`. · `viewAndMeasure` ahora cuenta un cuadro completo con `info.autoReset = false`.
 - 2026-11-22 · `cat tasks/*.output` · Leer la carpeta de salidas de tareas desde una tarea que escribe ahí mismo crea un bucle infinito. · Nunca hacer glob sobre la carpeta de salidas propia.
