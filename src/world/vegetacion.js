@@ -62,7 +62,36 @@ function looseShrub(x, z, h, w, cols = COLS.shrub) {
 // mancha de tierra pelada bajo los árboles y alrededor de los arbustos grandes (pz_n1)
 function soilPatch(x, z, r) { if (!M.tierra) { M.tierra = std({ map: T.soil, vertexColors: true, roughness: 1 }); UVS.tierra = .5; NOCAST.add('tierra'); } const g = new THREE.CircleGeometry(1, 20), P = g.attributes.position; for (let i = 1; i < P.count; i++) { const k = r * R(.8, 1.15); P.setXY(i, P.getX(i) * k, P.getY(i) * k); } g.rotateX(-Math.PI / 2); _m.makeTranslation(x, .18, z); addGeo('tierra', g, '#b9b1a8', _m); g.dispose(); SOILS.push([x, z, r]); }
 const SOILS = [];
+// G014: araucaria (A. angustifolia, pz_r1/pz_m1/pz_c3): fuste recto, oscuro y pelado hasta ~2/3 de la altura; arriba verticilos de ramas
+// que salen casi horizontales y se curvan hacia arriba (candelabro) con penachos de follaje oscuro solo en las puntas
+function tAraucaria(x, z, sc = 1) {
+  const h = R(16, 18.5) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2c4524', '#34502a', '#273e20', '#3b5730'];
+  between('bark', base, top, .36 * sc, .16 * sc, '#6a5d4f', 10);
+  const crown = new V3(top.x, h * .82, top.z), cr = 5 * sc, W = 6;
+  for (let w = 0; w < W; w++) {
+    const t = w / (W - 1), y = lerp(h * .64, h * .97, t), L = lerp(4.2, 1.6, t * t) * sc, n = 5, a0 = R(0, 6.28), at = new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h));
+    for (let k = 0; k < n; k++) {
+      const a = a0 + k * 6.283 / n + R(-.25, .25), ca = Math.cos(a), sa = Math.sin(a), elb = new V3(at.x + ca * L * .75, y + L * .12, at.z + sa * L * .75), tip = new V3(elb.x + ca * L * .25, elb.y + L * .45, elb.z + sa * L * .25);
+      between('bark', at, elb, .09 * sc, .06 * sc, '#5d5145', 5); between('bark', elb, tip, .06 * sc, .035 * sc, '#5d5145', 4);
+      cluster(tip, (.9 + L * .12) * sc, 9, C, crown, cr, [.9 * sc, 1.4 * sc], .5);
+    }
+  }
+  cluster(new V3(top.x, top.y - .3, top.z), 1.2 * sc, 8, C, crown, cr, [.9 * sc, 1.3 * sc], .5);
+  TRUNKS.push({ x, z, r: .5 * sc });
+}
+// G014: árbol de copa oscura y densa, redondeada (pz_m1, detrás del banco del sendero norte). Especie supuesta: magnolia (Magnolia grandiflora)
+function tCopaOscura(x, z, sc = 1) {
+  const h = R(2, 2.6) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2a4620', '#31512a', '#253d1c', '#3a5a2c', '#2f4a24'];
+  between('bark', base, top, .3 * sc, .26 * sc, '#6b6156', 9);
+  const crown = new V3(top.x, top.y + 4.2 * sc, top.z), cr = 4.8 * sc;
+  for (let k = 0; k < 5; k++) { const a = k * 1.256 + R(-.3, .3), e = new V3(top.x + Math.cos(a) * 2 * sc, top.y + R(2.6, 4) * sc, top.z + Math.sin(a) * 2 * sc); between('bark', top, e, .16 * sc, .07 * sc, '#625849', 6); cluster(e, R(2.4, 2.9) * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .8); }
+  cluster(new V3(crown.x, crown.y + 1.6 * sc, crown.z), 2.8 * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .7);
+  cluster(new V3(crown.x, crown.y - 1.2 * sc, crown.z), 3.6 * sc, 26, C, crown, cr, [1.2 * sc, 1.8 * sc], .45);
+  TRUNKS.push({ x, z, r: .45 * sc });
+}
 function buildTrees(root) {
+  // G014: araucarias medidas con pz_m1 + pz_r1 (la del sector NE, que en r1 queda al centro) y con pz_c3 (la del sector sur, delante de la iglesia); copa oscura en pz_m1
+  tAraucaria(15.5, 10.8); tAraucaria(5, -19, R(.92, 1)); tCopaOscura(5, 19);
   // G001: la plaza es casi toda de plátanos grandes. Palmeras solo las que se ven en Street View: una en el cantero NE (pz_r1) y otra al oeste del círculo central (pz_c3)
   tPalm(BEDS[0].x, BEDS[0].y, R(1.02, 1.12)); tPalm(-16.5, 4.6, R(1, 1.1));
   const placed = TRUNKS.map(t => new V2(t.x, t.z)), free = (x, z, d) => !placed.some(p => Math.hypot(p.x - x, p.y - z) < d) && !BENCHES.some(b => Math.hypot(b.x - x, b.z - z) < 2.2) && !LAMPS.some(l => Math.hypot(l.x - x, l.z - z) < 1.6);
