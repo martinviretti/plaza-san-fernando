@@ -342,5 +342,15 @@
     "title": "Municipalidad: el primer piso tiene balconcitos de hierro sueltos; en la foto es un balcón corrido de piedra con paños de balaustres frente a cada ventana, antepecho macizo entre ellas, ménsulas y persianas abiertas",
     "evidence": ["mad_-24", "mad_-36"],
     "notes": "2026-11-23 veredas-este: losa corrida con ménsulas, balaustres torneados y persianas blancas abiertas a los lados. Revisado con una vista desde la calzada (qa/out/muni_calle.png) porque los vp_mad_* no muestran el primer piso. Supuesto: cantidad de ménsulas (una por metro local)."
+  },
+  {
+    "id": "G103",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "veredas-este",
+    "title": "Farmacia Traynor (esquina Constitución y Madero): era una caja en canto vivo con el lado de Madero liso; en la foto tiene ochava, dos plantas, faja de vidrio espejado oscuro con letras blancas sobre Madero y planta baja gris clara con ventanas enrejadas",
+    "evidence": ["con_36", "con_24"],
+    "notes": "2026-11-23 veredas-este: ochava de 1,8 m por lado, altura 7,4 m, faja espejada en ochava y Madero, cartel propio sobre Madero; regF acotado a la cara plana para que el cartel de OSM no invada la ochava. Supuestos: ancho de la ochava y posición de ventanas/puerta sobre Madero (medidas a ojo); falta el cartel publicitario de la azotea (cambia seguido, no se modela)."
   }
 ]

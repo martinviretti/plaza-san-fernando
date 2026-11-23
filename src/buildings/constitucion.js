@@ -31,8 +31,18 @@ function buildConstitucion() {
   // Gervasio Ipuche: dos plantas con balcón
   { const x0 = 70.8, w = 5.2, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 8, 16, '#e8e3d8'); shopF(x0 + .2, w - .4, '#1f3448'); fwin(cx, 4.4, 1.4, 2.3, 1); ironBal(cx, 4.25, 2.2); regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
   // Farmacia Traynor: esquina con Madero, blanca, planta baja oscura
-  { const x0 = 76, w = 5.52, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 8.4, 16, '#efeeea'); box('stucco', cx, 0, .05, w, 3.9, .12, '#3a3c3d'); shopF(x0 + .3, w - .6, '#2b2a26');
-    for (const xx of [x0 + 1.4, x0 + 4.1]) fwin(xx, 4.6, 1.4, 2.2, 1); box('stucco', cx, 7.9, .15, w + .1, .45, .5, '#f6f5f1');
-    regF(x0, x0 + w + 1); worldRect(x0, -16, x0 + w, .2); }
+  // (Street View ago 2024, con_36): esquina con ochava, dos plantas; faja de vidrio espejado oscuro sobre la ochava y el lado de Madero (sobre Constitución queda el cartel de OSM), con las letras blancas; planta baja gris clara con ventanas enrejadas sobre Madero
+  { const x0 = 76, w = 5.52, xe = x0 + w, o = 1.8, H = 7.4, W = '#dcd6cf', PB = '#e4e2dd', V = '#1e2428';
+    box('stucco', (x0 + xe - o) / 2, 0, -8, w - o, H, 16, W); box('stucco', xe - o / 2, 0, -8.9, o, H, 14.2, W); box('stucco', xe - o, 0, -o, o * Math.SQRT2, H, o * Math.SQRT2, W, 0, Math.PI / 4);
+    box('stucco', (x0 + xe - o) / 2, 0, .04, w - o, 3.3, .1, PB); shopF(x0 + .3, w - o - .5, '#2b2a26');
+    box('stucco', (x0 + xe - o) / 2, H - .35, .12, w - o + .1, .35, .35, '#ebe7e1');
+    push(xe - o / 2, 0, -o / 2, Math.PI / 4); { const d = o * Math.SQRT2; box('stucco', 0, 0, .04, d, 3.3, .1, PB); box('dark', 0, 0, .1, 1.3, 2.6, .02, '#2b2d2d'); box('glass', 0, 3.3, .2, d, 1.05, .4, V); box('stucco', 0, H - .35, .12, d + .1, .35, .35, '#ebe7e1'); } pop();
+    push(xe, 0, -o, Math.PI / 2); // lado de Madero: x local crece alejándose de la plaza
+    { const L = 14.2; box('stucco', L / 2, 0, .04, L, 3.3, .1, PB); box('glass', L / 2, 3.3, .2, L, 1.05, .4, V); box('stucco', L / 2, H - .35, .12, L + .1, .35, .35, '#ebe7e1'); box('stucco', L / 2, 0, .1, L, .35, .12, '#c9c5bd');
+      xsign('FARMACIA TRAYNOR', V, '#f2f2ef', 6.6, 3.82, 8.4, .8, .42);
+      for (const [xx, ww] of [[2.4, 2.8], [8.2, 1.0], [10.4, 1.6]]) { box('stucco', xx, .55, .12, ww + .3, 2.35, .06, '#f2f0ec'); addWindow(xx, 1.7, .16, ww, 2.1, 0, 177 + xx); for (let b = -ww / 2 + .1; b < ww / 2; b += .16) box('metal', xx + b, .65, .2, .025, 2.1, .025, '#2a2c2c'); }
+      box('stucco', 5.4, 0, .12, 1.3, 2.75, .06, '#f2f0ec'); box('wood', 5.4, .05, .14, 1.0, 2.6, .02, '#5b4a3a'); }
+    pop();
+    regF(x0, xe - o); worldRect(x0, -16, xe, .2); }
   pop(); flush(SCENEROOT);
 }
