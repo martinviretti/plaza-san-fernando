@@ -332,5 +332,15 @@
     "title": "Municipalidad: el pórtico tiene cuatro columnas en fila sobre una escalinata de tres escalones; en la foto son dos columnas por lado, una detrás de otra, sobre pedestales altos, y se entra a nivel de vereda",
     "evidence": ["mad_-24", "mad_-36"],
     "notes": "2026-11-23 veredas-este: columnas en profundidad (z 2,6 y 4,25 local) sobre pedestales de 1,25 m, entablamento y balaustrada más profundos, puerta en arco a nivel de vereda. Supuesto: la separación exacta entre columnas se estimó por superposición en mad_-36 (falta foto de frente). Falta el escudo sobre la balaustrada."
+  },
+  {
+    "id": "G102",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "veredas-este",
+    "title": "Municipalidad: el primer piso tiene balconcitos de hierro sueltos; en la foto es un balcón corrido de piedra con paños de balaustres frente a cada ventana, antepecho macizo entre ellas, ménsulas y persianas abiertas",
+    "evidence": ["mad_-24", "mad_-36"],
+    "notes": "2026-11-23 veredas-este: losa corrida con ménsulas, balaustres torneados y persianas blancas abiertas a los lados. Revisado con una vista desde la calzada (qa/out/muni_calle.png) porque los vp_mad_* no muestran el primer piso. Supuesto: cantidad de ménsulas (una por metro local)."
   }
 ]

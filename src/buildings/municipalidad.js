@@ -38,7 +38,14 @@ function buildMuni(root) {
   for (const x of [-19.5, -15.5, -11.5, 11.5, 15.5, 19.5]) {
     archWin(x, .02);
     box('stucco', x, 8.0, .05, 1.9, 3.7, .2, C.trim); box('glassLit', x, 8.2, .16, 1.35, 3.2, .05, C.win); box('stucco', x, 11.9, .12, 2.3, .26, .45, C.trim);
-    box('stucco', x, 7.75, .55, 2.4, .14, 1.0, C.trim); box('metal', x, 8.6, 1.02, 2.3, .06, .05, '#23282a'); for (let b = -1.1; b <= 1.1; b += .22) box('metal', x + b, 7.89, 1.02, .035, .72, .035, '#23282a');
+    for (const s of [-1, 1]) box('paint', x + s * 1.55, 8.15, .2, 1.1, 3.25, .05, '#ecebe6'); // persianas abiertas contra la pared
+    for (let b = -1.25; b <= 1.26; b += .36) { box('stucco', x + b, 7.89, .95, .2, .14, .2, C.trim); cyl('stucco', x + b, 8.03, .95, .07, .11, .48, 8, C.trim); }
+  }
+  // balcón corrido del primer piso (Street View ago 2024, mad_-24): losa con ménsulas, paños de balaustres frente a cada ventana y antepecho macizo entre ellas
+  for (const sg of [-1, 1]) {
+    box('stucco', sg * 14.35, 7.6, .55, 15.7, .29, 1.1, C.trim); box('stucco', sg * 14.35, 8.51, .98, 15.7, .16, .34, C.trim);
+    for (const [a, b] of [[-22.2, -20.85], [-18.15, -16.85], [-14.15, -12.85], [-10.15, -6.5]]) box('stucco', sg * (a + b) / 2, 7.89, .95, b - a, .62, .26, C.trim);
+    for (let x = 7; x <= 22; x += 1.0) box('stucco', sg * x, 7.25, .25, .2, .35, .5, C.trim);
   }
   for (const x of [-21.6, -7.5, 7.5, 21.6]) box('stucco', x, 1.1, .2, .9, 12.2, .3, C.trim);
   // buñado de la planta baja: fajas horizontales entre las ventanas
