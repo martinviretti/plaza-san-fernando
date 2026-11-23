@@ -8,7 +8,7 @@
    - Los autos son los de siempre (clase Car): para que estacionen se les asigna car.park = { spot, sStop }, igual que hace el Mudo,
      y para que salgan se usa car.beginPullOut() + pullOutClear().
    - Sin ?rol=… en la URL ni el botón "Jugar" del panel, nada de esto corre: GAME.on queda en false. */
-const GAME = { P: null, trapo: null, tagJ: null, on: false, playing: false, rol: null, R: null, t: 0, left: 0, propinas: 0, rep: 50, autos: 0, justos: 0, salidas: 0, abandonos: 0, perdidos: 0, noPagaron: 0, mudo: null, scripts: [], buscan: [], salen: [], tagged: new Set(), peds: new Set(), guide: null, lock: 0, ended: null, feed: [], nextCar: 0, nextLeave: 0, hudT: 0, ui: null };
+const GAME = { P: null, trapo: null, tagJ: null, llegan: [], auto: null, on: false, playing: false, rol: null, R: null, t: 0, left: 0, propinas: 0, rep: 50, autos: 0, justos: 0, salidas: 0, abandonos: 0, perdidos: 0, noPagaron: 0, mudo: null, scripts: [], buscan: [], salen: [], tagged: new Set(), peds: new Set(), guide: null, lock: 0, ended: null, feed: [], nextCar: 0, nextLeave: 0, hudT: 0, ui: null };
 const gR = a => Array.isArray(a) ? MR(a[0], a[1]) : a;
 const gTxt = k => { const v = GAME.R.textos[k]; return Array.isArray(v) ? mpick(v) : v; };
 const gPlata = n => '$' + Math.round(n).toLocaleString('es-AR');
@@ -146,7 +146,8 @@ function gAccion() {
 }
 
 // --- Corrutinas del rol (mismo estilo que mudoArrival / mudoDeparture, pero el que camina es el jugador) ---
-function* gLlegada(car, spot) {
+function* gLlegada(car, spot) { const e = { car, spot }; GAME.llegan.push(e); try { yield* gLlegada0(car, spot); } finally { const i = GAME.llegan.indexOf(e); if (i >= 0) GAME.llegan.splice(i, 1); } }
+function* gLlegada0(car, spot) {
   const P = GAME.P, R = GAME.R, cedido = car.gBusca.cedido; let tt = 0;
   while (car.active && car.mode === 'drive' && car.park) { tt += yield; if (tt > 45) break; }
   if (!car.active || car.mode === 'drive') { spot.reserved = false; car.park = null; gCarUntag(car); delete car.gBusca; return; }
@@ -212,9 +213,13 @@ function* gLimpiar(car) {
 // --- Movimiento del jugador: WASD / flechas / pad, relativo a la cámara (que sigue al personaje) ---
 function gMover(dt) {
   if (viewMode === 'walk' || GAME.lock > 0) return;
-  const K = walk.keys, f = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0), st = (K.d || K.arrowright ? 1 : 0) - (K.a || K.arrowleft ? 1 : 0); if (!f && !st) return;
-  const P = GAME.P, Z = GAME.R.zona, dir = new V3().subVectors(controls.target, camera.position); dir.y = 0; dir.normalize();
-  let mx = dir.x * f - dir.z * st, mz = dir.z * f + dir.x * st; const L = Math.hypot(mx, mz) || 1, sp = (K.shift ? 3.6 : 2.1) * dt; mx = mx / L * sp; mz = mz / L * sp;
+  const K = walk.keys, f = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0), st = (K.d || K.arrowright ? 1 : 0) - (K.a || K.arrowleft ? 1 : 0), P = GAME.P, Z = GAME.R.zona;
+  let mx, mz, corre = K.shift, lim = 1e9;
+  if (!f && !st) {
+    // caminata hacia un punto (la usa el bot de QA: es lo mismo que apretar las flechas en esa dirección, a la misma velocidad)
+    if (!GAME.auto) return; mx = GAME.auto.x - P.goal.x; mz = GAME.auto.z - P.goal.y; lim = Math.hypot(mx, mz); if (lim < .1) { GAME.auto = null; return; } corre = GAME.auto.corre;
+  } else { const dir = new V3().subVectors(controls.target, camera.position); dir.y = 0; dir.normalize(); mx = dir.x * f - dir.z * st; mz = dir.z * f + dir.x * st; GAME.auto = null; }
+  const L = Math.hypot(mx, mz) || 1, sp = Math.min((corre ? 3.6 : 2.1) * dt, lim); mx = mx / L * sp; mz = mz / L * sp;
   if (P.state !== 'idle') { P.state = 'idle'; P.goal.copy(P.pos); } P.faceTarget = null;
   const nx = clamp(P.goal.x + mx, Z.x0, Z.x1), nz = clamp(P.goal.y + mz, Z.z0, Z.z1);
   const bloq = (x, z) => walkBlocked(x, z) || (gEnAuto(x, z, .3) && !gEnAuto(P.goal.x, P.goal.y, .3)); // G023: no se atraviesan los autos (si ya estás encima, podés salir)
@@ -243,6 +248,7 @@ function gState() {
   return { on: GAME.on, playing: GAME.playing, rol: GAME.rol, t: +GAME.t.toFixed(1), left: +GAME.left.toFixed(1), propinas: GAME.propinas, rep: GAME.rep, autos: GAME.autos, justos: GAME.justos, salidas: GAME.salidas, abandonos: GAME.abandonos, perdidos: GAME.perdidos, noPagaron: GAME.noPagaron,
     mudo: GAME.mudo && { ...GAME.mudo, x: +mudoP.pos.x.toFixed(1), z: +mudoP.pos.y.toFixed(1), libre: mudoLibre() },
     buscando: GAME.buscan.map(c => ({ id: c.id, x: +c.pos.x.toFixed(1), guiado: c.gBusca.guiado, cedido: c.gBusca.cedido })), saliendo: GAME.salen.map(c => ({ id: c.id, x: +c.pos.x.toFixed(1), z: +c.pos.z.toFixed(1), estado: c.gSale.estado })),
+    llegan: GAME.llegan.map(e => ({ id: e.car.id, x: +e.car.pos.x.toFixed(1), spot: e.spot.x, modo: e.car.mode })),
     guia: g ? { car: g.car.id, fase: g.car.mode, k: g.car.mode === 'man' ? +(g.car.man.t / g.car.man.dur).toFixed(2) : 0, cut: g.cut, spot: g.spot.x } : null,
     contexto: c && c.k, jugador: P && GAME.on ? { x: +P.pos.x.toFixed(1), z: +P.pos.y.toFixed(1) } : null, libres: GAME.on ? gLibres().map(s => s.x) : [], feed: GAME.feed.map(f => f.msg), ended: GAME.ended };
 }
@@ -251,7 +257,7 @@ function gState() {
 async function gameStart(rol = 'cuidacoches', o = {}) {
   if (GAME.on) gameStop();
   const R = await (await fetch(new URL(`data/roles/${rol}.json`, document.baseURI))).json();
-  Object.assign(GAME, { on: true, playing: false, rol, R, t: 0, left: R.duracionSeg, propinas: R.recursos.propinas.inicial, rep: R.recursos.reputacion.inicial, autos: 0, justos: 0, salidas: 0, abandonos: 0, perdidos: 0, noPagaron: 0, mudo: { amigo: false, turno: 0, saludoT: -99, cedidos: 0, seLlevo: 0 }, scripts: [], buscan: [], salen: [], guide: null, lock: 0, ended: null, feed: [], nextCar: R.ritmo.primeraLlegadaSeg, nextLeave: R.ritmo.primeraSalidaSeg, hudT: 0 });
+  Object.assign(GAME, { on: true, playing: false, rol, R, t: 0, left: R.duracionSeg, propinas: R.recursos.propinas.inicial, rep: R.recursos.reputacion.inicial, autos: 0, justos: 0, salidas: 0, abandonos: 0, perdidos: 0, noPagaron: 0, mudo: { amigo: false, turno: 0, saludoT: -99, cedidos: 0, seLlevo: 0 }, scripts: [], buscan: [], salen: [], llegan: [], auto: null, guide: null, lock: 0, ended: null, feed: [], nextCar: R.ritmo.primeraLlegadaSeg, nextLeave: R.ritmo.primeraSalidaSeg, hudT: 0 });
   const P = gPersonaje();
   // el Mudo sigue con lo suyo; si andaba paseando por el tramo del jugador, vuelve al suyo
   if (MUDO.idle && !mudoEsSuyo(mudoP.pos.x)) { MUDO.script = null; MUDO.idle = false; mudoP.gesture = null; mudoP.faceTarget = null; }
@@ -270,7 +276,7 @@ function gCerrarTurno() {
   for (const c of [...GAME.salen]) { const o = c.gSale.own; if (GAME.peds.has(o)) { o.busy = false; o.faceTarget = null; o.state = 'idle'; o.setVisible(false); HIDDEN.push(o); GAME.peds.delete(o); } delete c.gSale; }
   for (const p of GAME.peds) { p.busy = false; p.faceTarget = null; p.joinGraph(); } GAME.peds.clear();
   for (const c of [...GAME.tagged]) gCarUntag(c); for (const c of GAME.buscan) delete c.gBusca;
-  Object.assign(GAME, { playing: false, scripts: [], buscan: [], salen: [], guide: null, lock: 0, feed: [] }); GAME.hudT = 0;
+  Object.assign(GAME, { playing: false, scripts: [], buscan: [], salen: [], llegan: [], guide: null, lock: 0, feed: [], auto: null }); GAME.hudT = 0;
 }
 function gameEnd(why) {
   const R = GAME.R, ok = why === 'tiempo' && R.objetivos.every(o => (o.tipo === 'propinas' ? GAME.propinas : GAME.rep) >= o.meta);
@@ -330,6 +336,8 @@ const GAME_API = {
   start: (rol = 'cuidacoches', o = { intro: false }) => gameStart(rol, o), play: gamePlay, stop: gameStop, end: () => gameEnd('tiempo'),
   accion: () => gAccion(), contexto: () => { const c = gContexto(); return c && c.k; },
   ir(x, z) { GAME.P.place(x, z); GAME.P.state = 'idle'; return gState().jugador; },
+  /** Camina (sin teletransportarse) hacia (x, z), como si apretaras las flechas; corre con Shift si corre=true. La usa el bot de QA. */
+  caminarA(x, z, corre = true) { GAME.auto = { x, z, corre }; },
   forzarBuscador() { const c = gSpawnBuscador(); return c ? c.id : null; },
   forzarSalida() { return gProgramarSalida(); },
   /** Pone al jugador al lado del primer lugar libre que tiene por delante un auto que busca lugar (trae uno si no hay) y le hace señas.
