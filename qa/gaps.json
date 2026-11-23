@@ -71,7 +71,8 @@
     "evidence": [
       "pz_f1",
       "mad_0"
-    ]
+    ],
+    "notes": "plaza-vida 2026-11-23: carrocería procedural rehecha (no se usó GLB: no encontré con certeza un modelo realista CC0/CC-BY < 2 MB de un auto argentino común, y sin licencia verificada no entra). carGeo arma un loft de 60 secciones por tipo: bajo recogido, costado abombado, línea de cintura marcada, invernadero con tumblehome, techo curvo, puntas redondeadas en planta (superelipse) y pasaruedas recortados con forro negro. Vidrios laterales, parabrisas y luneta apoyados sobre la superficie con burlete negro; parante B negro; moldura cromada de cintura; espejos del color de la carrocería; manijas cromadas; juntas de puertas; limpiaparabrisas; parrilla con barra cromada, toma inferior y logo; ópticas con bisel siguiendo la esquina; faros traseros; llantas de 5 rayos (las izquierdas espejadas) y cubiertas con perfil redondeado. Pintura metalizada con laca (blancos/negros lisos con poco metal). Por auto: 1 malla de carrocería con 4 grupos (pintura, vidrio, negro, cromo) + ópticas + patente + 4 ruedas (+1 draw call por auto respecto de antes). Falta: modelos puntuales (Gol, Cronos, 208, Hilux, Kangoo) y patrulleros municipales; los 5 tipos genéricos (sedán, hatch, SUV, pickup, utilitario) siguen siendo las siluetas de CAR_PROF. Capturas: qa/out/auto_34f.png, auto_34t.png, auto_lado.png, auto_mad1-3.png."
   },
   {
     "id": "G007",
