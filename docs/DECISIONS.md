@@ -28,3 +28,7 @@ Registro corto de decisiones técnicas. Ninguna sesión las rediscute sin un mot
 
 ## D006 · Repositorio privado (2026-11-22)
 - **Decisión**: `martinviretti/plaza-san-fernando` es privado hasta que Martín decida publicarlo. Se hace push a `main` solo de mejoras aprobadas por crítico + rendimiento (autorizado por Martín el 2026-11-22).
+
+## D007 · Cuidacoches propio y el Mudo como personaje con el que se interactúa (2026-11-23)
+- **Decisión de Martín**: el jugador es un cuidacoches propio, no el Mudo. El Mudo es un personaje real del barrio: sigue su rutina como NPC y el juego tiene que tener alguna interacción con él. Propinas en pesos. Dificultad con menos azar. La interfaz del rol (HUD y estilos) pasa a `index.html`.
+- **Por qué**: respeto por la persona real en que se inspira el Mudo y porque la plaza es más viva si él sigue estando.
