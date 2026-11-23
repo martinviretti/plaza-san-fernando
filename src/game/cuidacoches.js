@@ -164,7 +164,7 @@ function* gLlegada(car, spot) {
   if (mult > 0 && P.pos.distanceTo(drv.pos) < R.acciones.cobrar.radio) {
     const d = new V2().subVectors(drv.pos, P.pos).normalize(); yield* walkTo(drv, P.pos.x + d.x * .95, P.pos.y + d.y * .95, 1.1);
     drv.faceTarget = P.pos.clone(); yield* wait(.4);
-    if (cedido || gPaga(cal === 'temprano' ? .75 : 1)) { setG(drv, 'give', 1.3); say(drv, gTxt(cedido ? 'conductorRecomendado' : 'conductorPaga'), 2.4, 'npc'); gPagar(drv, gTip(mult), cal === 'justo' ? 'propina (¡quedó perfecto!)' : 'propina'); yield* wait(1.2); setG(P, 'chest', 2); say(P, gTxt('gracias'), 2.4, 'jug'); }
+    if (cedido || gPaga(cal === 'temprano' ? .75 : 1)) { setG(drv, 'give', 1.3); say(drv, gTxt(cedido ? 'conductorRecomendado' : 'conductorPaga'), 2.4, 'npc'); gPagar(drv, gTip(mult), cal === 'justo' ? 'propina (¡quedó perfecto!)' : 'propina'); yield* wait(1.2); setG(P, 'chest', 2); yield* wait(1.3); say(P, gTxt('gracias'), 2.2, 'jug'); /* G026: el globo del jugador recién cuando se apaga el del conductor */ }
     else { setG(drv, 'shake', 2); say(drv, gTxt('conductorNoPaga'), 2.4, 'npc'); GAME.noPagaron++; gLog('El conductor no te dio nada', 'mal'); yield* wait(1.4); setG(P, 'shrug', 1.4); }
   } else { say(drv, gTxt('conductorSolo'), 2.4, 'npc'); gLog('El conductor se fue sin pagar: no estabas cerca', 'mal'); }
   yield* wait(.8); drv.faceTarget = null; drv.busy = false; GAME.peds.delete(drv); drv.goto(new V2(drv.pos.x, -EP), () => drv.joinGraph());
@@ -190,7 +190,7 @@ function* gSalida(car, own, oculto) {
     S.estado = 'ayudando'; GAME.salidas++; own.faceTarget = P.pos.clone(); yield* wait(.4);
     if (gPaga()) { setG(own, 'give', 1.3); say(own, gTxt('duenoPaga'), 2.4, 'npc'); gPagar(own, gTip(R.propina.multSalida), 'lo ayudaste a salir'); }
     else { say(own, gTxt('duenoNoPaga'), 2.4, 'npc'); GAME.noPagaron++; }
-    gRep(R.reputacion.ayudaSalida, 'ayudaste a salir'); yield* wait(1.4);
+    gRep(R.reputacion.ayudaSalida, 'ayudaste a salir'); yield* wait(2.5); // G026: que no se pisen los globos
     setG(P, 'stop', 6); say(P, gTxt('frenar'), 2.6, 'jug');
   } else { S.estado = 'solo'; GAME.abandonos++; say(own, gTxt('duenoSolo'), 2.6, 'npc'); gRep(R.reputacion.abandonaSalida, 'nadie lo ayudó a salir'); yield* wait(1.8); }
   own.faceTarget = null; own.busy = false; own.state = 'idle'; own.setVisible(false); HIDDEN.push(own); GAME.peds.delete(own);
@@ -223,7 +223,8 @@ function gMover(dt) {
 function gameUpdate(dt, t) {
   if (!GAME.on) return;
   for (let i = GAME.scripts.length - 1; i >= 0; i--) if (GAME.scripts[i].next(dt).done) GAME.scripts.splice(i, 1);
-  for (const c of GAME.tagged) if (c.gTag) placeEl(c.gTag, c.pos.x, 2.4, c.pos.z, 150);
+  // G026: el cartel del auto se esconde mientras alguien habla al lado (dueño, conductor, el Mudo): si no, se pisan
+  for (const c of GAME.tagged) if (c.gTag) { if (BUBBLES.some(b => Math.hypot(b.p.pos.x - c.pos.x, b.p.pos.y - c.pos.z) < 4.5)) c.gTag.style.display = 'none'; else placeEl(c.gTag, c.pos.x, 2.4, c.pos.z, 150); }
   gTrapo(t);
   if (GAME.playing) {
     const R = GAME.R; GAME.t += dt; GAME.left = Math.max(0, R.duracionSeg - GAME.t);
@@ -309,7 +310,7 @@ function gCard(kind) {
   } else {
     const E = GAME.ended, tit = E.why === 'reputacion' ? R.fracaso.texto : E.exito ? T.fin_exito : T.fin_corto;
     $('gFinTit').innerHTML = E.why === 'reputacion' ? 'Se terminó <em>antes</em>' : T.fin_tiempo; $('gStars').textContent = '★'.repeat(E.estrellas) + '☆'.repeat(3 - E.estrellas); $('gFinTxt').textContent = tit;
-    $('gFinTabla').innerHTML = `<tr><td>Propinas</td><td>${gPlata(E.propinas)}</td></tr><tr><td>Reputación</td><td>${E.rep} / 100</td></tr><tr><td>Autos acomodados</td><td>${E.autos} (${E.justos} perfectos)</td></tr><tr><td>Vecinos que ayudaste a salir</td><td>${E.salidas}</td></tr><tr><td>Salidas sin ayuda · autos que se te pasaron</td><td>${E.abandonos} · ${E.perdidos}</td></tr><tr><td>El Mudo</td><td>${E.amigo ? `te mandó ${E.cedidos}` : `se llevó ${E.seLlevo} a su tramo`}</td></tr>`;
+    $('gFinTabla').innerHTML = `<tr><td>Propinas</td><td>${gPlata(E.propinas)}</td></tr><tr><td>Reputación</td><td>${E.rep} / 100</td></tr><tr><td>Autos acomodados</td><td>${E.autos}</td></tr><tr><td>Cortes justos (pegados al cordón)</td><td>${E.justos} de ${E.autos}</td></tr><tr><td>Vecinos que ayudaste a salir</td><td>${E.salidas}</td></tr><tr><td>Salidas sin ayuda · autos que se te pasaron</td><td>${E.abandonos} · ${E.perdidos}</td></tr><tr><td>El Mudo</td><td>${E.amigo ? `te mandó ${E.cedidos}` : `se llevó ${E.seLlevo} a su tramo`}</td></tr>`;
   }
 }
 function gameInit() {
@@ -322,6 +323,8 @@ function gameInit() {
 const GAME_API = {
   get state() { return gState(); },
   get P() { return GAME.P; },
+  /** Globos activos (para medir superposiciones en QA, G026). */
+  globos: () => BUBBLES.filter(b => b.until > clock.elapsedTime && b.p.visible).map(b => ({ x: +b.p.pos.x.toFixed(1), z: +b.p.pos.y.toFixed(1), quien: b.p === GAME.P ? 'vos' : b.p === mudoP ? 'mudo' : 'npc', txt: b.el.textContent })),
   start: (rol = 'cuidacoches', o = { intro: false }) => gameStart(rol, o), play: gamePlay, stop: gameStop, end: () => gameEnd('tiempo'),
   accion: () => gAccion(), contexto: () => { const c = gContexto(); return c && c.k; },
   ir(x, z) { GAME.P.place(x, z); GAME.P.state = 'idle'; return gState().jugador; },

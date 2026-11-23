@@ -49,7 +49,7 @@ function* mudoArrival(car, spot) {
     yield* walkTo(drv, P.pos.x - CDIR * .95, P.pos.y, 1);
     drv.faceTarget = P.pos.clone(); P.faceTarget = drv.pos.clone(); yield* wait(.5);
     setG(drv, 'give', 1.3); coin(drv, P, () => { MUDO.coins++; }); say(drv, mpick(['Tomá, cuidámelo.', 'Ahí tenés, en un rato vuelvo.', 'Gracias, flaco.']), 2.4, 'npc');
-    yield* wait(1.2); setG(P, 'chest', 2); say(P, mpick(MUDO_THANKS), 2.6, 'gesture');
+    yield* wait(1.2); setG(P, 'chest', 2); yield* wait(1.3); say(P, mpick(MUDO_THANKS), 2.4, 'gesture'); // G026: sin pisar el globo del conductor
     yield* wait(.8); drv.faceTarget = null; drv.busy = false; drv.goto(new V2(drv.pos.x, -EP), () => drv.joinGraph());
   }
   yield* wait(1.2); P.gesture = null; P.faceTarget = null;
@@ -67,7 +67,7 @@ function* mudoDeparture(car) {
   yield* walkTo(P, door.x + CDIR * 1.0, -44.8, 1);
   drv.faceTarget = P.pos.clone(); P.faceTarget = drv.pos.clone(); yield* wait(.4);
   setG(drv, 'give', 1.3); coin(drv, P, () => { MUDO.coins++; }); say(drv, mpick(['Gracias por cuidarlo.', 'Tomá, campeón.', 'Ahí va, gracias.']), 2.4, 'npc');
-  yield* wait(1.2); say(P, mpick(MUDO_THANKS), 2.2, 'gesture'); setG(P, 'chest', 1.8);
+  setG(P, 'chest', 1.8); yield* wait(2.5); say(P, mpick(MUDO_THANKS), 2.2, 'gesture'); // G026
   yield* wait(.9); drv.faceTarget = null; drv.busy = false; drv.state = 'idle'; drv.setVisible(false); HIDDEN.push(drv);
   setStatus('mudo', 'Frena el tránsito para que salga el auto');
   yield* walkTo(P, car.pos.x + CDIR * 3.0, -48.3, 1.3);
