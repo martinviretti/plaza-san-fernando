@@ -51,11 +51,30 @@ function loadHdr() {
 const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 130, bottom: -130, near: 20, far: 760 });
 sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; scene.add(sun, sun.target);
+// G017: la cámara de sombra sigue a la cámara de vista. A pie de vereda cubre ~±55 m (≈5 cm por texel en Alta, antes 12,7 cm sobre ±130 m),
+// así las copas proyectan manchas recortadas como en las fotos; en la vista aérea se abre hasta ±130 m. El centro se ajusta a la grilla
+// de texels en el espacio de la luz para que las sombras no titilen al mover la cámara.
+const SHADOW = { r: 130, center: new V3() };
+{
+  const upd = sun.shadow.updateMatrices.bind(sun.shadow), sc = sun.shadow.camera, fw = new V3(), ax = new V3(), ay = new V3(), az = new V3(), m = new THREE.Matrix4();
+  sun.shadow.updateMatrices = light => {
+    const h = Math.max(0, camera.position.y), r = clamp(48 + h * 1.4, 55, 130);
+    camera.getWorldDirection(fw); fw.y = 0; if (fw.lengthSq() < 1e-6) fw.set(0, 0, -1); fw.normalize();
+    const c = SHADOW.center.set(camera.position.x, 0, camera.position.z).addScaledVector(fw, r * .55);
+    const dir = skyU.uSun.value; // dirección hacia el sol, la misma que usa applySnap
+    m.lookAt(dir, new V3(), Math.abs(dir.y) > .999 ? ax.set(0, 0, 1) : ay.set(0, 1, 0)); m.extractBasis(ax, ay, az);
+    const texel = 2 * r / sun.shadow.mapSize.x, u = Math.round(c.dot(ax) / texel) * texel, v = Math.round(c.dot(ay) / texel) * texel, w = c.dot(az);
+    c.set(0, 0, 0).addScaledVector(ax, u).addScaledVector(ay, v).addScaledVector(az, w);
+    if (r !== SHADOW.r) { SHADOW.r = r; Object.assign(sc, { left: -r, right: r, top: r, bottom: -r }); sc.updateProjectionMatrix(); }
+    light.target.position.copy(c); light.position.copy(c).addScaledVector(dir, 380); light.target.updateMatrixWorld(); light.updateMatrixWorld();
+    upd(light);
+  };
+}
 const hemi = new THREE.HemisphereLight(0xbcd4ee, 0x6a6450, .7); scene.add(hemi);
 const spots = [];
 const TOD = {
   manana: { az: 75, el: 24, sun: '#ffdcb4', si: 3.1, hs: '#a9c6e6', hg: '#6e6654', hi: .3, top: '#3f78c0', hor: '#d3e2ec', gnd: '#8a8c86', fog: '#c8d7e1', exp: 1.24, night: 0, cloud: .45, bt: 3.2, bs: .16, hdr: .9, hdrL: .55, ht: '#fff0e0', env: .55 },
-  mediodia: { az: 8, el: 70, sun: '#fff6ea', si: 3.55, hs: '#b9d4f0', hg: '#6a6450', hi: .26, top: '#2c69bd', hor: '#c6dbee', gnd: '#8a8c86', fog: '#c7d8e7', exp: 1.2, night: 0, cloud: .35, bt: 3.6, bs: .14, hdr: 1, hdrL: .6, ht: '#ffffff', env: .5 },
+  mediodia: { az: 8, el: 70, sun: '#fff6ea', si: 3.7, hs: '#b9d4f0', hg: '#6a6450', hi: .12, top: '#2c69bd', hor: '#c6dbee', gnd: '#8a8c86', fog: '#c7d8e7', exp: 1.2, night: 0, cloud: .35, bt: 3.6, bs: .14, hdr: 1, hdrL: .6, ht: '#ffffff', env: .3 },
   tarde: { az: 292, el: 7, sun: '#ffa45c', si: 2.85, hs: '#8fa3c6', hg: '#7a5f48', hi: .32, top: '#425f9e', hor: '#f4b07a', gnd: '#7a6a5c', fog: '#dcb08e', exp: 1.36, night: .1, cloud: .55, bt: 2.4, bs: .28, hdr: .35, hdrL: .45, ht: '#ffc28e', env: .65 },
   noche: { az: 320, el: 40, sun: '#9eb5ff', si: .45, hs: '#3a4d7e', hg: '#2a2218', hi: 1.0, top: '#02050d', hor: '#1a2844', gnd: '#0c0f14', fog: '#121b2d', exp: 2, night: 1, cloud: .28, bt: .62, bs: .85, hdr: 0, hdrL: .05, ht: '#334466', env: 1 }
 };

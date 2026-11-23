@@ -207,7 +207,7 @@
       "pz_b1",
       "pz_m1"
     ],
-    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23)."
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: las hojas ya proyectaban con alphaTest + customDepthMaterial (vegetacion.js); la causa era la cámara de sombra fija de ±130 m (12,7 cm/texel, PCFSoft las borroneaba) y el relleno alto. Ahora la cámara de sombra sigue a la vista (±55 m a pie, ≈5 cm/texel en Alta; ±130 m en aérea), ajustada a la grilla de texels, y al mediodía hemi .26→.12, env .5→.3, sol 3.55→3.7. Supuesto: la densidad de copas queda como está (es de plaza-vida)."
   },
   {
     "id": "G018",
