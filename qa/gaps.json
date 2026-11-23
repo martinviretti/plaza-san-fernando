@@ -217,7 +217,7 @@
     "owner": "director-arte",
     "title": "Bloom nocturno excesivo (velo lechoso) y halos de farola con borde cuadrado; palomas brillan de noche",
     "evidence": [],
-    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23)."
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: los halos cuadrados venían de los mips grandes del UnrealBloom (gaussiana truncada a 1 sigma); radio del bloom .55→.12, umbral nocturno .62→1.5 (ya no florecen ventanas, palomas ni charcos de luz), intensidad .85→.45 y emisivo de farola 9→6. Capturas qa/out/arte/g18_*_noche_alta.png. Las palomas (vecinos.js, plaza-vida) ya no brillan; quedan claras por el relleno azul de noche, que es de cielo.js y se dejó."
   },
   {
     "id": "G019",

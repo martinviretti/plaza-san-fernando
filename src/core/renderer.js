@@ -34,6 +34,7 @@ gtao.blendIntensity = 1; gtao.enabled = false; let AO_RES = .5;
 // y respeta solo lo que escribe depth (hojas con alphaTest bien recortadas; cielo y transparentes fuera).
 { const rnd0 = gtao.render.bind(gtao); gtao.render = (r, wb, rb, ...a) => { if (rb.depthTexture && gtao.depthTexture !== rb.depthTexture) gtao.setGBuffer(rb.depthTexture); rnd0(r, wb, rb, ...a); }; }
 composer.addPass(gtao);
-const bloom = new UnrealBloomPass(new V2(innerWidth, innerHeight), 0.15, 0.55, 3.5);
+// G018: radio chico = pesan los mips finos; los mips grandes del UnrealBloom (gaussiana truncada) dejaban halos cuadrados alrededor de las farolas.
+const bloom = new UnrealBloomPass(new V2(innerWidth, innerHeight), 0.15, 0.12, 3.5);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());

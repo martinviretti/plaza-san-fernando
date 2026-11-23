@@ -76,7 +76,7 @@ const TOD = {
   manana: { az: 75, el: 24, sun: '#ffdcb4', si: 3.1, hs: '#a9c6e6', hg: '#6e6654', hi: .3, top: '#3f78c0', hor: '#d3e2ec', gnd: '#8a8c86', fog: '#c8d7e1', exp: 1.24, night: 0, cloud: .45, bt: 3.2, bs: .16, hdr: .9, hdrL: .55, ht: '#fff0e0', env: .55 },
   mediodia: { az: 8, el: 70, sun: '#fff6ea', si: 3.7, hs: '#b9d4f0', hg: '#6a6450', hi: .12, top: '#2c69bd', hor: '#c6dbee', gnd: '#8a8c86', fog: '#c7d8e7', exp: 1.2, night: 0, cloud: .35, bt: 3.6, bs: .14, hdr: 1, hdrL: .6, ht: '#ffffff', env: .3 },
   tarde: { az: 292, el: 7, sun: '#ffa45c', si: 2.85, hs: '#8fa3c6', hg: '#7a5f48', hi: .32, top: '#425f9e', hor: '#f4b07a', gnd: '#7a6a5c', fog: '#dcb08e', exp: 1.36, night: .1, cloud: .55, bt: 2.4, bs: .28, hdr: .35, hdrL: .45, ht: '#ffc28e', env: .65 },
-  noche: { az: 320, el: 40, sun: '#9eb5ff', si: .45, hs: '#3a4d7e', hg: '#2a2218', hi: 1.0, top: '#02050d', hor: '#1a2844', gnd: '#0c0f14', fog: '#121b2d', exp: 2, night: 1, cloud: .28, bt: .62, bs: .85, hdr: 0, hdrL: .05, ht: '#334466', env: 1 }
+  noche: { az: 320, el: 40, sun: '#9eb5ff', si: .45, hs: '#3a4d7e', hg: '#2a2218', hi: 1.0, top: '#02050d', hor: '#1a2844', gnd: '#0c0f14', fog: '#121b2d', exp: 2, night: 1, cloud: .28, bt: 1.5, bs: .45, hdr: 0, hdrL: .05, ht: '#334466', env: 1 }
 };
 const tod = { cur: null, from: null, to: null, t: 1, key: 'mediodia' };
 function todSnapshot(k) {
@@ -93,7 +93,7 @@ function applySnap(s) {
   skyU.uHdrMix.value = HDR.tex ? s.hdr : 0; skyU.uHdrGain.value = s.hdrL / HDR.avg; skyU.uHdrClamp.value = s.hdrL * 4; skyU.uHdrTint.value.copy(s.ht);
   scene.fog.color.copy(s.fog); renderer.toneMappingExposure = s.exp; bloom.threshold = s.bt; bloom.strength = s.bs; bloom.enabled = s.night > .05 && QUALITY !== 'media';
   NIGHT = s.night; const n = s.night;
-  M.lamp.emissiveIntensity = lerp(.04, 9, n); M.glassLit.emissiveIntensity = n * 1.7; M.signs.emissiveIntensity = .05 + n * .9; M.rose.emissiveIntensity = .08 + n * 1.6; M.far.emissiveIntensity = n * 1.25;
+  M.lamp.emissiveIntensity = lerp(.04, 6, n); M.glassLit.emissiveIntensity = n * 1.7; M.signs.emissiveIntensity = .05 + n * .9; M.rose.emissiveIntensity = .08 + n * 1.6; M.far.emissiveIntensity = n * 1.25;
   WINU.uNight.value = n; WINU.uSky.value.copy(s.hor).multiplyScalar(1.1);
   if (POOLS) POOLS.material.opacity = n * .8;
   for (const sp of spots) sp.intensity = n * sp.userData.power;
