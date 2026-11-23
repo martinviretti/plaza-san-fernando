@@ -231,7 +231,7 @@
       "pz_b1",
       "con_0"
     ],
-    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23)."
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: texturas de granito (círculo central) y adoquín (senderos y calzada de la plaza) pasan de hsl(5-15°, 30-52 %) a gris-malva hsl(342-360°, 7-14 %), con menos variación entre piezas, calibrado contra pz_m1/pz_b1/con_0. El minimapa (minimapa.js, orquestador) sigue pintando la plaza rojiza: es UI, no se tocó."
   },
   {
     "id": "G020",
