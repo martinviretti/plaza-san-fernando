@@ -14,7 +14,8 @@ function drawMinimap() {
   g.fillStyle = '#efe2c4'; const ch = OSMB.find(b => b.t.building === 'church'); if (ch) { g.beginPath(); ch.p.forEach(([x, z], i) => i ? g.lineTo(x, z) : g.moveTo(x, z)); g.closePath(); g.fill(); }
   g.fillStyle = '#c9a86a'; for (const p of PEDS) if (p.visible && !p.special && !p.qHidden) g.fillRect(p.pos.x - .9, p.pos.y - .9, 1.8, 1.8);
   for (const c of CARS) { if (!c.active) continue; g.save(); g.translate(c.pos.x, c.pos.z); g.rotate(-c.yaw); g.fillStyle = c.mode === 'parked' ? '#a9aaa6' : '#f2efe6'; g.fillRect(-.9, -c.len / 2, 1.8, c.len); g.restore(); }
-  for (const [p, col] of [[mudoP, '#ff8a3d'], [hormP, '#7fd3ff']]) { g.fillStyle = col; g.beginPath(); g.arc(p.pos.x, p.pos.y, 3.4, 0, 7); g.fill(); }
+  for (const [p, col] of [[mudoP, '#ff8a3d'], [hormP, '#7fd3ff'], ...(GAME.on && GAME.P ? [[GAME.P, '#ffd36b']] : [])]) { // JUEGO: punto del cuidacoches jugable
+ g.fillStyle = col; g.beginPath(); g.arc(p.pos.x, p.pos.y, 3.4, 0, 7); g.fill(); }
   const cp = camera.position, dv = camera.getWorldDirection(new V3()); g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.moveTo(clamp(cp.x, -98, 98), clamp(cp.z, -98, 98)); g.lineTo(clamp(cp.x, -98, 98) + dv.x * 10, clamp(cp.z, -98, 98) + dv.z * 10); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(clamp(cp.x, -98, 98), clamp(cp.z, -98, 98), 2.2, 0, 7); g.fill();
   g.font = '700 4.6px Inter,Arial'; g.fillStyle = '#f3ead6dd'; g.textAlign = 'center';
   g.fillText('CONSTITUCIÓN', -70, -RC + 1.6); g.fillText('3 DE FEBRERO', 70, RC + 1.6); g.save(); g.translate(RC, 70); g.rotate(Math.PI / 2); g.fillText('MADERO', 0, 1.6); g.restore(); g.save(); g.translate(-RC, -70); g.rotate(-Math.PI / 2); g.fillText('SARMIENTO', 0, 1.6); g.restore();
