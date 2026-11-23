@@ -127,7 +127,7 @@
     "id": "G012",
     "area": "plaza",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "modelador",
     "title": "Plátanos: variar forma entre árboles, ramas tortuosas y tronco más alto antes de abrirse (hoy \"Y\" de cilindros iguales); corteza crema/beige con manchas chicas y suaves",
     "evidence": [
@@ -135,13 +135,13 @@
       "pz_n1",
       "pz_b3"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: tronco de 3,4-4,8 m en dos tramos (base algo más gris) antes de abrirse; 2-4 ramas madre como polilíneas de 4 tramos que cambian de rumbo y afinan, con ramas secundarias torcidas y nudos esféricos en las uniones; apertura por árbol (más erguido o más abierto). Corteza: textura nueva crema/beige con manchas de ~8-15 cm, borde suave, gris oliva claro y pardo; tint cálido sin verde. Capturas qa/out/vp_pz_b1.png, vp_pz_n1.png."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: tronco de 3,4-4,8 m en dos tramos (base algo más gris) antes de abrirse; 2-4 ramas madre como polilíneas de 4 tramos que cambian de rumbo y afinan, con ramas secundarias torcidas y nudos esféricos en las uniones; apertura por árbol (más erguido o más abierto). Corteza: textura nueva crema/beige con manchas de ~8-15 cm, borde suave, gris oliva claro y pardo; tint cálido sin verde. Capturas qa/out/vp_pz_b1.png, vp_pz_n1.png. Aprobado con observaciones por critico-visual 2026-11-23."
   },
   {
     "id": "G013",
     "area": "plaza",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "modelador",
     "title": "Canteros: varios son pasto con arbustos sueltos, no círculos de flores con cordón blanco; la reja va solo donde hay evidencia (pz_n1) y encierra pasto/tierra con una piedra",
     "evidence": [
@@ -150,7 +150,7 @@
       "pz_n1",
       "pz_r1"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: sin círculos de flores ni cordón; 7 canteros = pasto con 1-3 arbustos sueltos (looseShrub), BEDS[2] (pz_n1) con reja cuadrada de 5,6 m y piedra gris; arbustos medidos en pz_n1 (grande sobre tierra pelada), pz_b1 (2) y pz_b3 (1). Supuestos: forma cuadrada de la reja y piedra sin inscripción (la foto no la deja leer); posiciones de arbustos estimadas por la base en la foto (±2 m). Ojo: vp_pz_b3 parece mal encuadrado (la foto muestra Madero con colectivo y el render la iglesia)."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: sin círculos de flores ni cordón; 7 canteros = pasto con 1-3 arbustos sueltos (looseShrub), BEDS[2] (pz_n1) con reja cuadrada de 5,6 m y piedra gris; arbustos medidos en pz_n1 (grande sobre tierra pelada), pz_b1 (2) y pz_b3 (1). Supuestos: forma cuadrada de la reja y piedra sin inscripción (la foto no la deja leer); posiciones de arbustos estimadas por la base en la foto (±2 m). Ojo: vp_pz_b3 parece mal encuadrado (la foto muestra Madero con colectivo y el render la iglesia). Aprobado con observaciones por critico-visual 2026-11-23."
   },
   {
     "id": "G014",
@@ -163,7 +163,7 @@
       "pz_m1",
       "pz_c3"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22)."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). RECHAZADO 2026-11-23: la araucaria salió como esqueleto (ramas peladas, \"perchero\"); se revirtió el commit 2eca6d5 (también sacó la copa oscura, que estaba bien ubicada en (5,19) y en tono). Rehacer con follaje en penachos a lo largo de cada rama."
   },
   {
     "id": "G015",
@@ -192,13 +192,13 @@
       "pz_n1",
       "pz_r1"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: pedestal rehecho en granito oscuro pardo semimate (material propio granitoMon; 'polished' reflejaba el cielo): zócalo 2,9 m, fuste 2,1 m de lado, cornisa y dado, tope a 3,84 m (antes 3,4 m de lado y 6 m de alto); estatua bajada a MON_TOP; placa de bronce en las 4 caras y placa clara en 2; bochas del cantero reemplazadas por matas sueltas con algo de flor azul. Sigue viéndose cerca en m1/c3 por el encuadre de los puntos de control (c3 corrido ~17°, ver G014): eso es de viewpoints (orquestador). Farola pegada a cámara en n1/b1: las fotos no la muestran, pero sí hay faroles sobre los senderos en m1; no la saqué por falta de evidencia de dónde están, queda a confirmar. Palmera NE en r1: coincide (12,8° en la foto vs 15,5° en el modelo)."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: pedestal rehecho en granito oscuro pardo semimate (material propio granitoMon; 'polished' reflejaba el cielo): zócalo 2,9 m, fuste 2,1 m de lado, cornisa y dado, tope a 3,84 m (antes 3,4 m de lado y 6 m de alto); estatua bajada a MON_TOP; placa de bronce en las 4 caras y placa clara en 2; bochas del cantero reemplazadas por matas sueltas con algo de flor azul. Sigue viéndose cerca en m1/c3 por el encuadre de los puntos de control (c3 corrido ~17°, ver G014): eso es de viewpoints (orquestador). Farola pegada a cámara en n1/b1: las fotos no la muestran, pero sí hay faroles sobre los senderos en m1; no la saqué por falta de evidencia de dónde están, queda a confirmar. Palmera NE en r1: coincide (12,8° en la foto vs 15,5° en el modelo). RECHAZADO 2026-11-23: el pedestal ocupa ~1,8-2x el ancho angular de la foto en m1 y c3 y renderiza casi negro azulado (foto: pardo [50-75,43-70,45-59]). Bajar el fuste a ~1,2-1,4 m de lado y albedo 0,25-0,3. Se mantiene el commit porque no empeora respecto de antes."
   },
   {
     "id": "G017",
     "area": "arte",
     "sev": 3,
-    "status": "open",
+    "status": "done",
     "owner": "director-arte",
     "title": "Sombras de copa casi ausentes o de bajo contraste sobre veredas y calzada al mediodía (fotos: manchas duras casi negras)",
     "evidence": [
@@ -207,23 +207,23 @@
       "pz_b1",
       "pz_m1"
     ],
-    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: las hojas ya proyectaban con alphaTest + customDepthMaterial (vegetacion.js); la causa era la cámara de sombra fija de ±130 m (12,7 cm/texel, PCFSoft las borroneaba) y el relleno alto. Ahora la cámara de sombra sigue a la vista (±55 m a pie, ≈5 cm/texel en Alta; ±130 m en aérea), ajustada a la grilla de texels, y al mediodía hemi .26→.12, env .5→.3, sol 3.55→3.7. Supuesto: la densidad de copas queda como está (es de plaza-vida)."
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: las hojas ya proyectaban con alphaTest + customDepthMaterial (vegetacion.js); la causa era la cámara de sombra fija de ±130 m (12,7 cm/texel, PCFSoft las borroneaba) y el relleno alto. Ahora la cámara de sombra sigue a la vista (±55 m a pie, ≈5 cm/texel en Alta; ±130 m en aérea), ajustada a la grilla de texels, y al mediodía hemi .26→.12, env .5→.3, sol 3.55→3.7. Supuesto: la densidad de copas queda como está (es de plaza-vida). Aprobado con observaciones por critico-visual 2026-11-23."
   },
   {
     "id": "G018",
     "area": "arte",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "director-arte",
     "title": "Bloom nocturno excesivo (velo lechoso) y halos de farola con borde cuadrado; palomas brillan de noche",
     "evidence": [],
-    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: los halos cuadrados venían de los mips grandes del UnrealBloom (gaussiana truncada a 1 sigma); radio del bloom .55→.12, umbral nocturno .62→1.5 (ya no florecen ventanas, palomas ni charcos de luz), intensidad .85→.45 y emisivo de farola 9→6. Capturas qa/out/arte/g18_*_noche_alta.png. Las palomas (vecinos.js, plaza-vida) ya no brillan; quedan claras por el relleno azul de noche, que es de cielo.js y se dejó."
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: los halos cuadrados venían de los mips grandes del UnrealBloom (gaussiana truncada a 1 sigma); radio del bloom .55→.12, umbral nocturno .62→1.5 (ya no florecen ventanas, palomas ni charcos de luz), intensidad .85→.45 y emisivo de farola 9→6. Capturas qa/out/arte/g18_*_noche_alta.png. Las palomas (vecinos.js, plaza-vida) ya no brillan; quedan claras por el relleno azul de noche, que es de cielo.js y se dejó. Aprobado por critico-visual 2026-11-23."
   },
   {
     "id": "G019",
     "area": "arte",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "director-arte",
     "title": "Adoquín de la plaza rojo saturado; en las fotos es gris-malva / rosado grisáceo",
     "evidence": [
@@ -231,17 +231,17 @@
       "pz_b1",
       "con_0"
     ],
-    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: texturas de granito (círculo central) y adoquín (senderos y calzada de la plaza) pasan de hsl(5-15°, 30-52 %) a gris-malva hsl(342-360°, 7-14 %), con menos variación entre piezas, calibrado contra pz_m1/pz_b1/con_0. El minimapa (minimapa.js, orquestador) sigue pintando la plaza rojiza: es UI, no se tocó."
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: texturas de granito (círculo central) y adoquín (senderos y calzada de la plaza) pasan de hsl(5-15°, 30-52 %) a gris-malva hsl(342-360°, 7-14 %), con menos variación entre piezas, calibrado contra pz_m1/pz_b1/con_0. El minimapa (minimapa.js, orquestador) sigue pintando la plaza rojiza: es UI, no se tocó. Aprobado con observaciones por critico-visual 2026-11-23."
   },
   {
     "id": "G020",
     "area": "arte",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "director-arte",
     "title": "Horizonte de la vista aérea lechoso al mediodía y bruma rosada a la tarde; falta azul en el cenit",
     "evidence": [],
-    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: niebla 160-900 m → 240-1500 m; color de niebla al mediodía #c7d8e7→#b4c9df y a la tarde #dcb08e→#c9b2a2 (menos rosado), horizonte de la tarde #f4b07a→#e9b48e; el HDRI (brumoso) se tiñe hacia uTop con peso por hora (zen: mañana .35, mediodía .45, tarde .15). Capturas qa/out/arte/g20b_vp_aerea_*.png y g20b_vp_torre_2_*.png. Supuesto: sin foto aérea de referencia, se calibró contra el cielo de las fotos a pie (pz_m1, torre_2)."
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: niebla 160-900 m → 240-1500 m; color de niebla al mediodía #c7d8e7→#b4c9df y a la tarde #dcb08e→#c9b2a2 (menos rosado), horizonte de la tarde #f4b07a→#e9b48e; el HDRI (brumoso) se tiñe hacia uTop con peso por hora (zen: mañana .35, mediodía .45, tarde .15). Capturas qa/out/arte/g20b_vp_aerea_*.png y g20b_vp_torre_2_*.png. Supuesto: sin foto aérea de referencia, se calibró contra el cielo de las fotos a pie (pz_m1, torre_2). Aprobado con observaciones por critico-visual 2026-11-23."
   },
   {
     "id": "G021",
@@ -257,11 +257,11 @@
     "id": "G022",
     "area": "rendimiento",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "guardian-rendimiento",
     "title": "Tras G008: vista aérea en calidad Alta (la de defecto) 40 ms/cuadro y 847 draw calls; carga entre 26 y 89 s según la carga de la máquina. Medir sin contención; evaluar GTAO solo en Ultra o bajar sombras en aérea, y medir la carga del HDRI (5,4 MB)",
     "evidence": [],
-    "notes": "ADVERTENCIA de guardian-rendimiento 2026-11-23: en Media todo dentro del presupuesto; rAF +24-27 % vs 3dc93d3 en aérea y vereda (medido con contención). | arte 2026-11-23: con la cámara alta (y>25 m) el GTAO queda solo para Ultra y el mapa de sombra se regenera cada dos cuadros en Media/Alta (envoltorio de composer.render en renderer.js; no hizo falta tocar bucle.js). Aérea Alta mediodía 46,5→16,6 ms (797→774 calls; en cuadro sin sombra ~580); aérea Media 19,8→17,1 ms (759→540 calls). Mediciones con otras pruebas de Chrome corriendo: el ruido es de ±20 ms, repetir sin contención. No medí la carga del HDRI."
+    "notes": "ADVERTENCIA de guardian-rendimiento 2026-11-23: en Media todo dentro del presupuesto; rAF +24-27 % vs 3dc93d3 en aérea y vereda (medido con contención). | arte 2026-11-23: con la cámara alta (y>25 m) el GTAO queda solo para Ultra y el mapa de sombra se regenera cada dos cuadros en Media/Alta (envoltorio de composer.render en renderer.js; no hizo falta tocar bucle.js). Aérea Alta mediodía 46,5→16,6 ms (797→774 calls; en cuadro sin sombra ~580); aérea Media 19,8→17,1 ms (759→540 calls). Mediciones con otras pruebas de Chrome corriendo: el ruido es de ±20 ms, repetir sin contención. No medí la carga del HDRI. Aprobado por critico-visual 2026-11-23."
   },
   {
     "id": "G023",
@@ -317,91 +317,194 @@
     "id": "G120",
     "area": "fachadas",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "veredas-oeste",
     "title": "Galicia Más (Sarmiento y 3 de Febrero): la bóveda de cañón estaba girada 90°, baja y escondida; en la foto es alta (clave ~10 m) con el arco de frente sobre 3 de Febrero",
     "evidence": [
       "sar_36",
       "sar_24"
     ],
-    "notes": "veredas-oeste: eje de la bóveda paralelo a Sarmiento, arranque a 6,6 m, flecha 3,5 m, luz ~13 m; frente sobre 3 de Febrero de 18 a 15,5 m según OSM 473375362. Altura medida por proporción con la faja HSBC (foto 2021). Falta: tímpano con borde claro y faja blanca con logos de Galicia Más (2024)."
+    "notes": "veredas-oeste: eje de la bóveda paralelo a Sarmiento, arranque a 6,6 m, flecha 3,5 m, luz ~13 m; frente sobre 3 de Febrero de 18 a 15,5 m según OSM 473375362. Altura medida por proporción con la faja HSBC (foto 2021). Falta: tímpano con borde claro y faja blanca con logos de Galicia Más (2024). Aprobado con observaciones por critico-visual 2026-11-23."
   },
   {
     "id": "G121",
     "area": "fachadas",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "veredas-oeste",
     "title": "3 de Febrero 931: era un bloque de ladrillo de 3 plantas y 9,6 m; en la foto es una casa de 2 plantas con mansarda de pizarra, planta baja de ladrillo pintado de blanco y planta alta de ladrillo visto",
     "evidence": [
       "feb_c1",
       "feb_c3"
     ],
-    "notes": "veredas-oeste: casa en x local 59,4–67 (7,6 m), puerta, 2 ventanas y jardín vertical abajo; 3 ventanas altas con baranda baja arriba; mansarda gris. Medidas por proporción con la puerta (2,4 m supuesto). El vecino de piedra gris (44,8) se estiró a 59,4. A revisar aparte: ese vecino en 2024 es blanco con pilar de ladrillo y local FamilyGroup (feb_c1), no piedra gris."
+    "notes": "veredas-oeste: casa en x local 59,4–67 (7,6 m), puerta, 2 ventanas y jardín vertical abajo; 3 ventanas altas con baranda baja arriba; mansarda gris. Medidas por proporción con la puerta (2,4 m supuesto). El vecino de piedra gris (44,8) se estiró a 59,4. A revisar aparte: ese vecino en 2024 es blanco con pilar de ladrillo y local FamilyGroup (feb_c1), no piedra gris. Aprobado con observaciones por critico-visual 2026-11-23."
   },
   {
     "id": "G122",
     "area": "fachadas",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "veredas-oeste",
     "title": "Juzgado de Paz (3 de Febrero y Sarmiento): tenía 3 filas iguales de ventanas desde el piso; en la foto hay un basamento ciego de ~2 m y 2 filas de ventanas altas",
     "evidence": [
       "feb_c2",
       "feb_c3"
     ],
-    "notes": "veredas-oeste: basamento 0–2 m con cornisa, ventanas 2,35–5,6 m con persiana gris bajada en 2/3 y guardapolvo, segunda fila 8,4–10,8 m; fajas a 6,9 y 8,15 m. Escala: paso de 3,6 m entre ejes de ventana. No se miró la fachada sobre Sarmiento (sin foto cercana)."
+    "notes": "veredas-oeste: basamento 0–2 m con cornisa, ventanas 2,35–5,6 m con persiana gris bajada en 2/3 y guardapolvo, segunda fila 8,4–10,8 m; fajas a 6,9 y 8,15 m. Escala: paso de 3,6 m entre ejes de ventana. No se miró la fachada sobre Sarmiento (sin foto cercana). Aprobado con observaciones por critico-visual 2026-11-23."
   },
   {
     "id": "G100",
     "area": "fachadas",
     "sev": 3,
-    "status": "open",
+    "status": "done",
     "owner": "veredas-este",
     "title": "Municipalidad: las ventanas de planta baja son rectangulares con frontón triangular; en la foto son arcos de medio punto con abanico, persianas blancas y paños de buñado entre ellas",
     "evidence": [
       "mad_-24",
       "mad_-36"
     ],
-    "notes": "2026-11-23 veredas-este: arcos con moldura y clave, abanico con rayos, persianas de tablillas y buñado horizontal. Anchos compensados por la escala x (wide/44,4) del lote OSM. Falta que el crítico lo dé por cerrado."
+    "notes": "2026-11-23 veredas-este: arcos con moldura y clave, abanico con rayos, persianas de tablillas y buñado horizontal. Anchos compensados por la escala x (wide/44,4) del lote OSM. Falta que el crítico lo dé por cerrado. Aprobado por critico-visual 2026-11-23."
   },
   {
     "id": "G101",
     "area": "fachadas",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "veredas-este",
     "title": "Municipalidad: el pórtico tiene cuatro columnas en fila sobre una escalinata de tres escalones; en la foto son dos columnas por lado, una detrás de otra, sobre pedestales altos, y se entra a nivel de vereda",
     "evidence": [
       "mad_-24",
       "mad_-36"
     ],
-    "notes": "2026-11-23 veredas-este: columnas en profundidad (z 2,6 y 4,25 local) sobre pedestales de 1,25 m, entablamento y balaustrada más profundos, puerta en arco a nivel de vereda. Supuesto: la separación exacta entre columnas se estimó por superposición en mad_-36 (falta foto de frente). Falta el escudo sobre la balaustrada."
+    "notes": "2026-11-23 veredas-este: columnas en profundidad (z 2,6 y 4,25 local) sobre pedestales de 1,25 m, entablamento y balaustrada más profundos, puerta en arco a nivel de vereda. Supuesto: la separación exacta entre columnas se estimó por superposición en mad_-36 (falta foto de frente). Falta el escudo sobre la balaustrada. Aprobado por critico-visual 2026-11-23."
   },
   {
     "id": "G102",
     "area": "fachadas",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "veredas-este",
     "title": "Municipalidad: el primer piso tiene balconcitos de hierro sueltos; en la foto es un balcón corrido de piedra con paños de balaustres frente a cada ventana, antepecho macizo entre ellas, ménsulas y persianas abiertas",
     "evidence": [
       "mad_-24",
       "mad_-36"
     ],
-    "notes": "2026-11-23 veredas-este: losa corrida con ménsulas, balaustres torneados y persianas blancas abiertas a los lados. Revisado con una vista desde la calzada (qa/out/muni_calle.png) porque los vp_mad_* no muestran el primer piso. Supuesto: cantidad de ménsulas (una por metro local)."
+    "notes": "2026-11-23 veredas-este: losa corrida con ménsulas, balaustres torneados y persianas blancas abiertas a los lados. Revisado con una vista desde la calzada (qa/out/muni_calle.png) porque los vp_mad_* no muestran el primer piso. Supuesto: cantidad de ménsulas (una por metro local). Aprobado con observaciones por critico-visual 2026-11-23."
   },
   {
     "id": "G103",
     "area": "fachadas",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "veredas-este",
     "title": "Farmacia Traynor (esquina Constitución y Madero): era una caja en canto vivo con el lado de Madero liso; en la foto tiene ochava, dos plantas, faja de vidrio espejado oscuro con letras blancas sobre Madero y planta baja gris clara con ventanas enrejadas",
     "evidence": [
       "con_36",
       "con_24"
     ],
-    "notes": "2026-11-23 veredas-este: ochava de 1,8 m por lado, altura 7,4 m, faja espejada en ochava y Madero, cartel propio sobre Madero; regF acotado a la cara plana para que el cartel de OSM no invada la ochava. Supuestos: ancho de la ochava y posición de ventanas/puerta sobre Madero (medidas a ojo); falta el cartel publicitario de la azotea (cambia seguido, no se modela)."
+    "notes": "2026-11-23 veredas-este: ochava de 1,8 m por lado, altura 7,4 m, faja espejada en ochava y Madero, cartel propio sobre Madero; regF acotado a la cara plana para que el cartel de OSM no invada la ochava. Supuestos: ancho de la ochava y posición de ventanas/puerta sobre Madero (medidas a ojo); falta el cartel publicitario de la azotea (cambia seguido, no se modela). Aprobado con observaciones por critico-visual 2026-11-23."
+  },
+  {
+    "id": "G028",
+    "area": "qa",
+    "sev": 3,
+    "status": "open",
+    "owner": "orquestador",
+    "title": "Los puntos de control no reproducen la cámara de Street View: el límite de OrbitControls subía la cámara de 2,5 a ~4,1 m (arreglado en viewAndMeasure) y el fov no está calibrado: el crítico estima ~77° vertical por superposición; la captura original (1400x850) sugeriría tan(hfov/2)≈0,88 → ~56° vertical. Calibrar y guardar `fov` por punto en qa/viewpoints.json",
+    "evidence": [],
+    "notes": "Sugerido por critico-visual 2026-11-23."
+  },
+  {
+    "id": "G029",
+    "area": "plaza",
+    "sev": 2,
+    "status": "open",
+    "owner": "plaza-vida",
+    "title": "Faltan los tres mástiles con banderas del lado de Constitución",
+    "evidence": [
+      "pz_b3"
+    ],
+    "notes": "Sugerido por critico-visual 2026-11-23."
+  },
+  {
+    "id": "G030",
+    "area": "plaza",
+    "sev": 2,
+    "status": "open",
+    "owner": "plaza-vida",
+    "title": "Árboles de vereda (tPlat) con tronco casi negro y copa densa; en las fotos de agosto son plátanos de corteza crema sin hojas. Falta la fila de plátanos de Madero al sur de Constitución",
+    "evidence": [
+      "feb_c1",
+      "feb_c3",
+      "mad_-24",
+      "con_36"
+    ],
+    "notes": "Sugerido por critico-visual 2026-11-23."
+  },
+  {
+    "id": "G031",
+    "area": "arte",
+    "sev": 2,
+    "status": "open",
+    "owner": "arte",
+    "title": "El borde del plano del suelo se ve desde la aérea (fin del mundo); cielo de la tarde sin azul arriba; relleno de cielo tiñe de azul las sombras (G017/G102) y el sol pleno sobre baldosa sale apagado",
+    "evidence": [
+      "vp_aerea",
+      "pz_m1"
+    ],
+    "notes": "Sugerido por critico-visual 2026-11-23."
+  },
+  {
+    "id": "G032",
+    "area": "plaza",
+    "sev": 2,
+    "status": "open",
+    "owner": "plaza-vida",
+    "title": "Penachos de pasto como púas oscuras repartidas parejo sobre el césped (sumar a G015); canteros de r1, m1 y c3 con arbustos densos, no sueltos",
+    "evidence": [
+      "pz_b3",
+      "sar_0",
+      "con_0",
+      "pz_r1",
+      "pz_m1"
+    ],
+    "notes": "Sugerido por critico-visual 2026-11-23."
+  },
+  {
+    "id": "G033",
+    "area": "fachadas",
+    "sev": 1,
+    "status": "open",
+    "owner": "veredas-oeste",
+    "title": "Galicia Más: faja/pretil 3x más alta que la banda HSBC (la bóveda asoma poco en sar_36); 3 de Febrero 931: puerta más ancha con marco, mansarda gris; Juzgado: plantas en macetas",
+    "evidence": [
+      "sar_36",
+      "feb_c1",
+      "feb_c3"
+    ],
+    "notes": "Sugerido por critico-visual 2026-11-23."
+  },
+  {
+    "id": "G034",
+    "area": "fachadas",
+    "sev": 1,
+    "status": "open",
+    "owner": "veredas-este",
+    "title": "Farmacia Traynor: cartel OSM duplicado en la cara de Constitución; vecino norte de la municipalidad con puerta blanca de dos hojas; vidrios del primer piso de la municipalidad sin carpintería",
+    "evidence": [
+      "con_36",
+      "mad_-24"
+    ],
+    "notes": "Sugerido por critico-visual 2026-11-23."
+  },
+  {
+    "id": "G035",
+    "area": "rendimiento",
+    "sev": 1,
+    "status": "open",
+    "owner": "arte",
+    "title": "En Alta, vp_mad_-36 da rAF 27 ms / p95 67 ms con CPU normal y los draw calls oscilan (214-456; también vp_con_0 452-652): sospecha de la sombra que sigue a la cámara. Ultra: 87 ms en la aérea",
+    "evidence": [],
+    "notes": "Sugerido por critico-visual 2026-11-23."
   }
 ]

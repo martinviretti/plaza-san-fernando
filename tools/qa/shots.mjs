@@ -15,7 +15,7 @@ const OUT = join(ROOT, 'qa', 'out'); mkdirSync(OUT, { recursive: true });
 const s = await openScene({ headed: !process.argv.includes('--headless') });
 const perf = {};
 for (const v of VP) {
-  perf[v.id] = await viewAndMeasure(s.page, v.pos, v.tgt);
+  perf[v.id] = await viewAndMeasure(s.page, v.pos, v.tgt, 90, v.fov);
   await s.page.screenshot({ path: join(OUT, v.id + '.png') });
   const over = perf[v.id].avgMs > BUDGET.maxAvgMs || perf[v.id].calls > BUDGET.maxDrawCalls;
   console.log(v.id.padEnd(22), JSON.stringify(perf[v.id]), over ? 'FUERA DE PRESUPUESTO' : '');

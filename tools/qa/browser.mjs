@@ -56,10 +56,15 @@ export async function openScene({ headed = true, width = 1280, height = 760, por
   return { page, browser, errors, loadMs, close };
 }
 
-/** Lleva la cámara a un punto, avanza la simulación y devuelve tiempos de cuadro reales (ms). */
-export async function viewAndMeasure(page, pos, tgt, frames = 90) {
-  return page.evaluate(async ([pos, tgt, frames]) => {
-    const p = window.__plaza; p.flyTo(pos, tgt, .01); p.simStep(30);
+/** Lleva la cámara a un punto, avanza la simulación y devuelve tiempos de cuadro reales (ms).
+ *  Para reproducir la cámara de Street View (G028): se libera el límite de inclinación de OrbitControls
+ *  (si no, una cámara a 2,5 m que mira hacia arriba termina subida a ~4,1 m) y se usa el fov del punto si lo tiene. */
+export async function viewAndMeasure(page, pos, tgt, frames = 90, fov = null) {
+  return page.evaluate(async ([pos, tgt, frames, fov]) => {
+    const p = window.__plaza, cam = p.camera;
+    if (p.__fov0 == null) p.__fov0 = cam.fov;
+    p.controls.maxPolarAngle = Math.PI; cam.fov = fov || p.__fov0; cam.updateProjectionMatrix();
+    p.flyTo(pos, tgt, .01); p.simStep(30);
     const ts = []; let last = performance.now();
     await new Promise(r => { let n = 0; const f = () => { const now = performance.now(); ts.push(now - last); last = now; if (++n < frames) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
     ts.sort((a, b) => a - b); const avg = ts.reduce((a, b) => a + b, 0) / ts.length;
@@ -67,5 +72,5 @@ export async function viewAndMeasure(page, pos, tgt, frames = 90) {
     // se cuenta un cuadro completo con autoReset apagado.
     const r = p.renderer; r.info.autoReset = false; r.info.reset(); p.composer.render(); const info = { ...r.info.render }; r.info.autoReset = true;
     return { avgMs: +avg.toFixed(1), p95Ms: +ts[Math.floor(ts.length * .95)].toFixed(1), calls: info.calls, tris: info.triangles };
-  }, [pos, tgt, frames]);
+  }, [pos, tgt, frames, fov]);
 }
