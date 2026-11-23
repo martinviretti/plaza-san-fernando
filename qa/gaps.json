@@ -261,7 +261,7 @@
     "owner": "guardian-rendimiento",
     "title": "Tras G008: vista aérea en calidad Alta (la de defecto) 40 ms/cuadro y 847 draw calls; carga entre 26 y 89 s según la carga de la máquina. Medir sin contención; evaluar GTAO solo en Ultra o bajar sombras en aérea, y medir la carga del HDRI (5,4 MB)",
     "evidence": [],
-    "notes": "ADVERTENCIA de guardian-rendimiento 2026-11-23: en Media todo dentro del presupuesto; rAF +24-27 % vs 3dc93d3 en aérea y vereda (medido con contención)."
+    "notes": "ADVERTENCIA de guardian-rendimiento 2026-11-23: en Media todo dentro del presupuesto; rAF +24-27 % vs 3dc93d3 en aérea y vereda (medido con contención). | arte 2026-11-23: con la cámara alta (y>25 m) el GTAO queda solo para Ultra y el mapa de sombra se regenera cada dos cuadros en Media/Alta (envoltorio de composer.render en renderer.js; no hizo falta tocar bucle.js). Aérea Alta mediodía 46,5→16,6 ms (797→774 calls; en cuadro sin sombra ~580); aérea Media 19,8→17,1 ms (759→540 calls). Mediciones con otras pruebas de Chrome corriendo: el ruido es de ±20 ms, repetir sin contención. No medí la carga del HDRI."
   },
   {
     "id": "G023",
