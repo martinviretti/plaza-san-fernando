@@ -117,11 +117,11 @@
     "id": "G011",
     "area": "juego",
     "sev": 1,
-    "status": "open",
+    "status": "done",
     "owner": "disenador-juego",
     "title": "Definir el sistema de roles (fichas en data/roles) y el primer rol jugable: cuidacoches",
     "evidence": [],
-    "notes": "2026-11-23: loop de 3 min jugable (?rol=cuidacoches o botón Jugar del panel). Ficha en data/roles/cuidacoches.json, diseño en docs/GAME.md, código en el bloque '// ==== JUEGO: roles y cuidacoches ====' de src/main.js (a mudar a src/game/ con G009). Falta: motor genérico en src/game/ y decisiones de Martín en docs/PREGUNTAS.md."
+    "notes": "2026-11-23: loop de 3 min jugable (?rol=cuidacoches o botón Jugar del panel). Ficha en data/roles/cuidacoches.json, diseño en docs/GAME.md, código en el bloque '// ==== JUEGO: roles y cuidacoches ====' de src/main.js (a mudar a src/game/ con G009). Falta: motor genérico en src/game/ y decisiones de Martín en docs/PREGUNTAS.md. Aprobado con observaciones 2026-11-23 (G023-G027). Decisiones de Martín pendientes en docs/PREGUNTAS.md."
   },
   {
     "id": "G012",
@@ -262,5 +262,55 @@
     "title": "Tras G008: vista aérea en calidad Alta (la de defecto) 40 ms/cuadro y 847 draw calls; carga entre 26 y 89 s según la carga de la máquina. Medir sin contención; evaluar GTAO solo en Ultra o bajar sombras en aérea, y medir la carga del HDRI (5,4 MB)",
     "evidence": [],
     "notes": "ADVERTENCIA de guardian-rendimiento 2026-11-23: en Media todo dentro del presupuesto; rAF +24-27 % vs 3dc93d3 en aérea y vereda (medido con contención)."
+  },
+  {
+    "id": "G023",
+    "area": "juego",
+    "sev": 2,
+    "status": "open",
+    "owner": "disenador-juego",
+    "title": "El auto guiado atraviesa al cuidacoches al estacionar: correr al jugador a la cabecera del lugar al hacer señas o frenar el auto si el jugador está en la huella",
+    "evidence": [],
+    "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+  },
+  {
+    "id": "G024",
+    "area": "juego",
+    "sev": 2,
+    "status": "open",
+    "owner": "disenador-juego",
+    "title": "La tarjeta de fin deja vivos el feed y los carteles sobre los autos (GAME.t se frena y el feed nunca vence)",
+    "evidence": [],
+    "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+  },
+  {
+    "id": "G025",
+    "area": "juego",
+    "sev": 2,
+    "status": "open",
+    "owner": "disenador-juego",
+    "title": "HUD del rol en celular (390 px): objetivo cortado, toasts sobre la barra, pad sobre el minimapa, se muestra la tecla \"E\"",
+    "evidence": [],
+    "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+  },
+  {
+    "id": "G026",
+    "area": "juego",
+    "sev": 1,
+    "status": "open",
+    "owner": "disenador-juego",
+    "title": "Globos y carteles superpuestos (cobro, salida) y \"1 (1 perfectos)\" en la tarjeta de fin",
+    "evidence": [],
+    "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+  },
+  {
+    "id": "G027",
+    "area": "juego",
+    "sev": 1,
+    "status": "open",
+    "owner": "disenador-juego",
+    "title": "docs/GAME.md y el encabezado de src/game/cuidacoches.js siguen hablando del bloque en main.js (desactualizados tras D003); validar dificultad con un turno completo de 180 s",
+    "evidence": [],
+    "notes": "Sugerido por la revisión de G011 (2026-11-23)."
   }
 ]
