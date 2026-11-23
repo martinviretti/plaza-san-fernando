@@ -312,5 +312,18 @@
     "title": "docs/GAME.md y el encabezado de src/game/cuidacoches.js siguen hablando del bloque en main.js (desactualizados tras D003); validar dificultad con un turno completo de 180 s",
     "evidence": [],
     "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+  },
+  {
+    "id": "G120",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "veredas-oeste",
+    "title": "Galicia Más (Sarmiento y 3 de Febrero): la bóveda de cañón estaba girada 90°, baja y escondida; en la foto es alta (clave ~10 m) con el arco de frente sobre 3 de Febrero",
+    "evidence": [
+      "sar_36",
+      "sar_24"
+    ],
+    "notes": "veredas-oeste: eje de la bóveda paralelo a Sarmiento, arranque a 6,6 m, flecha 3,5 m, luz ~13 m; frente sobre 3 de Febrero de 18 a 15,5 m según OSM 473375362. Altura medida por proporción con la faja HSBC (foto 2021). Falta: tímpano con borde claro y faja blanca con logos de Galicia Más (2024)."
   }
 ]

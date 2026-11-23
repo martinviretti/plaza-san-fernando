@@ -34,11 +34,20 @@ function buildCorners() {
     for (let f = 0; f < 6; f++) { const y = 4.2 + f * 3; addWindow(L / 2, y + 1.3, .06, L - .8, 1.9, 2, 500 + f * 7 + L); box('concrete', L / 2, y - .05, .12, L, .3, .3, '#c9c5bd'); if (side !== 'c') for (let x = 1.5; x < L - 1; x += 4.2) box('metal', x, y + .3, .35, .8, .55, .5, '#e6e6e2'); }
   } });
   // Sarmiento y 3 de Febrero: Galicia Más (ex HSBC), base de granito rojizo, vidriado, faja blanca y techo abovedado
-  cornerBuilding(-1, 1, { H: 6.6, color: '#e9e6df', Lx: 18, face(L, side) {
+  // G120: frente sobre 3 de Febrero de 15,5 m (OSM 473375362: 15,0 m + ochava) y bóveda de cañón con el eje paralelo a
+  // Sarmiento: el arco se ve de frente sobre 3 de Febrero (sar_36) y de perfil desde la plaza (sar_24). Arranque ~6,6 m, clave ~10 m.
+  const GH = 6.6, GLx = 15.5, GLz = 16;
+  cornerBuilding(-1, 1, { H: GH, color: '#e9e6df', Lx: GLx, Lz: GLz, face(L) {
     box('polished', L / 2, 0, .06, L, 1.0, .14, '#7a4a3c'); addWindow(L / 2, 2.35, .1, L - .8, 2.7, 2, 600 + L);
     for (let x = .2; x < L; x += 3.2) box('polished', x, 0, .1, .4, 3.8, .2, '#7a4a3c');
     box('paint', L / 2, 3.8, .06, L, 1.1, .14, '#f2f2ee');
-    if (side === 'a') { const g = new THREE.CylinderGeometry(6, 6, L, 28, 1, false, 0, Math.PI).rotateZ(Math.PI / 2); _m.makeTranslation(L / 2, 6.0, -7.5).multiply(new THREE.Matrix4().makeScale(1, .42, 1)); addGeo('concrete', g, '#d2cec6', _m); g.dispose(); }
   } });
+  { const E = PITCH - BLD, xa = -(E + 2.4), xb = -(E + GLx), z0 = E + .5, z1 = E + GLz - .4, span = xa - xb, rise = 3.5;
+    // medio cilindro (θ de π/2 a 3π/2 queda arriba tras rotar), escalado a semiluz × flecha; tapas en semicírculo = los tímpanos
+    const g = new THREE.CylinderGeometry(1, 1, z1 - z0, 32, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2);
+    _m.makeTranslation((xa + xb) / 2, .15 + GH, (z0 + z1) / 2).multiply(new THREE.Matrix4().makeScale(span / 2, rise, 1));
+    addGeo('concrete', g, '#cfcbc3', _m); g.dispose();
+    box('concrete', (xa + xb) / 2, .15 + GH - .05, z0 + .05, span + .3, .35, .25, '#e4e1da'); } // cordón al pie del tímpano
+
   flush(SCENEROOT);
 }
