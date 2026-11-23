@@ -37,7 +37,7 @@ function build3deFebrero() {
   // angosto de ladrillo y blanco, 3 plantas
   { const x0 = 38.6, w = 6.2, cx = x0 + w / 2;
     box('brick', cx, 0, -8, w, 10.6, 16, '#ffffff'); box('stucco', cx, 0, .05, w, 3.6, .2, '#ece9e1');
-    vidriera(x0 + .8, w - 1.6, { h: 2.95, fascia: null, marco: 'alu', puerta: 'der', persiana: 0, caja: true, seed: 52 }); box('paint', cx, 3.0, .2, w - .6, .5, .12, '#d9d4c8');
+    vidriera(x0 + .8, w - 1.6, { h: 2.95, fascia: null, marco: 'alu', puerta: 'der', persiana: 0, caja: true, seed: 52, z: .15 }); box('paint', cx, 3.0, .2, w - .6, .5, .12, '#d9d4c8');
     for (const y of [4.4, 7.4]) { tw(cx, y, 2.4, 2.0); box('stucco', cx, y + 2.3, .1, w, .25, .3, '#f0ede6'); }
     worldRect(x0, -16, x0 + w, .2); }
   // 4 plantas revestido en piedra gris, restaurante con mesas (Lo de Carlitos) y acceso de ambulancias

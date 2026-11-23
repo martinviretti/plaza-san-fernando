@@ -38,7 +38,7 @@ function buildSarmiento() {
   { const x0 = 43.8, w = 11, cx = x0 + w / 2;
     box('stucco', cx, 0, -8, w, 7.2, 16, '#dcd8cf'); box('stucco', cx, 0, .05, w, .9, .12, '#8f6a55');
     box('wood', x0 + 2, 0, .1, 2.8, 2.8, .06, '#6b4a2e'); for (let k = 0; k < 7; k++) box('wood', x0 + 2, .2 + k * .38, .14, 2.7, .05, .02, '#5a3d25'); box('metal', x0 + 2, 2.8, .1, 3.0, .12, .1, '#3a3d3c');
-    shopF(x0 + 4.4, 6.2, '#121212', null, { marco: 'negro', persiana: .3, caja: true, puerta: 'izq', muro: '#dcd8cf', zcol: '#8f6a55' });
+    shopF(x0 + 4.4, 6.2, '#121212', null, { marco: 'negro', persiana: .3, caja: true, puerta: 'izq', muro: '#dcd8cf', zcol: '#8f6a55', z: .11 });
     for (const xx of [x0 + 2, x0 + 5.6, x0 + 9]) { fwin(xx, 4.2, 1.4, 1.9, 1); box('paint', xx, 5.2, .14, 1.4, .9, .03, '#cfccc4'); }
     moldura('stucco', cx, 6.8, w + .1, '#e6e3dc', .05, 1.3); cano(x0 + .12, 0, 6.9);
     regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }

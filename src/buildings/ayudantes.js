@@ -36,6 +36,7 @@ function lancet(key, x, y0, zFront, w, h, depth, color) { shapeAt(key, lancetSha
      o.muro     color del muro para jambas y dintel del vano (null = sin vano marcado)
      o.alero    cornisa moldurada sobre la faja; o.umbral escalón de granito (true)
      o.kind     interior simulado (0 local, 2 oficina); o.seed
+     o.z        adelanta todo el local (cuando el muro tiene un revestimiento que sobresale del plomo)
    Devuelve { y, z } del frente de la faja, donde caen los carteles de OSM.
    ============================================================ */
 const MARCOS = { negro: ['metal', '#25282a', .055], alu: ['metal', '#a9adab', .05], madera: ['wood', '#6a4529', .09], blanco: ['paint', '#eeece6', .07], verde: ['paint', '#2c4536', .07] };
@@ -69,6 +70,7 @@ function medidor(x, y = .5, col = '#a7aaa5') { box('metal', x, y, .07, .5, .62, 
 function aire(x, y, z = 0) { box('paint', x, y, z + .14, .82, .56, .28, '#ebeae6'); box('dark', x + .13, y + .07, z + .285, .46, .42, .01, '#4b4f50'); box('metal', x - .28, y + .2, z + .285, .14, .14, .01, '#bfc2c0'); cyl('metal', x - .3, y - .5, z + .08, .018, .018, .5, 5, '#e2e2de'); }
 function cano(x, y0, y1, z = .05, col = '#8e918d') { cyl('metal', x, y0, z, .035, .035, y1 - y0, 6, col); for (let y = y0 + .6; y < y1; y += 1.4) box('metal', x, y, z - .02, .12, .04, .06, col); }
 function vidriera(x0, w, o = {}) {
+  const M0 = curM().clone(), dz = o.z || 0; if (dz) push(0, 0, dz);
   const h = o.h ?? 3.0, fh = o.fh ?? .75, cx = x0 + w / 2, [mk, mc, pf] = MARCOS[o.marco || 'negro'], kind = o.kind ?? 0, seed = o.seed ?? rnd() * 999;
   const top = h - (o.caja ? .34 : 0), zoc = o.zocalo ?? .3, zcol = o.zcol || (mk === 'wood' ? mc : '#3a3d3c');
   // vano: jambas y dintel en el color del muro, salientes (el vidrio queda retirado .14)
@@ -112,8 +114,9 @@ function vidriera(x0, w, o = {}) {
     else if (tipo === 'letras') letras(c.t, c.bg, c.fg, cx, yc, cw, ch, .14);
     else xsign(c.t, c.bg, c.fg, cx, yc, cw, ch, .14); }
   if (o.alero) moldura('stucco', cx, h + fh, w + .2, o.alero === true ? (o.muro || '#ece8df') : o.alero, .02);
-  KITS.push({ M: curM().clone(), x0, x1: x0 + w, y: sy, z: sz });
-  return { y: sy, z: sz };
+  if (dz) pop();
+  KITS.push({ M: M0, x0, x1: x0 + w, y: sy, z: sz + dz });
+  return { y: sy, z: sz + dz };
 }
 // letras corpóreas: la faja del color de fondo, una sombra corrida (canto) y las letras delante a .05 m
 function letras(t, bg, fg, x, y, w, h, z = .14, canto = null) { const c = canto || shade(fg, -.55); xsign(t, 'transparent', c, x + .014, y - .02, w, h, z + .008); xsign(t, 'transparent', c, x + .007, y - .01, w, h, z + .03); xsign(t, 'transparent', fg, x, y, w, h, z + .05); } // bg queda por compatibilidad: el fondo es la faja real

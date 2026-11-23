@@ -1,7 +1,7 @@
 /* Constitución (vereda de la iglesia), Street View feb 2017 / ago 2024: de Sarmiento hacia Madero */
 function buildConstitucion() {
   push(-BLD, .15, -(PITCH - BLD), 0); // x local = x mundo + 40,76
-  { const x0 = 0, w = 12.3; whiteCorner(x0, w); shopF(x0 + 6.4, 5.2, '#b5121b', null, { marco: 'negro', persiana: 0, puerta: 'izq', muro: '#eeede8' }); medidor(x0 + 5.9, .45); regF(x0, x0 + w); worldRect(x0, -20, x0 + w, .2); }
+  { const x0 = 0, w = 12.3; whiteCorner(x0, w); shopF(x0 + 6.4, 5.2, '#b5121b', null, { marco: 'negro', persiana: 0, puerta: 'izq', muro: '#eeede8', z: .14 }); medidor(x0 + 5.9, .45); regF(x0, x0 + w); worldRect(x0, -20, x0 + w, .2); }
   // Greit's: local bajo con toldo verde
   { const x0 = 12.3, w = 5.7, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 5.4, 16, '#e2d6c1'); shopF(x0 + .2, w - .4, '#3b2a3b', '#2f5d3a', { marco: 'alu', persiana: 0, caja: true, puerta: 'centro', muro: '#e2d6c1', alero: true }); moldura('stucco', cx, 5.0, w, '#efe7d8'); regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
   // La Valenttia: tres plantas con balcón y remate ornamentado
@@ -13,7 +13,7 @@ function buildConstitucion() {
   // Havanna
   { const x0 = 21.8, w = 3.6, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 8, 16, '#dcd2c2'); shopF(x0 + .15, w - .3, '#1b2b4f', '#24563a', { marco: 'negro', persiana: 0, puerta: 'izq', zcol: '#1b2b4f' }); fwin(cx, 4.6, 1.5, 2.0, 1); moldura('stucco', cx, 7.6, w, '#ece4d4'); aire(x0 + .7, 4.9); regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
   // local azul (oficina de la parroquia)
-  { const x0 = 25.4, w = 3.86, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 7, 16, '#e9e6de'); box('paint', cx, 0, .05, w, 3.8, .1, '#2c5f9e'); vidriera(x0 + .5, w - 1, { h: 2.9, fascia: null, marco: 'blanco', puerta: 'izq', reja: true, kind: 2, seed: 141 }); fwin(cx, 4.4, 1.4, 1.8, 1); regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
+  { const x0 = 25.4, w = 3.86, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 7, 16, '#e9e6de'); box('paint', cx, 0, .05, w, 3.8, .1, '#2c5f9e'); vidriera(x0 + .5, w - 1, { h: 2.9, fascia: null, marco: 'blanco', puerta: 'izq', reja: true, kind: 2, seed: 141, z: .1 }); fwin(cx, 4.4, 1.4, 1.8, 1); regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
   // (29,3 a 50,1: la iglesia)
   // Grupo Scout: blanco grisáceo con puerta en arco
   { const x0 = 50.1, w = 6.7, cx = x0 + w / 2, T = '#f1efe9';
@@ -34,7 +34,7 @@ function buildConstitucion() {
   // (Street View ago 2024, con_36): esquina con ochava, dos plantas; faja de vidrio espejado oscuro sobre la ochava y el lado de Madero (sobre Constitución queda el cartel de OSM), con las letras blancas; planta baja gris clara con ventanas enrejadas sobre Madero
   { const x0 = 76, w = 5.52, xe = x0 + w, o = 1.8, H = 7.4, W = '#dcd6cf', PB = '#e4e2dd', V = '#1e2428';
     box('stucco', (x0 + xe - o) / 2, 0, -8, w - o, H, 16, W); box('stucco', xe - o / 2, 0, -8.9, o, H, 14.2, W); box('stucco', xe - o, 0, -o, o * Math.SQRT2, H, o * Math.SQRT2, W, 0, Math.PI / 4);
-    box('stucco', (x0 + xe - o) / 2, 0, .04, w - o, 3.3, .1, PB); shopF(x0 + .3, w - o - .5, '#2b2a26', null, { marco: 'alu', persiana: 0, puerta: 'der', zcol: '#8c8a85' });
+    box('stucco', (x0 + xe - o) / 2, 0, .04, w - o, 3.3, .1, PB); shopF(x0 + .3, w - o - .5, '#2b2a26', null, { marco: 'alu', persiana: 0, puerta: 'der', zcol: '#8c8a85', z: .09 });
     box('stucco', (x0 + xe - o) / 2, H - .35, .12, w - o + .1, .35, .35, '#ebe7e1');
     push(xe - o / 2, 0, -o / 2, Math.PI / 4); { const d = o * Math.SQRT2; box('stucco', 0, 0, .04, d, 3.3, .1, PB); box('dark', 0, 0, .1, 1.3, 2.6, .02, '#2b2d2d'); box('glass', 0, 3.3, .2, d, 1.05, .4, V); box('stucco', 0, H - .35, .12, d + .1, .35, .35, '#ebe7e1'); } pop();
     push(xe, 0, -o, Math.PI / 2); // lado de Madero: x local crece alejándose de la plaza

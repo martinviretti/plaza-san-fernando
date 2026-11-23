@@ -15,7 +15,7 @@ function buildMadero() {
   { const x0 = 50.8, w = 11, cx = x0 + w / 2;
     box('stucco', cx, 0, -12, w, 5.4, 24, '#e9e5dc'); box('polished', cx, 0, .06, w, 3.3, .12, '#d8ccb4');
     // G037: dos paños fijos de perfil negro a los lados de la puerta vidriada y el portón con persiana cerrada (mad_0, mad_12)
-    const vo = { h: 3.2, fascia: null, marco: 'negro', umbral: false, zocalo: .45, zcol: '#cbbfa6' };
+    const vo = { z: .12, h: 3.2, fascia: null, marco: 'negro', umbral: false, zocalo: .45, zcol: '#cbbfa6' };
     vidriera(x0 + .9, 2.6, { ...vo, puerta: null, seed: 81 }); vidriera(x0 + 3.6, 1.1, { ...vo, puerta: 'centro', pw: 1.0, seed: 83 }); vidriera(x0 + 4.85, 2.5, { ...vo, puerta: null, seed: 82 });
     vidriera(x0 + 8.15, 2.5, { ...vo, puerta: null, persiana: 1, pcol: '#3a3b3a' });
     box('paint', cx, 3.25, .2, w, 1.0, .35, '#151514'); moldura('paint', cx, 4.2, w, '#151514', .05, .6); letras('LEO RESIA & CIA', '#151514', '#e8e4da', cx, 3.75, 9.6, .78, .38);
