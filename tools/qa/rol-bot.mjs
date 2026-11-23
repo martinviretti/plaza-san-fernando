@@ -30,10 +30,12 @@ function turno(perfil) {
       ir(sal.x + 1.2, -48.1); return;
     }
     // 3) un auto que yo guié está llegando: quedarse cerca del lugar para cortar y cobrar
-    if (lleg) { if (d(lleg.spot - 3.3, -48) > 2.5) ir(lleg.spot - 3.3, -48); return; }
+    if (lleg) { if (ctx === 'sena') { g.accion(); return; } if (d(lleg.spot - 3.3, -48) > 2.5) ir(lleg.spot - 3.3, -48); return; }
     // 4) autos que buscan lugar: pararse junto al lugar libre que el auto encuentra primero (el de x más alta) y hacer señas
     const bus = s.buscando.filter(c => !c.guiado).sort((a, b) => a.x - b.x)[0];
     const libre = Math.max(...s.libres);
+    // el bueno se presenta al Mudo al principio, si no hay un auto encima
+    if (bueno && !s.mudo.amigo && (!bus || bus.x > 45)) { if (ctx === 'saludar') { g.accion(); return; } ir(s.mudo.x + 1.2, s.mudo.z); return; }
     if (bus && s.libres.length && (bueno || bus.x < libre + 35)) {
       if (ctx === 'sena' && (bueno || bus.x < libre + 20)) { g.accion(); return; }
       ir(libre + 1.5, -48.2, bueno); return;
@@ -65,7 +67,7 @@ const s = await openScene({ headed: process.argv.includes('--headed') });
 const filas = [];
 for (const perfil of PERFILES) for (let i = 0; i < TURNOS; i++) {
   const r = await s.page.evaluate(turno, perfil); filas.push(r);
-  console.log(`${perfil.padEnd(5)} #${i + 1}: $${r.propinas} · rep ${r.rep} · ${'★'.repeat(r.estrellas)}${'☆'.repeat(3 - r.estrellas)} · autos ${r.autos} (justos ${r.justos}) · salidas ${r.salidas}/${r.salidas + r.abandonos} · perdidos ${r.perdidos} · Mudo ${r.amigo ? 'mandó ' + r.cedidos : 'se llevó ' + r.seLlevo} · globos juntos ${r.globosJuntosSeg}s · ${r.seg}s reales`);
+  console.log(`${perfil.padEnd(5)} #${i + 1}: $${r.propinas} · rep ${r.rep} · ${'★'.repeat(r.estrellas)}${'☆'.repeat(3 - r.estrellas)} · autos ${r.autos} (justos ${r.justos}) · salidas ${r.salidas}/${r.salidas + r.abandonos} · llegaron ${r.llegaron} · perdidos ${r.perdidos} · sin lugar ${r.sinLugar} · no pagaron ${r.noPagaron} · Mudo ${r.amigo ? 'mandó ' + r.cedidos : 'se llevó ' + r.seLlevo} · globos juntos ${r.globosJuntosSeg}s · ${r.seg}s reales`);
 }
 const ficha = await s.page.evaluate(() => fetch('data/roles/cuidacoches.json').then(r => r.json()).then(R => ({ estrellas: R.estrellas, objetivos: R.objetivos.map(o => o.meta) })));
 await s.close();

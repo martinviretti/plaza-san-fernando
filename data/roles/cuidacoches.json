@@ -27,25 +27,26 @@
   },
 
   "recursos": {
-    "propinas": { "inicial": 0, "unidad": "$", "texto": "Plata que te dan los conductores" },
+    "propinas": { "inicial": 0, "unidad": "$", "moneda": "pesos", "texto": "Propinas en pesos que te dan los conductores" },
     "reputacion": { "inicial": 50, "min": 0, "max": 100, "texto": "Lo que piensan de vos los que estacionan en la cuadra: sube con buen trabajo, baja si los dejás solos" }
   },
 
   "objetivos": [
-    { "id": "plata", "tipo": "propinas", "meta": 3000, "texto": "Juntá $3.000 en propinas" },
+    { "id": "plata", "tipo": "propinas", "meta": 4000, "texto": "Juntá $4.000 (pesos) en propinas" },
     { "id": "rep", "tipo": "reputacion", "meta": 50, "texto": "Terminá con la reputación en 50 o más" }
   ],
-  "estrellas": [3000, 4500, 6000],
+  "estrellas": [4000, 6500, 8500],
   "fracaso": { "reputacionMin": 0, "texto": "Los vecinos se quejaron en la Municipalidad: hoy la cuadra no es tuya." },
 
   "ritmo": {
     "entraEnX": 98,
-    "llegadaCadaSeg": [10, 17],
+    "llegadaCadaSeg": [12, 12],
     "primeraLlegadaSeg": 4,
     "maxBuscando": 2,
-    "salidaCadaSeg": [24, 40],
-    "primeraSalidaSeg": 30,
-    "maxSaliendo": 2
+    "salidaCadaSeg": [25, 25],
+    "primeraSalidaSeg": 20,
+    "maxSaliendo": 2,
+    "ocupadosAlEmpezar": 3
   },
 
   "acciones": {
@@ -60,12 +61,16 @@
   },
 
   "propina": {
+    "moneda": "pesos argentinos (de 2026; ajustar la base si se desactualiza)",
     "base": 500,
-    "variacion": 0.4,
-    "multCalidad": { "justo": 1.6, "normal": 1.0, "temprano": 0.6, "lejos": 0 },
-    "multSalida": 0.8,
-    "probBase": 0.45,
-    "probPorRep": 0.5
+    "variacion": 0.1,
+    "multCalidad": { "justo": 1.5, "normal": 1.0, "temprano": 0.6, "lejos": 0 },
+    "anticipacion": { "texto": "metros que le faltan al auto cuando le hacés señas", "metros": [15, 40], "mult": [0.85, 1.15] },
+    "multSalida": 0.9,
+    "rapidezSalida": { "texto": "segundos que el dueño espera hasta que lo ayudás", "seg": [3, 15], "mult": [1.25, 0.75] },
+    "porReputacion": [0.6, 1.4],
+    "repMinTemprano": 60,
+    "probNoPaga": 0.05
   },
 
   "reputacion": { "justo": 4, "normal": 1, "temprano": -3, "lejos": -2, "ayudaSalida": 3, "abandonaSalida": -6, "limpiar": 1 },
@@ -113,6 +118,7 @@
     "duenoNoPaga": ["Gracias, la próxima te dejo algo.", "Gracias, maestro."],
     "duenoSolo": ["¿Y el cuidacoches? Salgo solo…", "Nadie me ayuda a salir, ¿eh?"],
     "perdido": "Se te pasó un auto que buscaba lugar",
+    "sinLugarPaso": "Siguió de largo: tu tramo estaba lleno",
     "enLaHuella": "¡Cuidado! El auto frenó: salí del medio para que termine de estacionar",
     "cal_justo": "estacionó perfecto",
     "cal_normal": "estacionó",

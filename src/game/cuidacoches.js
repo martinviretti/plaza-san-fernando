@@ -22,8 +22,13 @@ function gEnAuto(x, z, m = 0) { for (const c of CARS) if (c.active && Math.abs(c
 function gDecir(p, txt, dur, kind) { if (BUBBLES.some(b => b.p !== p && b.until > clock.elapsedTime && b.p.visible && b.p.pos.distanceTo(p.pos) < 2.6)) return; say(p, txt, dur, kind); }
 function gLog(msg, kind = '') { GAME.feed.unshift({ msg, kind, t: GAME.t }); GAME.feed.length = Math.min(GAME.feed.length, 4); GAME.hudT = 0; }
 function gRep(d, why) { if (!d) return; GAME.rep = clamp(GAME.rep + d, GAME.R.recursos.reputacion.min, GAME.R.recursos.reputacion.max); gLog(`Reputación ${d > 0 ? '+' : ''}${d} · ${why}`, d > 0 ? 'bien' : 'mal'); }
-function gTip(mult) { const P = GAME.R.propina; return Math.max(50, Math.round(P.base * mult * (1 + MR(-P.variacion, P.variacion)) / 50) * 50); }
-function gPaga(extra = 1) { const P = GAME.R.propina; return Math.random() < clamp((P.probBase + GAME.rep / 100 * P.probPorRep) * extra, .05, .97); }
+// --- Propinas, en pesos (D007.2). D007.3: dependen de cómo jugás (corte, anticipación, rapidez, reputación), casi nada de la suerte ---
+const gInterp = (v, [a, b], [fa, fb]) => fa + (fb - fa) * clamp((v - a) / (b - a), 0, 1);
+const gFactorRep = () => gInterp(GAME.rep, [0, 100], GAME.R.propina.porReputacion);
+/** Monto en pesos: base × calidad/rapidez (mult) × reputación, con una variación chica, redondeado a $50. */
+function gTip(mult) { const P = GAME.R.propina; return Math.max(50, Math.round(P.base * mult * gFactorRep() * (1 + MR(-P.variacion, P.variacion)) / 50) * 50); }
+/** ¿Paga? Si el trabajo estuvo bien, sí (salvo un "no tengo cambio" de vez en cuando). Cortar temprano solo se perdona con buena reputación. */
+function gPaga(cal = 'normal') { const P = GAME.R.propina; if (cal === 'lejos' || (cal === 'temprano' && GAME.rep < P.repMinTemprano)) return false; return Math.random() >= P.probNoPaga; }
 function gPagar(from, monto, why) { coin(from, GAME.P, () => { if (!GAME.playing) return; GAME.propinas += monto; gLog(`+${gPlata(monto)} · ${why}`, 'plata'); }); }
 
 // --- El personaje del jugador: un cuidacoches propio (D007), con su franela ---
@@ -59,13 +64,13 @@ function gSpawnBuscador() {
   if (s >= P.len || !gPasaPorLaCuadra(P, s, xIni)) return null;
   const q = P.at(s); if (CARS.some(c => c.active && c.pos.distanceTo(q) < 16)) return null;
   const car = CARS.find(c => !c.active && c.kind !== 'van' && !c.gTag) || new Car(mpick(['sedan', 'hatch', 'suv']));
-  car.v0 = MR(8, 10); car.start(P, s, 5); gMarcar(car); return car;
+  car.v0 = 9; car.start(P, s, 5); gMarcar(car); GAME.llegaron++; return car;
 }
 function gLimpiarBuscan() {
   for (let i = GAME.buscan.length - 1; i >= 0; i--) {
     const c = GAME.buscan[i]; if (c.gBusca && c.gBusca.guiado) { GAME.buscan.splice(i, 1); continue; }
     const paso = (c.pos.x - GAME.R.tramo.x0) * CDIR > 0;
-    if (!c.active || c.mode !== 'drive' || paso) { if (c.active && paso) { GAME.perdidos++; gLog(gTxt('perdido'), 'mal'); } gCarUntag(c); delete c.gBusca; GAME.buscan.splice(i, 1); }
+    if (!c.active || c.mode !== 'drive' || paso) { if (c.active && paso) { if (gLibres().length) { GAME.perdidos++; gLog(gTxt('perdido'), 'mal'); } else { GAME.sinLugar++; gLog(gTxt('sinLugarPaso')); } } /* D007.3: si no había lugar en tu tramo, no es culpa tuya */ gCarUntag(c); delete c.gBusca; GAME.buscan.splice(i, 1); }
   }
 }
 
@@ -133,6 +138,7 @@ function gAccion() {
   } else if (c.k === 'salir') { c.car.gSale.ayuda = true; P.faceTarget = new V2(c.car.pos.x, c.car.pos.z); }
   else if (c.k === 'sena') {
     const { car, spot, sStop } = c; car.park = { spot, sStop }; spot.reserved = true; car.gBusca.guiado = true;
+    car.gBusca.anticipo = (spot.x - car.pos.x) * CDIR; // metros que le faltaban al auto: cuanto antes lo leés, mejor estaciona y más deja
     // G023: el cuidacoches se corre a la cabecera del lugar (adelante, fuera del recorrido de la maniobra) mientras hace señas
     const A = GAME.R.acciones.sena; P.goto(new V2(spot.x + CDIR * A.cabecera[0], A.cabecera[1]), () => { P.faceTarget = new V2(car.pos.x, car.pos.z); }, 1.8);
     gCarTag(car, gTxt('tagGuiado'), 'guiado'); setG(P, 'wave2', 3.5); gDecir(P, gTxt('sena'), 3, 'jug');
@@ -148,26 +154,26 @@ function gAccion() {
 // --- Corrutinas del rol (mismo estilo que mudoArrival / mudoDeparture, pero el que camina es el jugador) ---
 function* gLlegada(car, spot) { const e = { car, spot }; GAME.llegan.push(e); try { yield* gLlegada0(car, spot); } finally { const i = GAME.llegan.indexOf(e); if (i >= 0) GAME.llegan.splice(i, 1); } }
 function* gLlegada0(car, spot) {
-  const P = GAME.P, R = GAME.R, cedido = car.gBusca.cedido; let tt = 0;
+  const P = GAME.P, R = GAME.R, cedido = car.gBusca.cedido, fAnt = gInterp(car.gBusca.anticipo, R.propina.anticipacion.metros, R.propina.anticipacion.mult); let tt = 0;
   while (car.active && car.mode === 'drive' && car.park) { tt += yield; if (tt > 45) break; }
   if (!car.active || car.mode === 'drive') { spot.reserved = false; car.park = null; gCarUntag(car); delete car.gBusca; return; }
   gCarTag(car, gTxt('tagManiobra'), 'guiado'); GAME.guide = { car, spot, cut: null };
   // G023: si el jugador se mete en la huella del auto, el auto frena (la maniobra se pausa) hasta que salga
   let aviso = false; while (car.mode === 'man') { const dt = yield; if (car.mode === 'man' && gHuella(car, P.pos.x, P.pos.y, .35)) { car.man.t = Math.max(0, car.man.t - dt); if (!aviso) { aviso = true; gLog(gTxt('enLaHuella'), 'mal'); } } }
-  const g = GAME.guide; GAME.guide = null; gCarUntag(car); delete car.gBusca; P.faceTarget = null;
+  const g = GAME.guide; GAME.guide = null; gCarUntag(car); delete car.gBusca; P.faceTarget = null; car.gDesde = GAME.t;
   const cerca = P.pos.distanceTo(new V2(spot.x, spot.z)) < R.acciones.cortar.radio;
   const cal = !cerca ? 'lejos' : g.cut === null ? 'normal' : g.cut >= R.acciones.cortar.ventana[0] ? 'justo' : 'temprano';
   GAME.autos++; if (cal === 'justo') GAME.justos++; gRep(R.reputacion[cal], gTxt('cal_' + cal));
-  const mult = R.propina.multCalidad[cal] * (cedido ? R.mudo.propinaCedido : 1);
+  const mult = R.propina.multCalidad[cal] * fAnt * (cedido ? R.mudo.propinaCedido : 1), paga = mult > 0 && (cedido || gPaga(cal));
   yield* wait(.8);
   const drv = HIDDEN.pop();
-  if (!drv) { if (mult > 0 && (cedido || gPaga())) gPagar(new V3(car.pos.x, 1.2, car.pos.z), gTip(mult), 'propina'); return; }
+  if (!drv) { if (paga) gPagar(new V3(car.pos.x, 1.2, car.pos.z), gTip(mult), 'propina'); return; }
   GAME.peds.add(drv); drv.place(car.pos.x - CDIR * .3, -44.7, Math.PI / 2); drv.state = 'idle'; drv.busy = true; drv.setVisible(true);
   yield* wait(.6);
   if (mult > 0 && P.pos.distanceTo(drv.pos) < R.acciones.cobrar.radio) {
     const d = new V2().subVectors(drv.pos, P.pos).normalize(); yield* walkTo(drv, P.pos.x + d.x * .95, P.pos.y + d.y * .95, 1.1);
     drv.faceTarget = P.pos.clone(); yield* wait(.4);
-    if (cedido || gPaga(cal === 'temprano' ? .75 : 1)) { setG(drv, 'give', 1.3); say(drv, gTxt(cedido ? 'conductorRecomendado' : 'conductorPaga'), 2.4, 'npc'); gPagar(drv, gTip(mult), cal === 'justo' ? 'propina (¡quedó perfecto!)' : 'propina'); yield* wait(1.2); setG(P, 'chest', 2); yield* wait(1.3); gDecir(P, gTxt('gracias'), 2.2, 'jug'); /* G026: el globo del jugador recién cuando se apaga el del conductor */ }
+    if (paga) { setG(drv, 'give', 1.3); say(drv, gTxt(cedido ? 'conductorRecomendado' : 'conductorPaga'), 2.4, 'npc'); gPagar(drv, gTip(mult), cal === 'justo' ? 'propina (¡quedó perfecto!)' : 'propina'); yield* wait(1.2); setG(P, 'chest', 2); yield* wait(1.3); gDecir(P, gTxt('gracias'), 2.2, 'jug'); /* G026: el globo del jugador recién cuando se apaga el del conductor */ }
     else { setG(drv, 'shake', 2); say(drv, gTxt('conductorNoPaga'), 2.4, 'npc'); GAME.noPagaron++; gLog('El conductor no te dio nada', 'mal'); yield* wait(1.4); setG(P, 'shrug', 1.4); }
   } else { say(drv, gTxt('conductorSolo'), 2.4, 'npc'); gLog('El conductor se fue sin pagar: no estabas cerca', 'mal'); }
   yield* wait(.8); drv.faceTarget = null; drv.busy = false; GAME.peds.delete(drv); drv.goto(new V2(drv.pos.x, -EP), () => drv.joinGraph());
@@ -175,23 +181,24 @@ function* gLlegada0(car, spot) {
 function gProgramarSalida() {
   if (GAME.salen.length >= GAME.R.ritmo.maxSaliendo) return false;
   const P = GAME.P, cands = SPOTS.filter(s => s.car && s.car.mode === 'parked' && !s.car.gSale && gEnTramo(s.x)); if (!cands.length) return false;
-  cands.sort((a, b) => Math.abs(a.x - P.pos.x) - Math.abs(b.x - P.pos.x)); // preferir uno a distancia caminable, pero no siempre el más cercano
-  const car = cands[Math.floor(Math.random() * Math.min(4, cands.length))].car, door = new V2(car.pos.x - CDIR * .3, -44.7);
-  // el dueño: un vecino que pasea cerca (como en mudoDeparture) o, si no hay, uno de los ocultos que aparece por la vereda
-  const near = PEDS.filter(p => !p.special && !p.busy && p.visible && !p.qHidden && p.state === 'walk' && p.pos.distanceTo(door) < 24).sort((a, b) => a.pos.distanceTo(door) - b.pos.distanceTo(door))[0];
-  const own = near || HIDDEN.pop(); if (!own) return false;
+  cands.sort((a, b) => (a.car.gDesde ?? -1) - (b.car.gDesde ?? -1) || a.x - b.x); // D007.3: se va el que está estacionado hace más tiempo (previsible, no al azar)
+  const car = cands[0].car, door = new V2(car.pos.x - CDIR * .3, -44.7);
+  // el dueño: uno de los vecinos "ocultos" que aparece por la vereda a 7 m (siempre igual, D007.3); si no queda ninguno, un vecino que pasea cerca
+  const hid = HIDDEN.pop(), near = hid ? null : PEDS.filter(p => !p.special && !p.busy && p.visible && !p.qHidden && p.state === 'walk' && p.pos.distanceTo(door) < 24).sort((a, b) => a.pos.distanceTo(door) - b.pos.distanceTo(door))[0];
+  const own = hid || near; if (!own) return false;
   GAME.peds.add(own); car.gSale = { estado: 'viene', ayuda: false, own }; GAME.salen.push(car); gCarTag(car, gTxt('tagSale'), 'sale');
   GAME.scripts.push(gSalida(car, own, !near)); return true;
 }
 function* gSalida(car, own, oculto) {
   const P = GAME.P, R = GAME.R, S = car.gSale, door = new V2(car.pos.x - CDIR * .3, -44.7);
-  own.busy = true; if (oculto) { own.place(door.x + (Math.random() < .5 ? -1 : 1) * MR(6, 10), -44.6, 0); own.state = 'idle'; own.setVisible(true); }
+  own.busy = true; if (oculto) { own.place(door.x - CDIR * 7, -44.6, 0); own.state = 'idle'; own.setVisible(true); }
   else yield* walkTo(own, door.x, -EP + .6, 1.15);
   yield* walkTo(own, door.x, door.y, 1); own.faceTarget = new V2(car.pos.x, car.pos.z); S.estado = 'esperando'; say(own, gTxt('duenoLlega'), 2.6, 'npc');
   let tt = 0; while (!S.ayuda && tt < R.acciones.ayudarSalir.espera) tt += yield;
   if (S.ayuda) {
     S.estado = 'ayudando'; GAME.salidas++; own.faceTarget = P.pos.clone(); yield* wait(.4);
-    if (gPaga()) { setG(own, 'give', 1.3); say(own, gTxt('duenoPaga'), 2.4, 'npc'); gPagar(own, gTip(R.propina.multSalida), 'lo ayudaste a salir'); }
+    const fRap = gInterp(tt, R.propina.rapidezSalida.seg, R.propina.rapidezSalida.mult), rapido = tt <= R.propina.rapidezSalida.seg[0] + 2; // cuanto menos lo hacés esperar, más deja
+    if (gPaga()) { setG(own, 'give', 1.3); say(own, gTxt('duenoPaga'), 2.4, 'npc'); gPagar(own, gTip(R.propina.multSalida * fRap), rapido ? 'lo ayudaste a salir (¡al toque!)' : 'lo ayudaste a salir'); }
     else { say(own, gTxt('duenoNoPaga'), 2.4, 'npc'); GAME.noPagaron++; }
     gRep(R.reputacion.ayudaSalida, 'ayudaste a salir'); yield* wait(2.5); // G026: que no se pisen los globos
     setG(P, 'stop', 6); gDecir(P, gTxt('frenar'), 2.6, 'jug');
@@ -236,7 +243,7 @@ function gameUpdate(dt, t) {
   if (GAME.playing) {
     const R = GAME.R; GAME.t += dt; GAME.left = Math.max(0, R.duracionSeg - GAME.t);
     gMover(dt);
-    if (GAME.t > GAME.nextCar) { GAME.nextCar = GAME.t + (GAME.buscan.length < R.ritmo.maxBuscando && gLibres().length && gSpawnBuscador() ? gR(R.ritmo.llegadaCadaSeg) : 2); }
+    if (GAME.t > GAME.nextCar) { GAME.nextCar = GAME.t + (GAME.buscan.length < R.ritmo.maxBuscando && gLibres().length > GAME.buscan.filter(c => !c.gBusca.guiado).length && gSpawnBuscador() ? gR(R.ritmo.llegadaCadaSeg) : 2); }
     if (GAME.t > GAME.nextLeave) GAME.nextLeave = GAME.t + (gLibres().length < 3 && gProgramarSalida() ? gR(R.ritmo.salidaCadaSeg) : 4);
     gMudoMira(); gLimpiarBuscan();
     if (GAME.left <= 0) gameEnd('tiempo'); else if (GAME.rep <= R.fracaso.reputacionMin) gameEnd('reputacion');
@@ -254,11 +261,21 @@ function gState() {
 }
 
 // --- Arranque, fin y salida del rol ---
+/** D007.3: todos los turnos arrancan igual: en tu tramo, los primeros lugares (los de Sarmiento) ocupados y los que los autos encuentran primero, libres. */
+function gOrdenarTramo() {
+  const n = GAME.R.ritmo.ocupadosAlEmpezar, mios = SPOTS.filter(s => gEnTramo(s.x)).sort((a, b) => a.x - b.x);
+  mios.forEach((s, i) => {
+    if (s.reserved || (s.car && s.car.mode !== 'parked')) return;
+    if (i < n && !s.car) { const c = CARS.find(c => !c.active && !c.gTag) || new Car(); Object.assign(c, { active: true, mode: 'parked', park: null, ignorePed: null, v: 0, hx: CDIR, hz: 0, yaw: Math.atan2(CDIR, 0), spot: s, leaveAt: clock.elapsedTime + MR(60, 140) }); c.pos.set(s.x, 0, s.z); c.rig.root.visible = true; c.render(0); s.car = c; }
+    else if (i >= n && s.car) { const c = s.car; s.car = null; c.spot = null; c.active = false; c.mode = 'drive'; c.rig.root.visible = false; }
+    if (s.car) { delete s.car.gDesde; s.car.gLimpio = false; }
+  });
+}
 async function gameStart(rol = 'cuidacoches', o = {}) {
   if (GAME.on) gameStop();
   const R = await (await fetch(new URL(`data/roles/${rol}.json`, document.baseURI))).json();
-  Object.assign(GAME, { on: true, playing: false, rol, R, t: 0, left: R.duracionSeg, propinas: R.recursos.propinas.inicial, rep: R.recursos.reputacion.inicial, autos: 0, justos: 0, salidas: 0, abandonos: 0, perdidos: 0, noPagaron: 0, mudo: { amigo: false, turno: 0, saludoT: -99, cedidos: 0, seLlevo: 0 }, scripts: [], buscan: [], salen: [], llegan: [], auto: null, guide: null, lock: 0, ended: null, feed: [], nextCar: R.ritmo.primeraLlegadaSeg, nextLeave: R.ritmo.primeraSalidaSeg, hudT: 0 });
-  const P = gPersonaje();
+  Object.assign(GAME, { on: true, playing: false, rol, R, t: 0, left: R.duracionSeg, propinas: R.recursos.propinas.inicial, rep: R.recursos.reputacion.inicial, autos: 0, justos: 0, salidas: 0, abandonos: 0, perdidos: 0, noPagaron: 0, llegaron: 0, sinLugar: 0, mudo: { amigo: false, turno: 0, saludoT: -99, cedidos: 0, seLlevo: 0 }, scripts: [], buscan: [], salen: [], llegan: [], auto: null, guide: null, lock: 0, ended: null, feed: [], nextCar: R.ritmo.primeraLlegadaSeg, nextLeave: R.ritmo.primeraSalidaSeg, hudT: 0 });
+  const P = gPersonaje(); gOrdenarTramo();
   // el Mudo sigue con lo suyo; si andaba paseando por el tramo del jugador, vuelve al suyo
   if (MUDO.idle && !mudoEsSuyo(mudoP.pos.x)) { MUDO.script = null; MUDO.idle = false; mudoP.gesture = null; mudoP.faceTarget = null; }
   for (const p of PEDS) if (p.busy && !p.special && p.visible && p.pos.y < -43.5 && p.pos.x < R.tramo.x1 + 2) { p.busy = false; p.faceTarget = null; p.joinGraph(); }
@@ -280,7 +297,7 @@ function gCerrarTurno() {
 }
 function gameEnd(why) {
   const R = GAME.R, ok = why === 'tiempo' && R.objetivos.every(o => (o.tipo === 'propinas' ? GAME.propinas : GAME.rep) >= o.meta);
-  GAME.playing = false; GAME.lock = 0; GAME.ended = { why, exito: ok, estrellas: ok ? R.estrellas.filter(v => GAME.propinas >= v).length : 0, propinas: GAME.propinas, rep: GAME.rep, autos: GAME.autos, justos: GAME.justos, salidas: GAME.salidas, abandonos: GAME.abandonos, perdidos: GAME.perdidos, cedidos: GAME.mudo.cedidos, seLlevo: GAME.mudo.seLlevo, amigo: GAME.mudo.amigo };
+  GAME.playing = false; GAME.lock = 0; GAME.ended = { why, exito: ok, estrellas: ok ? R.estrellas.filter(v => GAME.propinas >= v).length : 0, propinas: GAME.propinas, rep: GAME.rep, autos: GAME.autos, justos: GAME.justos, salidas: GAME.salidas, abandonos: GAME.abandonos, perdidos: GAME.perdidos, llegaron: GAME.llegaron, sinLugar: GAME.sinLugar, noPagaron: GAME.noPagaron, cedidos: GAME.mudo.cedidos, seLlevo: GAME.mudo.seLlevo, amigo: GAME.mudo.amigo };
   gCerrarTurno(); gCard('fin'); // G024: la tarjeta de fin no deja vivos feed, carteles ni corrutinas
 }
 function gameStop() {
@@ -318,7 +335,7 @@ function gCard(kind) {
   } else {
     const E = GAME.ended, tit = E.why === 'reputacion' ? R.fracaso.texto : E.exito ? T.fin_exito : T.fin_corto;
     $('gFinTit').innerHTML = E.why === 'reputacion' ? 'Se terminó <em>antes</em>' : T.fin_tiempo; $('gStars').textContent = '★'.repeat(E.estrellas) + '☆'.repeat(3 - E.estrellas); $('gFinTxt').textContent = tit;
-    $('gFinTabla').innerHTML = `<tr><td>Propinas</td><td>${gPlata(E.propinas)}</td></tr><tr><td>Reputación</td><td>${E.rep} / 100</td></tr><tr><td>Autos acomodados</td><td>${E.autos}</td></tr><tr><td>Cortes justos (pegados al cordón)</td><td>${E.justos} de ${E.autos}</td></tr><tr><td>Vecinos que ayudaste a salir</td><td>${E.salidas}</td></tr><tr><td>Salidas sin ayuda · autos que se te pasaron</td><td>${E.abandonos} · ${E.perdidos}</td></tr><tr><td>El Mudo</td><td>${E.amigo ? `te mandó ${E.cedidos}` : `se llevó ${E.seLlevo} a su tramo`}</td></tr>`;
+    $('gFinTabla').innerHTML = `<tr><td>Propinas (en pesos)</td><td>${gPlata(E.propinas)}</td></tr><tr><td>Reputación</td><td>${E.rep} / 100</td></tr><tr><td>Autos acomodados</td><td>${E.autos}</td></tr><tr><td>Cortes justos (pegados al cordón)</td><td>${E.justos} de ${E.autos}</td></tr><tr><td>Vecinos que ayudaste a salir</td><td>${E.salidas}</td></tr><tr><td>Salidas sin ayuda · autos que se te pasaron</td><td>${E.abandonos} · ${E.perdidos}</td></tr><tr><td>El Mudo</td><td>${E.amigo ? `te mandó ${E.cedidos}` : `se llevó ${E.seLlevo} a su tramo`}</td></tr>`;
   }
 }
 function gameInit() {
