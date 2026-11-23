@@ -24,18 +24,18 @@ function platBarkMat() {
   const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 16, y / 256 * 16, 16, 3), m = NZ.fbm(x / 256 * 24 + 7, y / 256 * 24, 24, 3), f = Math.random() * 6; const g = clamp((n - .5) * 5, 0, 1), o = clamp((.42 - m) * 5, 0, 1) * .75; let r = lerp(230, 168, g), gg = lerp(218, 160, g), b = lerp(190, 132, g); r = lerp(r, 150, o); gg = lerp(gg, 136, o); b = lerp(b, 112, o); return [r + f, gg + f, b + f]; });
   M.platBark = std({ map: tex(c), vertexColors: true, roughness: .9 }); UVS.platBark = 1 / 1.6;
 }
-function tPlatano(x, z, sc = 1) {
+function tPlatano(x, z, sc = 1, tk = 1) { // tk: grosor relativo de tronco y ramas (veredas: más finos, G030)
   platBarkMat();
   // G012: tronco recto y más alto (3,4–4,8 m) antes de abrirse; cada árbol con su forma (más erguido o más abierto, 2–4 ramas madre)
   // y ramas tortuosas: cada rama madre es una polilínea de 4 tramos que cambia de rumbo y afina, con ramas secundarias que también se tuercen
   const h = R(3.4, 4.8) * sc, lean = new V3(R(-.3, .3), 0, R(-.3, .3)), base = new V3(x, .17, z), mid = new V3(x + lean.x * .4, .17 + h * .5, z + lean.z * .4), top = new V3(x + lean.x, .17 + h, z + lean.z);
   const tint = pick(['#ddd3bf', '#d8cdb6', '#e2d8c4']), low = '#d0c6b4', knot = (p, r) => { const g = new THREE.SphereGeometry(r, 8, 6); _m.makeTranslation(p.x, p.y, p.z); addGeo('platBark', g, tint, _m); g.dispose(); };
-  between('platBark', base, mid, .46 * sc, .41 * sc, low, 10); between('platBark', mid, top, .41 * sc, .36 * sc, tint, 10); knot(top, .38 * sc);
+  between('platBark', base, mid, .46 * sc * tk, .41 * sc * tk, low, 10); between('platBark', mid, top, .41 * sc * tk, .36 * sc * tk, tint, 10); knot(top, .38 * sc * tk);
   const spread = R(.3, .85), limbs = RI(2, 4), a0 = R(0, 6.28), tips = [], twigs = [];
   const bend = (d, amt) => { d.x += R(-amt, amt); d.z += R(-amt, amt); d.y += R(-amt, amt) * .5 + .08; return d.normalize(); };
   for (let k = 0; k < limbs; k++) {
     const a = a0 + k / limbs * 6.283 + R(-.4, .4), d = new V3(Math.cos(a) * spread, 1, Math.sin(a) * spread).normalize();
-    let p = top.clone(), r = (limbs === 2 ? .3 : .26) * sc;
+    let p = top.clone(), r = (limbs === 2 ? .3 : .26) * sc * tk;
     for (let s = 0; s < 4; s++) {
       const L = R(1.5, 2.5) * sc * (s ? 1 : .8), q = p.clone().addScaledVector(d, L), r1 = r * .78;
       between('platBark', p, q, r, r1, tint, s < 2 ? 8 : 6); knot(q, r1 * 1.02);
@@ -145,10 +145,15 @@ function buildTrees(root) {
   soilPatch(-8.2, 29.4, 3.4); looseShrub(-8.5, 29.6, 2.1, 3.4);
   looseShrub(15.1, -27.4, 1.5, 1.7); looseShrub(15.3, -23.8, 1.3, 1.5); looseShrub(5.2, -33.4, 1.4, 1.8);
   const okStreetTree = (x, z) => !CROSS.some(c => x > c.zone.x0 - 3 && x < c.zone.x1 + 3 && (Math.abs(z - c.zone.z0) < 9 || Math.abs(z - c.zone.z1) < 9)) && !occupied(x, z);
-  let alt = 0;
-  for (let x = -40; x <= 40; x += 8.5) { if (x > -15 && x < 12) continue; const z = -(RO + .9); if (!okStreetTree(x, z)) continue; tPlat(x, z, R(.5, .6), alt++ % 2 ? COLS.casque : COLS.frisia); }
-  for (const s of [-1, 1]) for (let t = -38; t <= 38; t += 11) { if (s === 1 && t > -43 && t < -10) continue; const x = s * (RO + .9); if (okStreetTree(x, t)) tPlat(x, t, R(.5, .62), COLS.fres); }
-  for (let t = -38; t <= 38; t += 11) { const z = RO + .9; if (okStreetTree(t + 3, z)) tPlat(t + 3, z, R(.5, .62), COLS.plat); }
+  // G030: los árboles de vereda son plátanos (feb_c1, feb_c3, mad_-24, con_36 de ago 2024 sin hojas; sar_12 de feb 2017 con hojas): corteza crema
+  // moteada (platBark, la misma de la plaza), fuste de ~3 m podado alto y copa que llega a 10-12 m. Se dejan con hojas, como la plaza (fotos de verano).
+  // Cazuela cuadrada de tierra con cordón de hormigón (mad_-24)
+  const streetPlat = (x, z) => { tPlatano(x, z, R(.72, .86), .58); plane('soil', x, .158, z, .95, .95, '#ffffff'); for (const [dx, dz, w, d] of [[0, .5, 1.08, .08], [0, -.5, 1.08, .08], [.5, 0, .08, 1.08], [-.5, 0, .08, 1.08]]) box('concrete', x + dx, .15, z + dz, w, .06, d, '#c9c3b8'); };
+  for (let x = -40; x <= 40; x += 8.5) { if (x > -15 && x < 12) continue; const z = -(RO + .9); if (okStreetTree(x, z)) streetPlat(x, z); }
+  for (const s of [-1, 1]) for (let t = -38; t <= 38; t += 11) { if (s === 1 && t > -43 && t < -10) continue; const x = s * (RO + .9); if (okStreetTree(x, t)) streetPlat(x, t); }
+  for (let t = -38; t <= 38; t += 11) { const z = RO + .9; if (okStreetTree(t + 3, z)) streetPlat(t + 3, z); }
+  // G030: fila de plátanos de Madero al sur de Constitución, en las dos veredas (con_36); cada ~9 m desde pasada la esquina
+  for (const x of [RE - .9, RO + .9]) for (let z = -62; z >= -120; z -= R(8.5, 9.5)) if (!occupied(x, z)) streetPlat(x + R(-.15, .15), z);
   flush(root);
   const geo = new THREE.PlaneGeometry(1, 1), outArr = new Float32Array(FOL.length * 3);
   const mat = std({ map: T.leaf, alphaTest: .42, side: THREE.DoubleSide, roughness: .82 });

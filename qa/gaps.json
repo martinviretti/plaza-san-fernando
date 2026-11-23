@@ -440,7 +440,7 @@
       "mad_-24",
       "con_36"
     ],
-    "notes": "Sugerido por critico-visual 2026-11-23."
+    "notes": "Sugerido por critico-visual 2026-11-23. plaza-vida 2026-11-23: los árboles de vereda ahora son plátanos (tPlatano con tk=.58: fuste ~3 m y ~0,45 m de diámetro, ramas tortuosas, corteza crema moteada platBark, copa a 10-12 m) en cazuela cuadrada de tierra con cordón (mad_-24); se sacaron frisia, casque y fresno. Nueva fila de plátanos en las dos veredas de Madero al sur de Constitución (x=44,3 y 53,7; z de -62 a -120 cada ~9 m), coincide con con_36. Supuesto/decisión: se dejan CON hojas porque la plaza está modelada en verano (fotos feb 2017, y sar_12 de feb 2017 muestra el plátano de vereda frondoso); las fotos de ago 2024 los muestran pelados. Anotado en docs/PREGUNTAS.md. tPlat queda definida pero sin uso."
   },
   {
     "id": "G031",
