@@ -116,7 +116,7 @@ function vidriera(x0, w, o = {}) {
   return { y: sy, z: sz };
 }
 // letras corpóreas: la faja del color de fondo, una sombra corrida (canto) y las letras delante a .05 m
-function letras(t, bg, fg, x, y, w, h, z = .14, canto = null) { xsign(t, bg, canto || shade(fg, -.55), x + .012, y - .018, w, h, z + .005); xsign(t, 'transparent', fg, x, y, w, h, z + .05); }
+function letras(t, bg, fg, x, y, w, h, z = .14, canto = null) { const c = canto || shade(fg, -.55); xsign(t, 'transparent', c, x + .014, y - .02, w, h, z + .008); xsign(t, 'transparent', c, x + .007, y - .01, w, h, z + .03); xsign(t, 'transparent', fg, x, y, w, h, z + .05); } // bg queda por compatibilidad: el fondo es la faja real
 function shade(c, k) { const cc = new THREE.Color(c); cc.offsetHSL(0, 0, k * cc.getHSL({}).l); return '#' + cc.getHexString(); }
 // numeración de la puerta (chapa enlozada)
-function numero(n, x, y, bg = '#1d3b6b', fg = '#f3f1ea') { box('paint', x, y - .11, .03, .5, .22, .03, bg); xsign(String(n), bg, fg, x, y, .44, .17, .05); }
+function numero(n, x, y, bg = '#1d3b6b', fg = '#f3f1ea', z = .03) { box('paint', x, y - .11, z, .5, .22, .03, bg); xsign(String(n), bg, fg, x, y, .44, .17, z + .02); }

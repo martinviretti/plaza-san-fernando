@@ -8,7 +8,7 @@ function buildConstitucion() {
   { const x0 = 18, w = 3.8, cx = x0 + w / 2, C = '#e8dcc4', T = '#f3ecdc';
     box('stucco', cx, 0, -8, w, 11, 16, C); shopF(x0 + .2, w - .4, '#f2efe8', null, { marco: 'madera', persiana: 0, puerta: 'der', muro: C });
     fwin(cx, 4.5, 1.4, 2.4, 1, T); ironBal(cx, 4.35, 2.4); fwin(cx, 7.7, 1.3, 2.1, 1, T);
-    box('stucco', cx, 10.4, .2, w + .2, .4, .5, T); arch('stucco', cx, 10.8, .1, 2.2, 1.5, .25, T);
+    box('stucco', cx, 10.35, .2, w + .2, .1, .5, T); moldura('stucco', cx, 10.45, w + .1, T, .1); arch('stucco', cx, 10.8, .1, 2.2, 1.5, .25, T);
     regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
   // Havanna
   { const x0 = 21.8, w = 3.6, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 8, 16, '#dcd2c2'); shopF(x0 + .15, w - .3, '#1b2b4f', '#24563a', { marco: 'negro', persiana: 0, puerta: 'izq', zcol: '#1b2b4f' }); fwin(cx, 4.6, 1.5, 2.0, 1); moldura('stucco', cx, 7.6, w, '#ece4d4'); aire(x0 + .7, 4.9); regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
@@ -20,13 +20,13 @@ function buildConstitucion() {
     box('stucco', cx, 0, -8, w, 8.4, 16, '#d9d6cf'); arch('stucco', cx, 0, .14, 2.2, 3.4, .14, T); arch('wood', cx, .05, .16, 1.6, 3.0, .02, '#5a3d28');
     for (const xx of [x0 + 1.2, x0 + 5.5]) fwin(xx, 1.0, 1.1, 2.0, 1, T);
     for (const xx of [x0 + 1.8, x0 + 4.9]) { fwin(xx, 4.6, 1.5, 2.2, 1, T); box('paint', xx, 5.6, .14, 1.5, 1.2, .03, '#7c7f7a'); }
-    box('stucco', cx, 7.9, .15, w + .1, .4, .45, T); regF(x0, x0 + w, false); worldRect(x0, -16, x0 + w, .2); }
+    moldura('stucco', cx, 7.88, w + .1, T, .05, 1.4); regF(x0, x0 + w, false); worldRect(x0, -16, x0 + w, .2); }
   // Bigbang: local fucsia con toldo verde
-  { const x0 = 56.8, w = 6, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 7.4, 16, '#f0ece4'); shopF(x0 + .2, w - .4, '#d6338a', '#3aa64a', { marco: 'alu', persiana: 0, caja: true, puerta: 'der', tproj: 1.3 }); fwin(x0 + 1.6, 4.5, 1.3, 1.8, 1); fwin(x0 + 4.4, 4.5, 1.3, 1.8, 1); regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
+  { const x0 = 56.8, w = 6, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 7.4, 16, '#f0ece4'); shopF(x0 + .2, w - .4, '#d6338a', '#3aa64a', { marco: 'alu', persiana: 0, caja: true, puerta: 'der', tproj: 1.3 }); fwin(x0 + 1.6, 4.5, 1.3, 1.8, 1); fwin(x0 + 4.4, 4.5, 1.3, 1.8, 1); moldura('stucco', cx, 6.95, w, '#f6f2ea', .05, 1.3); regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
   // Pumba la Lumba: jugueteria con cartel de colores, tres plantas
   { const x0 = 62.8, w = 8, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 10.4, 16, '#ece3cf'); shopF(x0 + .2, w - .4, '#d4462e', null, { marco: 'alu', persiana: 0, caja: true, puerta: 'centro', panos: 2, muro: '#ece3cf' }); medidor(x0 + .45, .4);
     const cs = ['#f2c230', '#2f9bd6', '#e2412f', '#45b34a', '#f08a24']; cs.forEach((c, i) => box('paint', x0 + .9 + i * 1.55, 3.75, .1, 1.5, .9, .1, c));
-    for (const y of [5.0, 7.7]) for (const xx of [x0 + 2, x0 + 6]) fwin(xx, y, 1.6, 1.7, 1); box('stucco', cx, 10, .15, w, .4, .45, '#f5efe2');
+    for (const y of [5.0, 7.7]) for (const xx of [x0 + 2, x0 + 6]) fwin(xx, y, 1.6, 1.7, 1); moldura('stucco', cx, 9.95, w, '#f5efe2', .05, 1.4); cano(x0 + w - .12, 0, 10); medidor(x0 + w - .5, .4);
     regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
   // Gervasio Ipuche: dos plantas con balcón
   { const x0 = 70.8, w = 5.2, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 8, 16, '#e8e3d8'); shopF(x0 + .2, w - .4, '#1f3448', null, { marco: 'negro', persiana: 0, puerta: 'izq', alero: '#f1eee6' }); fwin(cx, 4.4, 1.4, 2.3, 1); aire(x0 + w - .7, 4.6); ironBal(cx, 4.25, 2.2); regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }

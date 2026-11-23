@@ -32,7 +32,7 @@ function buildMadero() {
     // kiosco 24/7 (mad_24): frente abierto de perfil negro, faja de tablas de madera y persiana subida
     vidriera(x0 + 6.6, 2.3, { h: 2.75, fascia: null, marco: 'negro', puerta: 'izq', pw: .9, persiana: 0, seed: 91 });
     for (let k = 0; k < 5; k++) box('wood', x0 + 7.75, 2.76 + k * .14, .2 - k * .01, 2.45, .12, .07, k % 2 ? '#7a5132' : '#6d4529');
-    numero(1274, x0 + 1.5, 2.72, '#f6f3ea', '#2b2b2b'); medidor(x0 + 6.25, .4); // numeración sobre la puerta (mad_24)
+    numero(1274, x0 + 1.5, 3.3, '#f6f3ea', '#2b2b2b', .17); medidor(x0 + 6.25, .4); // numeración sobre la puerta (mad_24)
     fwin(x0 + 1.7, 4.4, 1.0, 1.6, 1, T); for (let b = -.4; b <= .41; b += .2) box('metal', x0 + 1.7 + b, 4.3, .2, .03, 1.8, .03, '#202222');
     for (const xx of [x0 + 4.6, x0 + 7.2]) { fwin(xx, 4.1, 1.2, 2.5, 1, T); box('stucco', xx, 6.75, .2, 1.7, .25, .4, T); }
     ironBal(x0 + 5.9, 3.9, 4.6);
