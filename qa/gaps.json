@@ -135,7 +135,7 @@
       "pz_n1",
       "pz_b3"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22)."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: tronco de 3,4-4,8 m en dos tramos (base algo más gris) antes de abrirse; 2-4 ramas madre como polilíneas de 4 tramos que cambian de rumbo y afinan, con ramas secundarias torcidas y nudos esféricos en las uniones; apertura por árbol (más erguido o más abierto). Corteza: textura nueva crema/beige con manchas de ~8-15 cm, borde suave, gris oliva claro y pardo; tint cálido sin verde. Capturas qa/out/vp_pz_b1.png, vp_pz_n1.png."
   },
   {
     "id": "G013",
@@ -150,7 +150,7 @@
       "pz_n1",
       "pz_r1"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22)."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: sin círculos de flores ni cordón; 7 canteros = pasto con 1-3 arbustos sueltos (looseShrub), BEDS[2] (pz_n1) con reja cuadrada de 5,6 m y piedra gris; arbustos medidos en pz_n1 (grande sobre tierra pelada), pz_b1 (2) y pz_b3 (1). Supuestos: forma cuadrada de la reja y piedra sin inscripción (la foto no la deja leer); posiciones de arbustos estimadas por la base en la foto (±2 m). Ojo: vp_pz_b3 parece mal encuadrado (la foto muestra Madero con colectivo y el render la iglesia)."
   },
   {
     "id": "G014",
@@ -163,7 +163,7 @@
       "pz_m1",
       "pz_c3"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22)."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: araucaria (tAraucaria, candelabro de 16-18 m) en (15.5, 10.8), triangulada con pz_m1 (tronco a ~33° a la izquierda) y pz_r1 (tronco al centro: coincide en el render); segunda araucaria en (5, -19) según pz_c3, ubicación aproximada (el encuadre de vp_pz_c3 no coincide con la foto: el monumento aparece ~17° corrido, así que desde ese punto no se ve). Árbol de copa oscura (tCopaOscura) en (5, 19), detrás del banco del sendero norte en pz_m1. Supuestos: especies (Araucaria angustifolia; magnolia para la copa oscura) y distancias estimadas por el grosor del tronco (±3 m)."
   },
   {
     "id": "G015",
@@ -192,7 +192,7 @@
       "pz_n1",
       "pz_r1"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22)."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: pedestal rehecho en granito oscuro pardo semimate (material propio granitoMon; 'polished' reflejaba el cielo): zócalo 2,9 m, fuste 2,1 m de lado, cornisa y dado, tope a 3,84 m (antes 3,4 m de lado y 6 m de alto); estatua bajada a MON_TOP; placa de bronce en las 4 caras y placa clara en 2; bochas del cantero reemplazadas por matas sueltas con algo de flor azul. Sigue viéndose cerca en m1/c3 por el encuadre de los puntos de control (c3 corrido ~17°, ver G014): eso es de viewpoints (orquestador). Farola pegada a cámara en n1/b1: las fotos no la muestran, pero sí hay faroles sobre los senderos en m1; no la saqué por falta de evidencia de dónde están, queda a confirmar. Palmera NE en r1: coincide (12,8° en la foto vs 15,5° en el modelo)."
   },
   {
     "id": "G017",

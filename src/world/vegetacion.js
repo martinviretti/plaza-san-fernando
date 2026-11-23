@@ -16,32 +16,82 @@ function cluster(c, rad, n, cols, crown, crownR, size, flat = .7) {
 }
 function whitewash(x, z, r) { cyl('paint', x, .16, z, r * 1.05, r * 1.08, 1.15, 10, '#ebe7dc'); }
 function tPlat(x, z, sc = 1, cols = COLS.plat) { const h = R(4.5, 5.8) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.3, .3), .17 + h, z + R(-.3, .3)); between('bark', base, top, .4 * sc, .3 * sc, '#9a9178', 9); if (sc > .8) whitewash(x, z, .4 * sc); const crown = new V3(top.x, top.y + 4.2 * sc, top.z), cr = 6 * sc; for (let k = 0; k < 5; k++) { const a = k * 1.256 + R(-.3, .3), end = new V3(top.x + Math.cos(a) * R(2, 3.4) * sc, top.y + R(3.4, 5.4) * sc, top.z + Math.sin(a) * R(2, 3.4) * sc); between('bark', top, end, .2 * sc, .09 * sc, '#958c74', 6); cluster(end, R(2.6, 3.3) * sc, 26, cols, crown, cr, [1.4 * sc, 2.2 * sc], .78); } cluster(new V3(crown.x, crown.y + 1.6 * sc, crown.z), 3 * sc, 20, cols, crown, cr, [1.4 * sc, 2.2 * sc], .7); TRUNKS.push({ x, z, r: .55 * sc }); }
-// plátano de plaza (Platanus × acerifolia, Street View pz_n1/pz_b1/pz_b3): tronco moteado crema y verde grisáceo, sin encalar, que se abre a 2,6–3,8 m
-// en 3–4 ramas gruesas que suben acodadas; copa ancha de 13–16 m que arranca baja (≈5 m) y hace sombra sobre los senderos
+// plátano de plaza (Platanus × acerifolia, Street View pz_n1/pz_b1/pz_b3): tronco crema/beige con manchas chicas, sin encalar, que se abre a 3,4–4,8 m
+// en 2–4 ramas madre tortuosas; copa ancha que hace sombra sobre los senderos
 function platBarkMat() {
   if (M.platBark) return;
-  const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 5, y / 256 * 5, 5, 4), m = NZ.fbm(x / 256 * 11 + 3, y / 256 * 11, 11, 3), f = Math.random() * 8; const g = clamp((m - .5) * 9, 0, 1), o = clamp((.44 - n) * 9, 0, 1); let r = lerp(214, 146, g), gg = lerp(206, 154, g), b = lerp(176, 124, g); r = lerp(r, 118, o); gg = lerp(gg, 116, o); b = lerp(b, 92, o); return [r + f, gg + f, b + f]; });
+  // G012: fondo crema/beige con manchas chicas (~8–15 cm) y de borde suave, gris oliva claro y algunas pardas; nada verde para que en sombra no vire
+  const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 16, y / 256 * 16, 16, 3), m = NZ.fbm(x / 256 * 24 + 7, y / 256 * 24, 24, 3), f = Math.random() * 6; const g = clamp((n - .5) * 5, 0, 1), o = clamp((.42 - m) * 5, 0, 1) * .75; let r = lerp(230, 168, g), gg = lerp(218, 160, g), b = lerp(190, 132, g); r = lerp(r, 150, o); gg = lerp(gg, 136, o); b = lerp(b, 112, o); return [r + f, gg + f, b + f]; });
   M.platBark = std({ map: tex(c), vertexColors: true, roughness: .9 }); UVS.platBark = 1 / 1.6;
 }
 function tPlatano(x, z, sc = 1) {
   platBarkMat();
-  const h = R(2.6, 3.8) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.35, .35), .17 + h, z + R(-.35, .35)), tint = pick(['#cfcdb8', '#c6c8b0', '#d6d1bb']);
-  between('platBark', base, top, .44 * sc, .37 * sc, tint, 10);
-  const crown = new V3(top.x, top.y + 5 * sc, top.z), cr = 7.4 * sc, limbs = RI(3, 4), a0 = R(0, 6.28);
+  // G012: tronco recto y más alto (3,4–4,8 m) antes de abrirse; cada árbol con su forma (más erguido o más abierto, 2–4 ramas madre)
+  // y ramas tortuosas: cada rama madre es una polilínea de 4 tramos que cambia de rumbo y afina, con ramas secundarias que también se tuercen
+  const h = R(3.4, 4.8) * sc, lean = new V3(R(-.3, .3), 0, R(-.3, .3)), base = new V3(x, .17, z), mid = new V3(x + lean.x * .4, .17 + h * .5, z + lean.z * .4), top = new V3(x + lean.x, .17 + h, z + lean.z);
+  const tint = pick(['#ddd3bf', '#d8cdb6', '#e2d8c4']), low = '#d0c6b4', knot = (p, r) => { const g = new THREE.SphereGeometry(r, 8, 6); _m.makeTranslation(p.x, p.y, p.z); addGeo('platBark', g, tint, _m); g.dispose(); };
+  between('platBark', base, mid, .46 * sc, .41 * sc, low, 10); between('platBark', mid, top, .41 * sc, .36 * sc, tint, 10); knot(top, .38 * sc);
+  const spread = R(.3, .85), limbs = RI(2, 4), a0 = R(0, 6.28), tips = [], twigs = [];
+  const bend = (d, amt) => { d.x += R(-amt, amt); d.z += R(-amt, amt); d.y += R(-amt, amt) * .5 + .08; return d.normalize(); };
   for (let k = 0; k < limbs; k++) {
-    const a = a0 + k / limbs * 6.283 + R(-.35, .35), ca = Math.cos(a), sa = Math.sin(a);
-    const elb = new V3(top.x + ca * R(1.2, 1.9) * sc, top.y + R(2, 2.8) * sc, top.z + sa * R(1.2, 1.9) * sc), end = new V3(elb.x + ca * R(1.4, 2.6) * sc, elb.y + R(2.4, 3.6) * sc, elb.z + sa * R(1.4, 2.6) * sc);
-    between('platBark', top, elb, .26 * sc, .2 * sc, tint, 7); between('platBark', elb, end, .2 * sc, .12 * sc, tint, 6);
-    cluster(elb.clone().lerp(end, .5).add(new V3(ca * 1.2 * sc, -.4 * sc, sa * 1.2 * sc)), R(2.2, 2.8) * sc, 10, COLS.platano, crown, cr, [1.4 * sc, 2.2 * sc], .6);
-    for (let m = 0; m < 2; m++) { const a2 = a + R(-.9, .9), r2 = R(1.8, 3) * sc, e2 = new V3(end.x + Math.cos(a2) * r2, end.y + R(.8, 2.2) * sc, end.z + Math.sin(a2) * r2); between('platBark', end, e2, .11 * sc, .05 * sc, tint, 5); cluster(e2, R(2.6, 3.3) * sc, 13, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .65); }
+    const a = a0 + k / limbs * 6.283 + R(-.4, .4), d = new V3(Math.cos(a) * spread, 1, Math.sin(a) * spread).normalize();
+    let p = top.clone(), r = (limbs === 2 ? .3 : .26) * sc;
+    for (let s = 0; s < 4; s++) {
+      const L = R(1.5, 2.5) * sc * (s ? 1 : .8), q = p.clone().addScaledVector(d, L), r1 = r * .78;
+      between('platBark', p, q, r, r1, tint, s < 2 ? 8 : 6); knot(q, r1 * 1.02);
+      if (s >= 1) { const sd = bend(new V3(d.x * 1.6, d.y * .6, d.z * 1.6), .9), sp = p.clone().lerp(q, R(.3, .8)), e1 = sp.clone().addScaledVector(sd, R(1.3, 2.2) * sc), e2 = e1.clone().addScaledVector(bend(sd.clone(), .7), R(1, 1.8) * sc); between('platBark', sp, e1, r1 * .55, r1 * .4, tint, 5); between('platBark', e1, e2, r1 * .4, r1 * .2, tint, 4); twigs.push(e2); }
+      p = q; r = r1; bend(d, .45 + s * .1);
+    }
+    tips.push(p);
   }
-  cluster(new V3(crown.x, crown.y + 2 * sc, crown.z), 3.3 * sc, 14, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .6);
+  const crown = new V3(), all = tips.concat(twigs); all.forEach(t => crown.add(t)); crown.divideScalar(all.length);
+  const cr = Math.max(...all.map(t => Math.hypot(t.x - crown.x, t.z - crown.z))) + 2.5 * sc;
+  for (const t of tips) cluster(t.clone().add(new V3(0, .6 * sc, 0)), R(2.4, 3.1) * sc, 16, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .65);
+  for (const t of twigs) cluster(t, R(2, 2.7) * sc, 11, COLS.platano, crown, cr, [1.4 * sc, 2.2 * sc], .62);
   TRUNKS.push({ x, z, r: .55 * sc });
 }
 function frondGeo(top, az, el, L, W, droop) { const H = new V3(Math.cos(az), 0, Math.sin(az)), S = new V3(-Math.sin(az), 0, Math.cos(az)), N = 10, pos = [], uv = []; const P = (t, side) => { const d = L * t, w = W * Math.sin(Math.PI * Math.min(1, t * 1.05 + .04)) * (1 - t * .3) + .02; return new V3().copy(top).addScaledVector(H, d * Math.cos(el)).addScaledVector(UP, d * Math.sin(el) - droop * d * d).addScaledVector(S, side * w / 2).addScaledVector(UP, -Math.abs(side) * w * .2); }; for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N; for (const [sa, sb, va, vb] of [[-1, 0, 0, .5], [0, 1, .5, 1]]) { const a = P(t0, sa), b = P(t1, sa), c = P(t1, sb), d = P(t0, sb); for (const [v, uu, vv] of [[a, t0, va], [b, t1, va], [c, t1, vb], [a, t0, va], [c, t1, vb], [d, t0, vb]]) { pos.push(v.x, v.y, v.z); uv.push(uu, vv); } } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; }
 function tPalm(x, z, sc = 1) { const h = R(7.5, 10) * sc, top = new V3(x, .17 + h, z); cyl('bark', x, .17, z, .5 * sc, .58 * sc, h - .8, 12, '#8a7860'); cyl('bark', x, .17 + h - .9, z, .62 * sc, .5 * sc, 1.3, 12, '#6f5f47'); for (let i = 0; i < 38; i++) { const az = i * 2.399 + R(-.1, .1), layer = i / 38, el = lerp(1.05, -.05, layer) + R(-.12, .12), L = R(4.2, 5.4) * sc; const g = frondGeo(new V3(x, top.y + .4, z), az, el, L, R(1.1, 1.4) * sc, R(.06, .1) / sc); addGeo('frond', g, pick(['#6f8d45', '#7a9a4b', '#62803d', '#86a356']), null, true); g.dispose(); } TRUNKS.push({ x, z, r: .7 * sc }); }
 function shrub(x, z, s = 1) { cluster(new V3(x, .75 * s, z), 1.1 * s, 12, COLS.shrub, new V3(x, .5 * s, z), 1.3 * s, [.9 * s, 1.3 * s], .7); }
+// arbusto suelto, ralo, de ramas finas que se ven entre las hojas (pz_b1, pz_b3, pz_n1): h alto y w ancho en metros
+function looseShrub(x, z, h, w, cols = COLS.shrub) {
+  const y0 = .17, c = new V3(x, y0 + h * .58, z);
+  for (let k = 0; k < 6; k++) { const a = R(0, 6.28), r = R(.15, .45) * w; between('bark', new V3(x + R(-.08, .08), y0, z + R(-.08, .08)), new V3(x + Math.cos(a) * r, y0 + h * R(.55, .9), z + Math.sin(a) * r), .035, .012, '#5d4d3a', 4); }
+  cluster(c, w * .52, Math.round(16 + w * h * 13), cols, new V3(x, y0 + h * .45, z), Math.max(w, h) * .6, [.45, .75], h / w * 1.05);
+}
+// mancha de tierra pelada bajo los árboles y alrededor de los arbustos grandes (pz_n1)
+function soilPatch(x, z, r) { if (!M.tierra) { M.tierra = std({ map: T.soil, vertexColors: true, roughness: 1 }); UVS.tierra = .5; NOCAST.add('tierra'); } const g = new THREE.CircleGeometry(1, 20), P = g.attributes.position; for (let i = 1; i < P.count; i++) { const k = r * R(.8, 1.15); P.setXY(i, P.getX(i) * k, P.getY(i) * k); } g.rotateX(-Math.PI / 2); _m.makeTranslation(x, .18, z); addGeo('tierra', g, '#b9b1a8', _m); g.dispose(); SOILS.push([x, z, r]); }
+const SOILS = [];
+// G014: araucaria (A. angustifolia, pz_r1/pz_m1/pz_c3): fuste recto, oscuro y pelado hasta ~2/3 de la altura; arriba verticilos de ramas
+// que salen casi horizontales y se curvan hacia arriba (candelabro) con penachos de follaje oscuro solo en las puntas
+function tAraucaria(x, z, sc = 1) {
+  const h = R(16, 18.5) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2c4524', '#34502a', '#273e20', '#3b5730'];
+  between('bark', base, top, .36 * sc, .16 * sc, '#6a5d4f', 10);
+  const crown = new V3(top.x, h * .82, top.z), cr = 5 * sc, W = 6;
+  for (let w = 0; w < W; w++) {
+    const t = w / (W - 1), y = lerp(h * .64, h * .97, t), L = lerp(4.2, 1.6, t * t) * sc, n = 5, a0 = R(0, 6.28), at = new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h));
+    for (let k = 0; k < n; k++) {
+      const a = a0 + k * 6.283 / n + R(-.25, .25), ca = Math.cos(a), sa = Math.sin(a), elb = new V3(at.x + ca * L * .75, y + L * .12, at.z + sa * L * .75), tip = new V3(elb.x + ca * L * .25, elb.y + L * .45, elb.z + sa * L * .25);
+      between('bark', at, elb, .09 * sc, .06 * sc, '#5d5145', 5); between('bark', elb, tip, .06 * sc, .035 * sc, '#5d5145', 4);
+      cluster(tip, (.9 + L * .12) * sc, 9, C, crown, cr, [.9 * sc, 1.4 * sc], .5);
+    }
+  }
+  cluster(new V3(top.x, top.y - .3, top.z), 1.2 * sc, 8, C, crown, cr, [.9 * sc, 1.3 * sc], .5);
+  TRUNKS.push({ x, z, r: .5 * sc });
+}
+// G014: árbol de copa oscura y densa, redondeada (pz_m1, detrás del banco del sendero norte). Especie supuesta: magnolia (Magnolia grandiflora)
+function tCopaOscura(x, z, sc = 1) {
+  const h = R(2, 2.6) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2a4620', '#31512a', '#253d1c', '#3a5a2c', '#2f4a24'];
+  between('bark', base, top, .3 * sc, .26 * sc, '#6b6156', 9);
+  const crown = new V3(top.x, top.y + 4.2 * sc, top.z), cr = 4.8 * sc;
+  for (let k = 0; k < 5; k++) { const a = k * 1.256 + R(-.3, .3), e = new V3(top.x + Math.cos(a) * 2 * sc, top.y + R(2.6, 4) * sc, top.z + Math.sin(a) * 2 * sc); between('bark', top, e, .16 * sc, .07 * sc, '#625849', 6); cluster(e, R(2.4, 2.9) * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .8); }
+  cluster(new V3(crown.x, crown.y + 1.6 * sc, crown.z), 2.8 * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .7);
+  cluster(new V3(crown.x, crown.y - 1.2 * sc, crown.z), 3.6 * sc, 26, C, crown, cr, [1.2 * sc, 1.8 * sc], .45);
+  TRUNKS.push({ x, z, r: .45 * sc });
+}
 function buildTrees(root) {
+  // G014: araucarias medidas con pz_m1 + pz_r1 (la del sector NE, que en r1 queda al centro) y con pz_c3 (la del sector sur, delante de la iglesia); copa oscura en pz_m1
+  tAraucaria(15.5, 10.8); tAraucaria(5, -19, R(.92, 1)); tCopaOscura(5, 19);
   // G001: la plaza es casi toda de plátanos grandes. Palmeras solo las que se ven en Street View: una en el cantero NE (pz_r1) y otra al oeste del círculo central (pz_c3)
   tPalm(BEDS[0].x, BEDS[0].y, R(1.02, 1.12)); tPalm(-16.5, 4.6, R(1, 1.1));
   const placed = TRUNKS.map(t => new V2(t.x, t.z)), free = (x, z, d) => !placed.some(p => Math.hypot(p.x - x, p.y - z) < d) && !BENCHES.some(b => Math.hypot(b.x - x, b.z - z) < 2.2) && !LAMPS.some(l => Math.hypot(l.x - x, l.z - z) < 1.6);
@@ -55,7 +105,11 @@ function buildTrees(root) {
     placed.push(new V2(x, z)); count++; tPlatano(x, z, R(.95, 1.15));
   }
   // G002: sin arbustos sueltos sobre el granito del círculo central (Street View pz_m1, pz_c3); los arbustos van dentro del seto del monumento y de los canteros
-  for (const b of BEDS) for (let k = 0; k < 3; k++) { const a = k * 2.1; shrub(b.x + Math.cos(a) * 1.2, b.y + Math.sin(a) * 1.2, .42); }
+  // G013: canteros = pasto con 1–3 arbustos sueltos de 1–1,6 m (pz_b1, pz_b3); el de la reja (pz_n1) es pasto y piedra, sin arbustos
+  BEDS.forEach((b, i) => { if (i === FENCED_BED) return; const n = i === 0 ? 1 : RI(2, 3), a0 = R(0, 6.28); for (let k = 0; k < n; k++) { const a = a0 + k * 6.283 / n + R(-.4, .4), r = i === 0 ? 2.2 : R(.6, 1.8); looseShrub(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, R(1, 1.6), R(1.2, 1.9)); } });
+  // arbustos medidos en las fotos: el grande sobre tierra pelada de pz_n1, los dos sobre el pasto de pz_b1 y el de pz_b3
+  soilPatch(-8.2, 29.4, 3.4); looseShrub(-8.5, 29.6, 2.1, 3.4);
+  looseShrub(15.1, -27.4, 1.5, 1.7); looseShrub(15.3, -23.8, 1.3, 1.5); looseShrub(5.2, -33.4, 1.4, 1.8);
   const okStreetTree = (x, z) => !CROSS.some(c => x > c.zone.x0 - 3 && x < c.zone.x1 + 3 && (Math.abs(z - c.zone.z0) < 9 || Math.abs(z - c.zone.z1) < 9)) && !occupied(x, z);
   let alt = 0;
   for (let x = -40; x <= 40; x += 8.5) { if (x > -15 && x < 12) continue; const z = -(RO + .9); if (!okStreetTree(x, z)) continue; tPlat(x, z, R(.5, .6), alt++ % 2 ? COLS.casque : COLS.frisia); }
@@ -80,10 +134,7 @@ function buildGrass(root) {
   const mat = std({ color: '#ffffff', roughness: .9, side: THREE.DoubleSide }); windPatch(mat, 'grass');
   const N = 20000, im = new THREE.InstancedMesh(g, mat, N), mtx = new THREE.Matrix4(), col = new THREE.Color(); let n = 0;
   const greens = ['#4f7a2c', '#5d8834', '#6a8f3a', '#46702a', '#7b9443', '#577f30'];
-  for (let i = 0; i < N * 3 && n < N; i++) { const x = R(-42.5, 42.5), z = R(-42.5, 42.5); if (distPaths(x, z) < .25 || inBed(x, z, .2) || Math.hypot(x, z) < 6 || (Math.abs(x) > 38 && Math.abs(z) > 38 && Math.hypot(Math.abs(x) - 38, Math.abs(z) - 38) > 5)) continue; const s = R(.7, 1.35); _q.setFromEuler(_e.set(0, R(0, 6.28), 0)); mtx.compose(_p.set(x, .17, z), _q, _s.set(s, s * R(.8, 1.3), s)); im.setMatrixAt(n, mtx); im.setColorAt(n, col.set(pick(greens)).multiplyScalar(R(.75, 1.1))); n++; }
+  for (let i = 0; i < N * 3 && n < N; i++) { const x = R(-42.5, 42.5), z = R(-42.5, 42.5); if (distPaths(x, z) < .25 || SOILS.some(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r * .85) || Math.hypot(x, z) < 6 || (Math.abs(x) > 38 && Math.abs(z) > 38 && Math.hypot(Math.abs(x) - 38, Math.abs(z) - 38) > 5)) continue; const s = R(.7, 1.35); _q.setFromEuler(_e.set(0, R(0, 6.28), 0)); mtx.compose(_p.set(x, .17, z), _q, _s.set(s, s * R(.8, 1.3), s)); im.setMatrixAt(n, mtx); im.setColorAt(n, col.set(pick(greens)).multiplyScalar(R(.75, 1.1))); n++; }
   im.count = n; im.receiveShadow = true; root.add(im); GRASS = im;
-  const fg = new THREE.IcosahedronGeometry(.075, 0), fim = new THREE.InstancedMesh(fg, std({ roughness: .7 }), 1400); let k = 0;
-  const fl = ['#e2343b', '#f4e7c8', '#f1c232', '#d94f8a', '#ff8a3d', '#ffffff'];
-  for (const b of BEDS) { const cset = [pick(fl), pick(fl)]; for (let i = 0; i < 160; i++) { const a = R(0, 6.28), r = Math.sqrt(rnd()) * 2.15; mtx.compose(_p.set(b.x + Math.cos(a) * r, .3 + R(0, .12), b.y + Math.sin(a) * r), _q.identity(), _s.setScalar(R(.7, 1.3))); fim.setMatrixAt(k, mtx); fim.setColorAt(k, col.set(rnd() < .2 ? '#4c7a2e' : pick(cset))); k++; } }
-  fim.count = k; root.add(fim);
+  // G013: sin flores sueltas en los canteros (no se ven en Street View)
 }
