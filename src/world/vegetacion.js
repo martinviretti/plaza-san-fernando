@@ -16,26 +16,38 @@ function cluster(c, rad, n, cols, crown, crownR, size, flat = .7) {
 }
 function whitewash(x, z, r) { cyl('paint', x, .16, z, r * 1.05, r * 1.08, 1.15, 10, '#ebe7dc'); }
 function tPlat(x, z, sc = 1, cols = COLS.plat) { const h = R(4.5, 5.8) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.3, .3), .17 + h, z + R(-.3, .3)); between('bark', base, top, .4 * sc, .3 * sc, '#9a9178', 9); if (sc > .8) whitewash(x, z, .4 * sc); const crown = new V3(top.x, top.y + 4.2 * sc, top.z), cr = 6 * sc; for (let k = 0; k < 5; k++) { const a = k * 1.256 + R(-.3, .3), end = new V3(top.x + Math.cos(a) * R(2, 3.4) * sc, top.y + R(3.4, 5.4) * sc, top.z + Math.sin(a) * R(2, 3.4) * sc); between('bark', top, end, .2 * sc, .09 * sc, '#958c74', 6); cluster(end, R(2.6, 3.3) * sc, 26, cols, crown, cr, [1.4 * sc, 2.2 * sc], .78); } cluster(new V3(crown.x, crown.y + 1.6 * sc, crown.z), 3 * sc, 20, cols, crown, cr, [1.4 * sc, 2.2 * sc], .7); TRUNKS.push({ x, z, r: .55 * sc }); }
-// plátano de plaza (Platanus × acerifolia, Street View pz_n1/pz_b1/pz_b3): tronco moteado crema y verde grisáceo, sin encalar, que se abre a 2,6–3,8 m
-// en 3–4 ramas gruesas que suben acodadas; copa ancha de 13–16 m que arranca baja (≈5 m) y hace sombra sobre los senderos
+// plátano de plaza (Platanus × acerifolia, Street View pz_n1/pz_b1/pz_b3): tronco crema/beige con manchas chicas, sin encalar, que se abre a 3,4–4,8 m
+// en 2–4 ramas madre tortuosas; copa ancha que hace sombra sobre los senderos
 function platBarkMat() {
   if (M.platBark) return;
-  const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 5, y / 256 * 5, 5, 4), m = NZ.fbm(x / 256 * 11 + 3, y / 256 * 11, 11, 3), f = Math.random() * 8; const g = clamp((m - .5) * 9, 0, 1), o = clamp((.44 - n) * 9, 0, 1); let r = lerp(214, 146, g), gg = lerp(206, 154, g), b = lerp(176, 124, g); r = lerp(r, 118, o); gg = lerp(gg, 116, o); b = lerp(b, 92, o); return [r + f, gg + f, b + f]; });
+  // G012: fondo crema/beige con manchas chicas (~8–15 cm) y de borde suave, gris oliva claro y algunas pardas; nada verde para que en sombra no vire
+  const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 16, y / 256 * 16, 16, 3), m = NZ.fbm(x / 256 * 24 + 7, y / 256 * 24, 24, 3), f = Math.random() * 6; const g = clamp((n - .5) * 5, 0, 1), o = clamp((.42 - m) * 5, 0, 1) * .75; let r = lerp(230, 168, g), gg = lerp(218, 160, g), b = lerp(190, 132, g); r = lerp(r, 150, o); gg = lerp(gg, 136, o); b = lerp(b, 112, o); return [r + f, gg + f, b + f]; });
   M.platBark = std({ map: tex(c), vertexColors: true, roughness: .9 }); UVS.platBark = 1 / 1.6;
 }
 function tPlatano(x, z, sc = 1) {
   platBarkMat();
-  const h = R(2.6, 3.8) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.35, .35), .17 + h, z + R(-.35, .35)), tint = pick(['#cfcdb8', '#c6c8b0', '#d6d1bb']);
-  between('platBark', base, top, .44 * sc, .37 * sc, tint, 10);
-  const crown = new V3(top.x, top.y + 5 * sc, top.z), cr = 7.4 * sc, limbs = RI(3, 4), a0 = R(0, 6.28);
+  // G012: tronco recto y más alto (3,4–4,8 m) antes de abrirse; cada árbol con su forma (más erguido o más abierto, 2–4 ramas madre)
+  // y ramas tortuosas: cada rama madre es una polilínea de 4 tramos que cambia de rumbo y afina, con ramas secundarias que también se tuercen
+  const h = R(3.4, 4.8) * sc, lean = new V3(R(-.3, .3), 0, R(-.3, .3)), base = new V3(x, .17, z), mid = new V3(x + lean.x * .4, .17 + h * .5, z + lean.z * .4), top = new V3(x + lean.x, .17 + h, z + lean.z);
+  const tint = pick(['#ddd3bf', '#d8cdb6', '#e2d8c4']), low = '#d0c6b4', knot = (p, r) => { const g = new THREE.SphereGeometry(r, 8, 6); _m.makeTranslation(p.x, p.y, p.z); addGeo('platBark', g, tint, _m); g.dispose(); };
+  between('platBark', base, mid, .46 * sc, .41 * sc, low, 10); between('platBark', mid, top, .41 * sc, .36 * sc, tint, 10); knot(top, .38 * sc);
+  const spread = R(.3, .85), limbs = RI(2, 4), a0 = R(0, 6.28), tips = [], twigs = [];
+  const bend = (d, amt) => { d.x += R(-amt, amt); d.z += R(-amt, amt); d.y += R(-amt, amt) * .5 + .08; return d.normalize(); };
   for (let k = 0; k < limbs; k++) {
-    const a = a0 + k / limbs * 6.283 + R(-.35, .35), ca = Math.cos(a), sa = Math.sin(a);
-    const elb = new V3(top.x + ca * R(1.2, 1.9) * sc, top.y + R(2, 2.8) * sc, top.z + sa * R(1.2, 1.9) * sc), end = new V3(elb.x + ca * R(1.4, 2.6) * sc, elb.y + R(2.4, 3.6) * sc, elb.z + sa * R(1.4, 2.6) * sc);
-    between('platBark', top, elb, .26 * sc, .2 * sc, tint, 7); between('platBark', elb, end, .2 * sc, .12 * sc, tint, 6);
-    cluster(elb.clone().lerp(end, .5).add(new V3(ca * 1.2 * sc, -.4 * sc, sa * 1.2 * sc)), R(2.2, 2.8) * sc, 10, COLS.platano, crown, cr, [1.4 * sc, 2.2 * sc], .6);
-    for (let m = 0; m < 2; m++) { const a2 = a + R(-.9, .9), r2 = R(1.8, 3) * sc, e2 = new V3(end.x + Math.cos(a2) * r2, end.y + R(.8, 2.2) * sc, end.z + Math.sin(a2) * r2); between('platBark', end, e2, .11 * sc, .05 * sc, tint, 5); cluster(e2, R(2.6, 3.3) * sc, 13, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .65); }
+    const a = a0 + k / limbs * 6.283 + R(-.4, .4), d = new V3(Math.cos(a) * spread, 1, Math.sin(a) * spread).normalize();
+    let p = top.clone(), r = (limbs === 2 ? .3 : .26) * sc;
+    for (let s = 0; s < 4; s++) {
+      const L = R(1.5, 2.5) * sc * (s ? 1 : .8), q = p.clone().addScaledVector(d, L), r1 = r * .78;
+      between('platBark', p, q, r, r1, tint, s < 2 ? 8 : 6); knot(q, r1 * 1.02);
+      if (s >= 1) { const sd = bend(new V3(d.x * 1.6, d.y * .6, d.z * 1.6), .9), sp = p.clone().lerp(q, R(.3, .8)), e1 = sp.clone().addScaledVector(sd, R(1.3, 2.2) * sc), e2 = e1.clone().addScaledVector(bend(sd.clone(), .7), R(1, 1.8) * sc); between('platBark', sp, e1, r1 * .55, r1 * .4, tint, 5); between('platBark', e1, e2, r1 * .4, r1 * .2, tint, 4); twigs.push(e2); }
+      p = q; r = r1; bend(d, .45 + s * .1);
+    }
+    tips.push(p);
   }
-  cluster(new V3(crown.x, crown.y + 2 * sc, crown.z), 3.3 * sc, 14, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .6);
+  const crown = new V3(), all = tips.concat(twigs); all.forEach(t => crown.add(t)); crown.divideScalar(all.length);
+  const cr = Math.max(...all.map(t => Math.hypot(t.x - crown.x, t.z - crown.z))) + 2.5 * sc;
+  for (const t of tips) cluster(t.clone().add(new V3(0, .6 * sc, 0)), R(2.4, 3.1) * sc, 16, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .65);
+  for (const t of twigs) cluster(t, R(2, 2.7) * sc, 11, COLS.platano, crown, cr, [1.4 * sc, 2.2 * sc], .62);
   TRUNKS.push({ x, z, r: .55 * sc });
 }
 function frondGeo(top, az, el, L, W, droop) { const H = new V3(Math.cos(az), 0, Math.sin(az)), S = new V3(-Math.sin(az), 0, Math.cos(az)), N = 10, pos = [], uv = []; const P = (t, side) => { const d = L * t, w = W * Math.sin(Math.PI * Math.min(1, t * 1.05 + .04)) * (1 - t * .3) + .02; return new V3().copy(top).addScaledVector(H, d * Math.cos(el)).addScaledVector(UP, d * Math.sin(el) - droop * d * d).addScaledVector(S, side * w / 2).addScaledVector(UP, -Math.abs(side) * w * .2); }; for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N; for (const [sa, sb, va, vb] of [[-1, 0, 0, .5], [0, 1, .5, 1]]) { const a = P(t0, sa), b = P(t1, sa), c = P(t1, sb), d = P(t0, sb); for (const [v, uu, vv] of [[a, t0, va], [b, t1, va], [c, t1, vb], [a, t0, va], [c, t1, vb], [d, t0, vb]]) { pos.push(v.x, v.y, v.z); uv.push(uu, vv); } } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; }
