@@ -86,10 +86,11 @@
     "id": "G008",
     "area": "arte",
     "sev": 3,
-    "status": "open",
+    "status": "done",
     "owner": "director-arte",
     "title": "Iluminación: falta cielo HDRI, oclusión ambiental (SSAO/GTAO) y sombras de contacto",
-    "evidence": []
+    "evidence": [],
+    "notes": "Aprobado con observaciones por critico-visual 2026-11-23 (ver G017-G020)."
   },
   {
     "id": "G009",
@@ -190,5 +191,64 @@
       "pz_r1"
     ],
     "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22)."
+  },
+  {
+    "id": "G017",
+    "area": "arte",
+    "sev": 3,
+    "status": "open",
+    "owner": "director-arte",
+    "title": "Sombras de copa casi ausentes o de bajo contraste sobre veredas y calzada al mediodía (fotos: manchas duras casi negras)",
+    "evidence": [
+      "con_0",
+      "sar_0",
+      "pz_b1",
+      "pz_m1"
+    ],
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23)."
+  },
+  {
+    "id": "G018",
+    "area": "arte",
+    "sev": 2,
+    "status": "open",
+    "owner": "director-arte",
+    "title": "Bloom nocturno excesivo (velo lechoso) y halos de farola con borde cuadrado; palomas brillan de noche",
+    "evidence": [],
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23)."
+  },
+  {
+    "id": "G019",
+    "area": "arte",
+    "sev": 2,
+    "status": "open",
+    "owner": "director-arte",
+    "title": "Adoquín de la plaza rojo saturado; en las fotos es gris-malva / rosado grisáceo",
+    "evidence": [
+      "pz_m1",
+      "pz_b1",
+      "con_0"
+    ],
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23)."
+  },
+  {
+    "id": "G020",
+    "area": "arte",
+    "sev": 2,
+    "status": "open",
+    "owner": "director-arte",
+    "title": "Horizonte de la vista aérea lechoso al mediodía y bruma rosada a la tarde; falta azul en el cenit",
+    "evidence": [],
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23)."
+  },
+  {
+    "id": "G021",
+    "area": "qa",
+    "sev": 2,
+    "status": "done",
+    "owner": "orquestador",
+    "title": "shots.mjs se cuelga en close() después de la última captura y no escribe perf.json/report.html",
+    "evidence": [],
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). Arreglado: close con tope de 15 s y perf.json/report.html se escriben antes de cerrar."
   }
 ]

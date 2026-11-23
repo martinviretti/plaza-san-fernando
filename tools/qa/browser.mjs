@@ -51,7 +51,8 @@ export async function openScene({ headed = true, width = 1280, height = 760, por
   const failed = await page.evaluate(() => !window.__plaza ? (document.body.innerText.match(/ERROR.*/) || ['sin __plaza'])[0] : null);
   if (failed) errors.push('carga: ' + failed);
   await page.addStyleTag({ content: 'aside.panel,.hint,.tip,#tip{display:none!important}' });
-  const close = async () => { try { await browser.close(); } finally { server.close(); release(); } };
+  // browser.close() a veces no vuelve nunca (G021): se espera como máximo 15 s y se cortan las conexiones del servidor.
+  const close = async () => { try { await Promise.race([browser.close(), new Promise(r => setTimeout(r, 15000))]); } catch {} finally { server.closeAllConnections?.(); server.close(); release(); } };
   return { page, browser, errors, loadMs, close };
 }
 
