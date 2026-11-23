@@ -9,7 +9,7 @@ Idioma de todo (código, comentarios, commits, docs): español rioplatense. Tér
 - `node tools/qa/lint.mjs --all` · sintaxis y JSON (<1 s).
 - `node tools/qa/smoke.mjs` · carga completa sin errores (~1 min). Si corren varios agentes a la vez, cada uno usa su puerto: `QA_PORT=8792 node tools/qa/smoke.mjs`.
 - `node tools/qa/shots.mjs [regex]` · render de puntos de control + rendimiento + `qa/out/report.html` (foto real al lado del render).
-- `window.__plaza`: `flyTo(pos, tgt, dur)`, `simStep(n)`, `CARS`, `PEDS`, `SIGNS()`, `renderer`, `scene`.
+- `window.__plaza`: `flyTo(pos, tgt, dur)`, `simStep(n)`, `setTOD(k, instant)`, `applyQuality(q)`, `CARS`, `PEDS`, `SIGNS()`, `renderer`, `scene`, `composer`.
 - Requisito: `npm install` (solo instala playwright-core; usa el Chrome del sistema).
 
 ## Mapa del código (`src/main.js`, en proceso de modularización — gap G009)

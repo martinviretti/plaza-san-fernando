@@ -13,7 +13,7 @@ Un GTA 6 corre sobre un motor propietario, con equipos de cientos de artistas y 
 |---|---|---|
 | Geometría fiel (volúmenes, ochavas, comercios) desde Street View | en curso | medio |
 | Texturas PBR reales (CC0) con variación y desgaste | pendiente (G007) | medio |
-| Cielo HDRI, tone mapping, sombras suaves, SSAO/GTAO | pendiente (G008) | bajo–medio |
+| Cielo HDRI, tone mapping, sombras suaves, SSAO/GTAO | en revisión (G008): HDRI CC0 + AgX + GTAO desde el depth del composer (solo Alta/Ultra) | bajo–medio |
 | Vegetación fiel (plátanos) con instancias | pendiente (G001) | medio |
 | Vehículos de modelos reales (GLB livianos con licencia) | pendiente (G006) | medio |
 | Personas: más variedad de ropa y animaciones | parcial | medio |

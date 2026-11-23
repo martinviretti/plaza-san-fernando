@@ -17,5 +17,10 @@ Lo que costó descubrir. **Todo agente lo lee antes de empezar** y suma una lín
 - 2026-11-22 · z-fighting · Un cartel a la misma profundidad que la faja negra no se ve. · Poner el cartel al menos 0,04 m por delante.
 - 2026-11-22 · mergeGeometries · Falla si las geometrías no tienen los mismos atributos (ShapeGeometry trae uv, un BufferGeometry a mano no). · Borrar atributos sobrantes antes de unir.
 
+- 2026-11-22 · GTAOPass (three 0.160) · Por defecto re-renderiza toda la escena con MeshNormalMaterial: duplica draw calls y las hojas con alphaTest salen como cuadrados negros. · Darle DepthTexture al render target del composer y pasarlo con `gtao.setGBuffer(depth)` (normales reconstruidas). Ojo: llamarlo después del constructor, pasarlo en `parameters` rompe (`normalRenderTarget` undefined).
+- 2026-11-22 · luz de día · Con cielo en el environment (PMREM) + HemisphereLight el cielo se cuenta dos veces y las sombras quedan lavadas. · Bajar el hemi y escalar el env (`uOut` del cielo al generar el PMREM).
+
 ## Herramientas
+- 2026-11-22 · draw calls en QA · Con EffectComposer `renderer.info` se resetea en cada pasada y `shots` informaba `calls: 1`. · `viewAndMeasure` ahora cuenta un cuadro completo con `info.autoReset = false`.
+- 2026-11-22 · `page.goto` · A veces tardaba >30 s en DOMContentLoaded (módulos del CDN). · Timeout de 120 s en `openScene`.
 - 2026-11-22 · `cat tasks/*.output` · Leer la carpeta de salidas de tareas desde una tarea que escribe ahí mismo crea un bucle infinito. · Nunca hacer glob sobre la carpeta de salidas propia.
