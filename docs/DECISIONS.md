@@ -32,3 +32,7 @@ Registro corto de decisiones técnicas. Ninguna sesión las rediscute sin un mot
 ## D007 · Cuidacoches propio y el Mudo como personaje con el que se interactúa (2026-11-23)
 - **Decisión de Martín**: el jugador es un cuidacoches propio, no el Mudo. El Mudo es un personaje real del barrio: sigue su rutina como NPC y el juego tiene que tener alguna interacción con él. Propinas en pesos. Dificultad con menos azar. La interfaz del rol (HUD y estilos) pasa a `index.html`.
 - **Por qué**: respeto por la persona real en que se inspira el Mudo y porque la plaza es más viva si él sigue estando.
+
+## D008 · Realismo por texturas PBR y kit de vidrieras (2026-11-23)
+- **Decisión de Martín**: para salir del aspecto "Minecraft" (cajas con color plano) se usan texturas PBR reales CC0 (revoque, ladrillo, piedra, metal, vidrio con reflejo, suciedad) y un kit de vidrieras detallado (marcos, persianas, marquesinas, interiores, letras en relieve). Se descarta por ahora la fotogrametría de Google (API paga, términos, no editable).
+- **Reglas**: solo assets CC0 o de licencia compatible, anotados en `docs/CREDITS.md`, en `assets/` y livianos (1k, jpg/ktx2); nunca fotos de Google como textura (D005). Presupuesto de rendimiento vigente.
