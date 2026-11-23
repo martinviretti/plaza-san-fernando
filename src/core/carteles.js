@@ -14,16 +14,23 @@ function signText(poi) { let t = poi.n.replace(/ - San Fernando$/i, '').replace(
 function signStyle(poi) { for (const [re, bg, fg] of BRAND) if (re.test(poi.n)) return [bg, fg]; return [KINDC[poi.k] || '#2d3a40', '#f7f3ea']; }
 function addSignRow(text, bg, fg, ratio, kind = 'shop') { SIGNS.rows.push({ text, bg, fg, ratio: clamp(ratio, 1.5, 16), kind }); return SIGNS.rows.length - 1; }
 function drawSigns() {
-  const c = cnv(2048, 2048), g = c.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, 2048, 2048);
+  // G037: el alto del atlas crece con la cantidad de filas (las letras corpóreas usan dos filas y con 2048 px entraban solo 64)
+  const H = SIGNS.H = Math.max(2048, 2 ** Math.ceil(Math.log2(64 * Math.ceil(SIGNS.rows.length / 2))));
+  const c = cnv(2048, H), g = c.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, 2048, H);
   SIGNS.rows.forEach((r, i) => {
     const col = i % 2, row = Math.floor(i / 2), x0 = col * 1024, y0 = row * 64, w = Math.min(1024, 64 * r.ratio);
-    g.fillStyle = r.bg; g.fillRect(x0, y0, w, 64);
-    if (r.kind === 'street') { g.strokeStyle = '#f5f5f0'; g.lineWidth = 3; g.strokeRect(x0 + 3, y0 + 3, w - 6, 58); }
+    const cut = r.bg === 'transparent'; // G037: letras corpóreas recortadas (sin fondo)
+    if (cut) g.clearRect(x0, y0, w, 64); else { g.fillStyle = r.bg; g.fillRect(x0, y0, w, 64); }
+    if (cut) { /* sin brillo ni sombra de chapa */ }
+    else if (r.kind === 'street') { g.strokeStyle = '#f5f5f0'; g.lineWidth = 3; g.strokeRect(x0 + 3, y0 + 3, w - 6, 58); }
     else { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x0, y0, w, 5); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x0, y0 + 58, w, 6); }
     g.fillStyle = r.fg; let fs = 40; g.font = `800 ${fs}px Inter, Arial, sans-serif`; while (g.measureText(r.text).width > w - 24 && fs > 14) { fs -= 2; g.font = `800 ${fs}px Inter, Arial, sans-serif`; }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r.text, x0 + w / 2, y0 + 34);
     if (/FARMACIA/.test(r.text)) { g.fillStyle = '#fff'; g.fillRect(x0 + 14, y0 + 26, 30, 12); g.fillRect(x0 + 23, y0 + 17, 12, 30); }
   });
   SIGNS.canvas = c; T.signs = new THREE.CanvasTexture(c); T.signs.colorSpace = THREE.SRGBColorSpace; T.signs.anisotropy = maxAniso; M.signs.map = T.signs; M.signs.emissiveMap = T.signs; M.signs.needsUpdate = true;
+  // G037: material recortado para letras corpóreas (alphaTest, sin sombra: su sombra sería el rectángulo entero)
+  M.signsCut = M.signs.clone(); M.signsCut.map = T.signs; M.signsCut.emissiveMap = T.signs; M.signsCut.alphaTest = .5; M.signsCut.needsUpdate = true; NOCAST.add('signsCut');
+  Object.defineProperty(M.signsCut, 'emissiveIntensity', { get: () => M.signs.emissiveIntensity, set() { } }); // sigue al ciclo día/noche de M.signs
 }
-function signUV(g, i) { const r = SIGNS.rows[i], col = i % 2, row = Math.floor(i / 2), u0 = col * .5, u1 = u0 + Math.min(1024, 64 * r.ratio) / 2048, v1 = 1 - row * 64 / 2048, v0 = v1 - 64 / 2048, uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) { uv.setX(k, uv.getX(k) > .5 ? u1 : u0); uv.setY(k, uv.getY(k) > .5 ? v1 : v0); } }
+function signUV(g, i) { const r = SIGNS.rows[i], col = i % 2, row = Math.floor(i / 2), u0 = col * .5, u1 = u0 + Math.min(1024, 64 * r.ratio) / 2048, H = SIGNS.H || 2048, v1 = 1 - row * 64 / H, v0 = v1 - 64 / H, uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) { uv.setX(k, uv.getX(k) > .5 ? u1 : u0); uv.setY(k, uv.getY(k) > .5 ? v1 : v0); } }

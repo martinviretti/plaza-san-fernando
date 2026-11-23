@@ -96,9 +96,12 @@ function placeSigns(root) {
   }
   for (const x of XSIGNS) x.row = addSignRow(x.text, x.bg, x.fg, x.w / x.h);
   drawSigns();
-  for (const x of XSIGNS) { pushM(x.M); const g = new THREE.PlaneGeometry(x.w, x.h); signUV(g, x.row); _m.makeTranslation(x.x, x.y, x.z); addGeo('signs', g, '#ffffff', _m, true); g.dispose(); pop(); }
+  for (const x of XSIGNS) { pushM(x.M); const g = new THREE.PlaneGeometry(x.w, x.h); signUV(g, x.row); _m.makeTranslation(x.x, x.y, x.z); addGeo(x.bg === 'transparent' ? 'signsCut' : 'signs', g, '#ffffff', _m, true); g.dispose(); pop(); }
   for (const s of PLACED) {
-    pushM(s.f.M); const g = new THREE.PlaneGeometry(s.w, s.h); signUV(g, s.row); _m.makeTranslation(s.x, s.f.shop ? 3.34 : 3.6, s.f.shop ? .14 : .1); addGeo('signs', g, '#ffffff', _m, true); g.dispose();
+    // G037: si la fachada tiene un kit de vidriera, el cartel cae sobre su faja; siempre como caja de luz con canto (no un plano pegado)
+    const k = KITS.find(k => k.M.equals(s.f.M) && s.x >= k.x0 - .2 && s.x <= k.x1 + .2), y = k ? k.y : s.f.shop ? 3.34 : 3.6, z = k ? Math.max(k.z, .14) : s.f.shop ? .14 : .1;
+    pushM(s.f.M); box('metal', s.x, y - s.h / 2 - .035, z + .045, s.w + .07, s.h + .07, .09, '#2c2e2f');
+    const g = new THREE.PlaneGeometry(s.w, s.h); signUV(g, s.row); _m.makeTranslation(s.x, y, z + .095); addGeo('signs', g, '#ffffff', _m, true); g.dispose();
     if (/farmacia/i.test(s.poi.n)) { box('paint', s.x + s.w / 2 + .1, 3.6, .5, .1, .7, .7, '#13a65a'); }
     pop();
   }

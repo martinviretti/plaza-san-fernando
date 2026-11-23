@@ -1,7 +1,7 @@
 /* 3 de Febrero (vereda frente a la plaza), copiada de Street View (ago 2024), de Madero hacia Sarmiento */
 function build3deFebrero() {
   push(BLD, .15, PITCH - BLD, Math.PI); // x local = 40,76 - x mundo
-  const tw = (x, y, w, h, kind = 1) => { box('stucco', x, y - .12, .02, w + .3, h + .26, .1, '#f2efe8'); addWindow(x, y + h / 2, .08, w, h, kind, rnd() * 999); };
+  const tw = (x, y, w, h, kind = 1) => fwin(x, y, w, h, kind, '#f2efe8'); // G037: con alféizar, dintel y hojas
   const reg = (x0, x1) => { const f = { M: curM().clone(), x0, x1, shop: true, near: true }; f.inv = f.M.clone().invert(); FACADES.push(f); };
   reg(5.5, 14.8); reg(44.8, 59.4); reg(38.6, 44.8); reg(59.4, 67);
   const iron = (x, y, w) => { box('stucco', x, y, .3, w + .4, .14, .7, '#e9e6de'); box('metal', x, y + 1.0, .62, w + .3, .05, .05, '#1c1f1f'); for (let b = -w / 2; b <= w / 2 + .01; b += .14) box('metal', x + b, y + .14, .62, .025, .86, .025, '#1c1f1f'); };
@@ -37,13 +37,15 @@ function build3deFebrero() {
   // angosto de ladrillo y blanco, 3 plantas
   { const x0 = 38.6, w = 6.2, cx = x0 + w / 2;
     box('brick', cx, 0, -8, w, 10.6, 16, '#ffffff'); box('stucco', cx, 0, .05, w, 3.6, .2, '#ece9e1');
-    addWindow(cx, 1.6, .17, w - 1.6, 2.6, 0, 52); box('paint', cx, 3.0, .2, w - .6, .5, .12, '#d9d4c8');
+    vidriera(x0 + .8, w - 1.6, { h: 2.95, fascia: null, marco: 'alu', puerta: 'der', persiana: 0, caja: true, seed: 52 }); box('paint', cx, 3.0, .2, w - .6, .5, .12, '#d9d4c8');
     for (const y of [4.4, 7.4]) { tw(cx, y, 2.4, 2.0); box('stucco', cx, y + 2.3, .1, w, .25, .3, '#f0ede6'); }
     worldRect(x0, -16, x0 + w, .2); }
   // 4 plantas revestido en piedra gris, restaurante con mesas (Lo de Carlitos) y acceso de ambulancias
   { const x0 = 44.8, w = 14.6, cx = x0 + w / 2, GR = '#bdbab2'; // G121: se estira hasta 59,4 (antes 57,4) para cerrar con la casa 931
     box('stucco', cx, 0, -9, w, 15.6, 18, GR);
-    box('wood', x0 + 4.5, 0, .05, 8.6, 3.6, .14, '#8a5a32'); addWindow(x0 + 4.5, 1.7, .2, 7.6, 2.7, 0, 61);
+    box('wood', x0 + 4.5, 3.25, .06, 8.6, .35, .12, '#8a5a32'); for (const xx of [x0 + .45, x0 + 8.55]) box('wood', xx, 0, .06, .5, 3.25, .12, '#8a5a32'); vidriera(x0 + .7, 7.6, { h: 3.25, fascia: null, marco: 'madera', puerta: 'centro', pw: 1.1, zocalo: .45, persiana: 0, umbral: true, seed: 61 });
+    // Family Group (feb_c1): local vidriado de perfil de aluminio, faja blanca y vinilo azul (posición junto a la 931, medida a ojo)
+    vidriera(x0 + 11.45, 3.0, { h: 2.7, fh: .7, fascia: '#ecebe7', marco: 'alu', puerta: 'izq', seed: 62, cartel: { t: 'FAMILY GROUP', bg: '#ecebe7', fg: '#3f5f86', tipo: 'letras', w: 2.7, h: .46 } }); box('paint', x0 + 13.5, .6, .045, 1.1, 1.8, .005, '#2f5e9e');
     box('dark', x0 + 10.4, 0, .06, 1.9, 2.9, .05, '#141414'); box('paint', x0 + 9.1, .4, .45, .32, 2.2, .1, '#f4f4f4');
     box('paint', cx, 3.4, .2, w, .6, .3, '#4a4038');
     for (let f = 0; f < 3; f++) { const y = 4.4 + f * 3.4; for (const xx of [x0 + 2.4, x0 + 6.3, x0 + 10.2]) { tw(xx, y, 1.6, 1.9); box('metal', xx + .6, y - .2, .35, .7, .5, .45, '#e4e4e0'); } box('stucco', cx, y - .35, .5, w - .6, .14, 1.0, '#d2cfc8'); box('metal', cx, y + .65, .98, w - .6, .05, .05, '#2a2c2c'); }
@@ -61,6 +63,7 @@ function build3deFebrero() {
     box('paint', x0 + 1.8, 0, .1, 1.1, 2.5, .05, '#f6f5f2'); box('dark', x0 + 1.95, .05, .13, .55, 2.35, .02, '#2a2622'); // puerta abierta
     for (const xx of [x0 + 3.7, x0 + 6.2]) tw(xx, .8, 1.25, 1.75, 1);
     box('paint', x0 + 4.95, .7, .1, 1.05, 1.9, .08, '#3f8a3a'); // jardín vertical
+    aire(x0 + 4.95, 4.3); box('metal', x0 + 2.75, 2.2, .1, .14, .26, .14, '#2a2c2c'); // split (feb_c1) y aplique junto a la puerta
     for (const xx of [x0 + 1.4, x0 + 3.7, x0 + 6.2]) { tw(xx, 3.35, 1.15, 2.15, 1); box('metal', xx, 3.9, .2, 1.2, .04, .04, '#1c1f1f'); for (let b = -.55; b < .56; b += .11) box('metal', xx + b, 3.35, .2, .02, .55, .02, '#1c1f1f'); } // barandas de hierro bajas
     box('roof', cx, 6.3, -.25, w, 1.35, .12, '#4c5053', -.32); box('roofFlat', cx, 6.3, -8.6, w, 1.25, 16, '#55595b'); // mansarda
     worldRect(x0, -16, x0 + w, .2); }
