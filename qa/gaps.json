@@ -338,5 +338,18 @@
       "feb_c3"
     ],
     "notes": "veredas-oeste: casa en x local 59,4–67 (7,6 m), puerta, 2 ventanas y jardín vertical abajo; 3 ventanas altas con baranda baja arriba; mansarda gris. Medidas por proporción con la puerta (2,4 m supuesto). El vecino de piedra gris (44,8) se estiró a 59,4. A revisar aparte: ese vecino en 2024 es blanco con pilar de ladrillo y local FamilyGroup (feb_c1), no piedra gris."
+  },
+  {
+    "id": "G122",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "veredas-oeste",
+    "title": "Juzgado de Paz (3 de Febrero y Sarmiento): tenía 3 filas iguales de ventanas desde el piso; en la foto hay un basamento ciego de ~2 m y 2 filas de ventanas altas",
+    "evidence": [
+      "feb_c2",
+      "feb_c3"
+    ],
+    "notes": "veredas-oeste: basamento 0–2 m con cornisa, ventanas 2,35–5,6 m con persiana gris bajada en 2/3 y guardapolvo, segunda fila 8,4–10,8 m; fajas a 6,9 y 8,15 m. Escala: paso de 3,6 m entre ejes de ventana. No se miró la fachada sobre Sarmiento (sin foto cercana)."
   }
 ]

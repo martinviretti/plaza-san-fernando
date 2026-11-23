@@ -64,12 +64,16 @@ function build3deFebrero() {
     for (const xx of [x0 + 1.4, x0 + 3.7, x0 + 6.2]) { tw(xx, 3.35, 1.15, 2.15, 1); box('metal', xx, 3.9, .2, 1.2, .04, .04, '#1c1f1f'); for (let b = -.55; b < .56; b += .11) box('metal', xx + b, 3.35, .2, .02, .55, .02, '#1c1f1f'); } // barandas de hierro bajas
     box('roof', cx, 6.3, -.25, w, 1.35, .12, '#4c5053', -.32); box('roofFlat', cx, 6.3, -8.6, w, 1.25, 16, '#55595b'); // mansarda
     worldRect(x0, -16, x0 + w, .2); }
-  // esquina con Sarmiento: casona blanca de piedra almohadillada, 3 plantas, persianas grises (Juzgado de Paz)
+  // esquina con Sarmiento: casona blanca de piedra almohadillada, basamento y 2 plantas altas, persianas grises (Juzgado de Paz)
   { const x0 = 67, w = 14.52, cx = x0 + w / 2, W = '#ecebe6', T = '#f6f5f1';
     box('stucco', cx, 0, -10, w, 12.4, 20, W); box('stucco', cx, 0, .06, w, .7, .16, '#c9c7bf');
     for (let y = .9; y < 11.6; y += .45) box('stucco', cx, y, .06, w, .05, .14, '#d9d8d2');
-    box('stucco', cx, 4.1, .14, w + .1, .3, .4, T); box('stucco', cx, 8.0, .14, w + .1, .25, .35, T); box('stucco', cx, 11.8, .2, w + .3, .6, .7, T);
-    for (let k = 0; k < 4; k++) { const xx = x0 + 1.9 + k * 3.6; fwin(xx, 1.0, 1.4, 2.4, 1, T); box('paint', xx, 2.3, .14, 1.4, 1.2, .03, '#a9aaa6'); for (const y of [4.8, 8.7]) { fwin(xx, y, 1.5, 2.4, 1, T); box('paint', xx, y + 1.2, .14, 1.5, 1.2, .03, '#a9aaa6'); } }
+    // G122 (feb_c2/feb_c3): planta baja elevada sobre un basamento de ~2 m sin aberturas; dos filas de ventanas altas
+    // (2,35–5,6 m con persiana gris bajada en 2/3, y 8,4–10,8 m) en vez de tres filas iguales. Medido con el paso de 3,6 m entre ejes.
+    box('stucco', cx, 1.95, .14, w + .1, .25, .4, T); box('stucco', cx, 6.9, .14, w + .1, .3, .4, T); box('stucco', cx, 8.15, .12, w + .1, .18, .3, T); box('stucco', cx, 11.8, .2, w + .3, .6, .7, T);
+    for (let k = 0; k < 4; k++) { const xx = x0 + 1.9 + k * 3.6;
+      fwin(xx, 2.35, 1.5, 3.2, 1, T); box('paint', xx, 3.4, .14, 1.5, 2.15, .03, '#a9aaa6'); box('stucco', xx, 5.65, .16, 2.0, .22, .3, T);
+      fwin(xx, 8.4, 1.5, 2.4, 1, T); box('paint', xx, 10.35, .14, 1.5, .45, .03, '#a9aaa6'); }
     for (let k = 0; k < 4; k++) box('stucco', x0 + 1.6 + k * 3.6, 0, 1.0, 1.2, .5, .6, '#8d8f8a');
     regF(x0, x0 + w, false); worldRect(x0, -20, x0 + w, .2); }
   pop(); flush(SCENEROOT);
