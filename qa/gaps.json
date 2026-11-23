@@ -163,7 +163,7 @@
       "pz_m1",
       "pz_c3"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). RECHAZADO 2026-11-23: la araucaria salió como esqueleto (ramas peladas, \"perchero\"); se revirtió el commit 2eca6d5 (también sacó la copa oscura, que estaba bien ubicada en (5,19) y en tono). Rehacer con follaje en penachos a lo largo de cada rama."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). RECHAZADO 2026-11-23: la araucaria salió como esqueleto (ramas peladas, \"perchero\"); se revirtió el commit 2eca6d5 (también sacó la copa oscura, que estaba bien ubicada en (5,19) y en tono). Rehacer con follaje en penachos a lo largo de cada rama. plaza-vida 2026-11-23 (2do intento): tAraucaria rehecha con follaje en tubos de aguja a lo largo de cada rama y ramita (instancia aparte NEEDLE con textura de escobilla, cartas cruzadas alineadas con la rama, penacho más gordo en la punta), 7 verticilos de 4-6 ramas casi horizontales que suben en la punta, fuste pelado con muñones. Posiciones (15.5,10.8) y (5,-19) como antes; copa oscura restaurada en (5,19). Ver qa/out/arau_ne.png y arau_s.png (vistas de control propias) además de vp_pz_m1/r1/c3 (la copa queda fuera de cuadro en esos puntos). Supuesto: especie A. angustifolia y alturas 16-18 m."
   },
   {
     "id": "G015",

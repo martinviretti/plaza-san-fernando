@@ -62,7 +62,70 @@ function looseShrub(x, z, h, w, cols = COLS.shrub) {
 // mancha de tierra pelada bajo los árboles y alrededor de los arbustos grandes (pz_n1)
 function soilPatch(x, z, r) { if (!M.tierra) { M.tierra = std({ map: T.soil, vertexColors: true, roughness: 1 }); UVS.tierra = .5; NOCAST.add('tierra'); } const g = new THREE.CircleGeometry(1, 20), P = g.attributes.position; for (let i = 1; i < P.count; i++) { const k = r * R(.8, 1.15); P.setXY(i, P.getX(i) * k, P.getY(i) * k); } g.rotateX(-Math.PI / 2); _m.makeTranslation(x, .18, z); addGeo('tierra', g, '#b9b1a8', _m); g.dispose(); SOILS.push([x, z, r]); }
 const SOILS = [];
+// G014: araucaria (A. angustifolia, pz_c3/pz_m1/pz_r1). Fuste recto, pardo grisáceo y pelado hasta ~2/3 de la altura; arriba verticilos de
+// ramas que salen casi horizontales y se curvan hacia arriba (candelabro). El follaje NO va solo en las puntas: cada rama y cada ramita
+// está forrada de punta a punta por "tubos" de aguja (cartas cruzadas con textura de escobilla, alineadas con la rama) que engordan al final.
+const NEEDLE = [];
+function needleTex() {
+  if (T.needle) return T.needle;
+  const c = cnv(128), g = c.getContext('2d');
+  // escobilla vista de costado: eje al centro y agujas cortas que salen en diagonal hacia arriba
+  for (let i = 0; i < 900; i++) {
+    const y = Math.random() * 128, side = Math.random() < .5 ? -1 : 1, L = 18 + Math.random() * 40, a = .5 + Math.random() * .7, x0 = 64 + side * Math.random() * 6;
+    const sh = 150 + Math.random() * 105 | 0; g.strokeStyle = `rgb(${sh * .88 | 0},${sh},${sh * .78 | 0})`; g.lineWidth = 1.2 + Math.random() * 1.3;
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + side * Math.sin(a) * L, y - Math.cos(a) * L); g.stroke();
+  }
+  T.needle = tex(c); T.needle.wrapS = T.needle.wrapT = THREE.ClampToEdgeWrapping; return T.needle;
+}
+// forra el tramo a→b con un tubo de aguja de radio r (r1 en la punta)
+function needleTube(a, b, r, r1, cols, center) {
+  const d = new V3().subVectors(b, a), L = d.length(); if (L < .05) return; d.normalize();
+  const q0 = new THREE.Quaternion().setFromUnitVectors(UP, d), n = Math.max(1, Math.round(L / .55));
+  for (let i = 0; i < n; i++) {
+    const t = (i + .5) / n, p = a.clone().lerp(b, t), w = lerp(r, r1, t) * 2, rot = R(0, 1.05);
+    const out = new V3().subVectors(p, center).setY(0).normalize().add(new V3(0, .45, 0)).normalize(), hgt = clamp((p.y - center.y) / 6 + .75, .55, 1.05);
+    for (let k = 0; k < 3; k++) {
+      const q = q0.clone().multiply(new THREE.Quaternion().setFromAxisAngle(UP, rot + k * 1.047));
+      NEEDLE.push({ p: p.clone().addScaledVector(d, R(-.05, .05)), q, sx: w * R(.9, 1.1), sy: L / n * 1.35, col: new THREE.Color(pick(cols)).multiplyScalar(hgt * R(.88, 1.1)), out });
+    }
+  }
+}
+function tAraucaria(x, z, sc = 1) {
+  const h = R(16, 18) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2c4524', '#34502a', '#273e20', '#3b5730', '#30482a'], BK = '#6a5e52';
+  between('bark', base, top, .42 * sc, .14 * sc, BK, 12);
+  // muñones de ramas viejas en el fuste (pz_m1: se ve pelado pero no liso)
+  for (let k = 0; k < 7; k++) { const y = R(.35, .62) * h, a = R(0, 6.28), at = new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h)); between('bark', at, at.clone().add(new V3(Math.cos(a) * .45, .12, Math.sin(a) * .45)), .07, .04, BK, 5); }
+  const center = new V3(top.x, h * .82, top.z), W = 7;
+  for (let w = 0; w < W; w++) {
+    const t = w / (W - 1), y = lerp(h * .64, h * .97, t), L = lerp(5.4, 1.5, t * t) * sc, n = RI(4, 6), a0 = R(0, 6.28), at = new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h));
+    for (let k = 0; k < n; k++) {
+      const a = a0 + k * 6.283 / n + R(-.25, .25), ca = Math.cos(a), sa = Math.sin(a), droop = (1 - t) * .25;
+      // rama: sale casi horizontal (las de abajo apenas caen), codo y punta que sube
+      const p1 = new V3(at.x + ca * L * .45, y - L * droop * .3, at.z + sa * L * .45), p2 = new V3(at.x + ca * L * .82, y + L * .02, at.z + sa * L * .82), p3 = new V3(at.x + ca * L, y + L * (.22 + t * .25), at.z + sa * L);
+      between('bark', at, p1, .1 * sc, .07 * sc, BK, 5); between('bark', p1, p2, .07 * sc, .05 * sc, BK, 5); between('bark', p2, p3, .05 * sc, .03 * sc, BK, 4);
+      const tr = (.34 + (1 - t) * .12) * sc;
+      needleTube(at.clone().lerp(p1, .35), p1, tr * .7, tr * .85, C, center); needleTube(p1, p2, tr * .85, tr, C, center); needleTube(p2, p3, tr, tr * 1.15, C, center);
+      needleTube(p3, p3.clone().add(new V3(ca * .15, .55 * sc, sa * .15)), tr * 1.2, tr * .7, C, center); // penacho final más gordo
+      // ramitas laterales cortas, también forradas
+      for (const [p, f] of [[p1, .55], [p2, .4]]) for (const s of [-1, 1]) { if (Math.random() < .3) continue; const e = p.clone().add(new V3((ca * .4 - sa * s) * L * f * .5, L * .12, (sa * .4 + ca * s) * L * f * .5)); between('bark', p, e, .035, .02, BK, 4); needleTube(p, e, tr * .7, tr * .9, C, center); }
+    }
+  }
+  needleTube(new V3(top.x, top.y - 1.6, top.z), new V3(top.x, top.y + .5, top.z), .5 * sc, .3 * sc, C, center);
+  TRUNKS.push({ x, z, r: .6 * sc });
+}
+// G014: árbol de copa oscura y densa, redondeada (pz_m1, detrás del banco del sendero norte). Especie supuesta: magnolia (Magnolia grandiflora)
+function tCopaOscura(x, z, sc = 1) {
+  const h = R(2, 2.6) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2a4620', '#31512a', '#253d1c', '#3a5a2c', '#2f4a24'];
+  between('bark', base, top, .3 * sc, .26 * sc, '#6b6156', 9);
+  const crown = new V3(top.x, top.y + 4.2 * sc, top.z), cr = 4.8 * sc;
+  for (let k = 0; k < 5; k++) { const a = k * 1.256 + R(-.3, .3), e = new V3(top.x + Math.cos(a) * 2 * sc, top.y + R(2.6, 4) * sc, top.z + Math.sin(a) * 2 * sc); between('bark', top, e, .16 * sc, .07 * sc, '#625849', 6); cluster(e, R(2.4, 2.9) * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .8); }
+  cluster(new V3(crown.x, crown.y + 1.6 * sc, crown.z), 2.8 * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .7);
+  cluster(new V3(crown.x, crown.y - 1.2 * sc, crown.z), 3.6 * sc, 26, C, crown, cr, [1.2 * sc, 1.8 * sc], .45);
+  TRUNKS.push({ x, z, r: .45 * sc });
+}
 function buildTrees(root) {
+  // G014: araucarias medidas con pz_m1 + pz_r1 (la del sector NE, que en r1 queda al centro) y con pz_c3 (la del sector sur, delante de la iglesia); copa oscura en pz_m1
+  tAraucaria(15.5, 10.8); tAraucaria(5, -19, R(.92, 1)); tCopaOscura(5, 19);
   // G001: la plaza es casi toda de plátanos grandes. Palmeras solo las que se ven en Street View: una en el cantero NE (pz_r1) y otra al oeste del círculo central (pz_c3)
   tPalm(BEDS[0].x, BEDS[0].y, R(1.02, 1.12)); tPalm(-16.5, 4.6, R(1, 1.1));
   const placed = TRUNKS.map(t => new V2(t.x, t.z)), free = (x, z, d) => !placed.some(p => Math.hypot(p.x - x, p.y - z) < d) && !BENCHES.some(b => Math.hypot(b.x - x, b.z - z) < 2.2) && !LAMPS.some(l => Math.hypot(l.x - x, l.z - z) < 1.6);
@@ -96,6 +159,14 @@ function buildTrees(root) {
   FOL.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.s, f.s, f.s)); im.setMatrixAt(i, mtx); im.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); outArr.set([lo.x, lo.y, lo.z], i * 3); });
   geo.setAttribute('aOut', new THREE.InstancedBufferAttribute(outArr, 3));
   im.castShadow = true; im.receiveShadow = true; im.customDepthMaterial = depth; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; root.add(im);
+  // G014: tubos de aguja de las araucarias: una instancia aparte con textura de escobilla (cartas alargadas a lo largo de la rama)
+  if (NEEDLE.length) {
+    const nt = needleTex(), nm = mat.clone(); nm.map = nt; nm.onBeforeCompile = mat.onBeforeCompile;
+    const nd = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: nt, alphaTest: .42 }); windPatch(nd, 'leaf');
+    const ng = new THREE.PlaneGeometry(1, 1), na = new Float32Array(NEEDLE.length * 3), ni = new THREE.InstancedMesh(ng, nm, NEEDLE.length);
+    NEEDLE.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.sx, f.sy, 1)); ni.setMatrixAt(i, mtx); ni.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); na.set([lo.x, lo.y, lo.z], i * 3); });
+    ng.setAttribute('aOut', new THREE.InstancedBufferAttribute(na, 3)); ni.castShadow = ni.receiveShadow = true; ni.customDepthMaterial = nd; root.add(ni);
+  }
 }
 let GRASS = null;
 function buildGrass(root) {
