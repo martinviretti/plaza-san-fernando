@@ -7,6 +7,16 @@ function buildMuni(root) {
   const fx = mu ? mu.x0 : 58, cz = mu ? (mu.z0 + mu.z1) / 2 : -26.6, wide = mu ? (mu.z1 - mu.z0) : 27, deep = mu ? (mu.x1 - mu.x0) : 19;
   const C = { wall: '#e8dfcd', trim: '#f2ebde', base: '#b9ad97', win: '#26313a' };
   push(fx, .15, cz, -Math.PI / 2, wide / 44.4, 1, deep / 28);
+  // ventana de planta baja (Street View ago 2024, mad_-24 y mad_-36): arco de medio punto con moldura y clave, abanico vidriado con rayos y persianas blancas cerradas
+  const archWin = (x, zf) => {
+    // (el marco escala x por wide/44,4 ≈ 0,6: los anchos van compensados para que la proporción quede como en la foto)
+    box('stucco', x, 1.1, zf + .24, 2.8, .12, .35, C.trim); arch('stucco', x, 1.1, zf + .14, 3.1, 4.15, .14, C.trim); arch('dark', x, 1.22, zf + .15, 2.3, 3.75, .02, '#20262b');
+    const sp = 3.82; arch('glass', x, sp, zf + .17, 2.15, 1.07, .02, C.win); box('stucco', x, sp - .05, zf + .18, 2.25, .07, .03, '#f4f2ec');
+    for (let k = 1; k < 5; k++) { const a = k / 5 * Math.PI; box('stucco', x + Math.cos(a) * .52, sp + Math.sin(a) * .52 - .52, zf + .18, .05, 1.04, .02, '#f4f2ec', 0, 0, a - Math.PI / 2); }
+    box('paint', x, 1.22, zf + .17, 2.15, 2.55, .03, '#ecebe6'); box('dark', x, 1.22, zf + .19, .04, 2.55, .01, '#9a9890');
+    for (let y = 1.32; y < 3.7; y += .14) box('paint', x, y, zf + .19, 2.08, .035, .02, '#d2d0c9');
+    box('stucco', x, 4.95, zf + .2, .34, .45, .2, C.trim);
+  };
   box('stucco', 0, 0, -14, 44, 13.6, 28, C.wall); box('stucco', 0, 0, .15, 44.4, 1.1, .5, C.base);
   box('stucco', 0, 6.7, .12, 44.4, .35, .45, C.trim); box('stucco', 0, 13.3, .25, 45.2, .6, 1.0, C.trim); box('stucco', 0, 13.9, -.1, 44.6, .3, .45, C.wall);
   for (let x = -22; x <= 22; x += .5) box('stucco', x, 14.2, .12, .16, .62, .16, C.trim);
@@ -18,14 +28,16 @@ function buildMuni(root) {
   for (let x = -5.3; x <= 5.3; x += .42) box('stucco', x, 7.63, 3.3, .13, .7, .13, C.trim); box('stucco', 0, 8.33, 3.3, 11.2, .12, .26, C.trim);
   box('polished', 0, 0, 3.6, 12, .37, 2.2, '#b9b2a6'); box('polished', 0, .37, 3.3, 11.4, .37, 1.6, '#b9b2a6'); box('polished', 0, .74, 3.1, 11, .37, 1.2, '#b9b2a6');
   arch('dark', 0, 1.1, 2.01, 3.4, 4.9, .02, '#1a1714'); arch('wood', 0, 1.1, 2.03, 2.8, 4.5, .02, '#4a2f1d');
-  for (const x of [-3.2, 3.2]) { box('stucco', x, 1.9, 2.02, 1.7, 3.6, .1, C.trim); box('glass', x, 2.1, 2.08, 1.2, 3.2, .04, C.win); }
+  for (const x of [-4.9, 4.9]) archWin(x, 2.0);
   for (const x of [-3.2, 0, 3.2]) { box('stucco', x, 8.4, 2.02, 1.7, 3.6, .1, C.trim); box('glassLit', x, 8.6, 2.08, 1.2, 3.2, .04, C.win); box('stucco', x, 12.15, 2.05, 2.1, .25, .4, C.trim); }
   for (const x of [-19.5, -15.5, -11.5, 11.5, 15.5, 19.5]) {
-    box('stucco', x, 1.6, .05, 2.0, 3.9, .2, C.trim); box('glass', x, 1.8, .16, 1.45, 3.4, .05, C.win); box('stucco', x, 5.55, .1, 2.5, .28, .5, C.trim); shapeAt('stucco', triShape(2.6, .5), x, 5.83, .35, .5, C.trim);
+    archWin(x, .02);
     box('stucco', x, 8.0, .05, 1.9, 3.7, .2, C.trim); box('glassLit', x, 8.2, .16, 1.35, 3.2, .05, C.win); box('stucco', x, 11.9, .12, 2.3, .26, .45, C.trim);
     box('stucco', x, 7.75, .55, 2.4, .14, 1.0, C.trim); box('metal', x, 8.6, 1.02, 2.3, .06, .05, '#23282a'); for (let b = -1.1; b <= 1.1; b += .22) box('metal', x + b, 7.89, 1.02, .035, .72, .035, '#23282a');
   }
   for (const x of [-21.6, -7.5, 7.5, 21.6]) box('stucco', x, 1.1, .2, .9, 12.2, .3, C.trim);
+  // buñado de la planta baja: fajas horizontales entre las ventanas
+  for (const [a, b] of [[-22.2, -21.05], [-17.95, -17.05], [-13.95, -13.05], [-9.95, -6.5]]) for (const sg of [-1, 1]) for (let y = 1.1; y < 6.4; y += .5) box('stucco', sg * (a + b) / 2, y, .06, b - a, .44, .12, C.wall);
   FLAG_POS = new V3(0, 18.0, -4).applyMatrix4(curM()); cyl('metal', 0, 15.2, -4, .05, .07, 7.5, 8, '#d7d7d2');
   worldRect(-22.5, -28, 22.5, 4.8);
   NIGHT_SPOTS.push({ from: loc2w(0, 9).setY(.3), to: new V3(0, 8, 0).applyMatrix4(curM()), power: 2.2, angle: .55 });

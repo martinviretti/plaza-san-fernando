@@ -312,5 +312,15 @@
     "title": "docs/GAME.md y el encabezado de src/game/cuidacoches.js siguen hablando del bloque en main.js (desactualizados tras D003); validar dificultad con un turno completo de 180 s",
     "evidence": [],
     "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+  },
+  {
+    "id": "G100",
+    "area": "fachadas",
+    "sev": 3,
+    "status": "open",
+    "owner": "veredas-este",
+    "title": "Municipalidad: las ventanas de planta baja son rectangulares con frontón triangular; en la foto son arcos de medio punto con abanico, persianas blancas y paños de buñado entre ellas",
+    "evidence": ["mad_-24", "mad_-36"],
+    "notes": "2026-11-23 veredas-este: arcos con moldura y clave, abanico con rayos, persianas de tablillas y buñado horizontal. Anchos compensados por la escala x (wide/44,4) del lote OSM. Falta que el crítico lo dé por cerrado."
   }
 ]
