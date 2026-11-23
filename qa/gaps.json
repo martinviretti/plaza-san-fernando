@@ -119,7 +119,8 @@
     "status": "open",
     "owner": "disenador-juego",
     "title": "Definir el sistema de roles (fichas en data/roles) y el primer rol jugable: cuidacoches",
-    "evidence": []
+    "evidence": [],
+    "notes": "2026-11-23: loop de 3 min jugable (?rol=cuidacoches o botón Jugar del panel). Ficha en data/roles/cuidacoches.json, diseño en docs/GAME.md, código en el bloque '// ==== JUEGO: roles y cuidacoches ====' de src/main.js (a mudar a src/game/ con G009). Falta: motor genérico en src/game/ y decisiones de Martín en docs/PREGUNTAS.md."
   },
   {
     "id": "G012",

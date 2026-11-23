@@ -1,0 +1,102 @@
+{
+  "id": "cuidacoches",
+  "nombre": "cuidacoches",
+  "etiqueta": "VOS",
+  "inspiracion": "El Mudo, cuidacoches de Constitución frente a la parroquia. Se comunica con señas: el jugador también. Nada de burla: el rol muestra un trabajo, con su oficio y su trato con los vecinos.",
+  "personaje": "mudo",
+  "duracionSeg": 180,
+  "zona": { "calle": "Constitución", "x0": -40, "x1": 38, "z0": -54, "z1": -42.6 },
+  "inicio": [2, -48.2],
+  "camara": [13, 5, -3.5],
+
+  "recursos": {
+    "propinas": { "inicial": 0, "unidad": "$", "texto": "Plata que te dan los conductores" },
+    "reputacion": { "inicial": 50, "min": 0, "max": 100, "texto": "Lo que piensan de vos los que estacionan en la cuadra: sube con buen trabajo, baja si los dejás solos" }
+  },
+
+  "objetivos": [
+    { "id": "plata", "tipo": "propinas", "meta": 3000, "texto": "Juntá $3.000 en propinas" },
+    { "id": "rep", "tipo": "reputacion", "meta": 50, "texto": "Terminá con la reputación en 50 o más" }
+  ],
+  "estrellas": [3000, 4500, 6000],
+  "fracaso": { "reputacionMin": 0, "texto": "Los vecinos se quejaron en la Municipalidad: hoy la cuadra no es tuya." },
+
+  "ritmo": {
+    "llegadaCadaSeg": [10, 17],
+    "primeraLlegadaSeg": 4,
+    "probBuscaLugar": 0.6,
+    "maxBuscando": 2,
+    "salidaCadaSeg": [24, 40],
+    "primeraSalidaSeg": 30,
+    "maxSaliendo": 2
+  },
+
+  "acciones": {
+    "sena": { "tecla": "E", "texto": "Hacer señas: ¡acá hay lugar!", "zMin": -52, "zMax": -45, "distAuto": [-4, 70], "radioLugar": 9, "margenFrenado": 14 },
+    "cortar": { "texto": "¡Cortá! (palma en alto)", "ventana": [0.7, 1.0], "radio": 10 },
+    "cobrar": { "radio": 10 },
+    "ayudarSalir": { "texto": "Ayudar a salir: frenar el tránsito", "radio": 5.5, "espera": 22 },
+    "limpiar": { "texto": "Limpiar el parabrisas", "radio": 3.8, "duracionSeg": 3 },
+    "nada": { "texto": "Mirar el tránsito" },
+    "sinLugar": { "texto": "Viene uno buscando lugar: parate al lado de un lugar libre" }
+  },
+
+  "propina": {
+    "base": 500,
+    "variacion": 0.4,
+    "multCalidad": { "justo": 1.6, "normal": 1.0, "temprano": 0.6, "lejos": 0 },
+    "multSalida": 0.8,
+    "probBase": 0.45,
+    "probPorRep": 0.5
+  },
+
+  "reputacion": { "justo": 4, "normal": 1, "temprano": -3, "lejos": -2, "ayudaSalida": 3, "abandonaSalida": -6, "limpiar": 1 },
+
+  "textos": {
+    "intro": "Sos el cuidacoches de la cuadra de Constitución, frente a la parroquia. Tenés tres minutos.",
+    "pasos": [
+      "Cuando un auto tiene el cartel BUSCA LUGAR, parate al lado de un lugar libre y hacé señas.",
+      "Mientras estaciona, cortá con la palma en alto justo cuando está por llegar: así queda bien y la propina es mejor.",
+      "Si un vecino vuelve a buscar su auto (cartel SE VA), acercate y frenale el tránsito para que salga.",
+      "Con los autos estacionados podés limpiar el parabrisas: suma reputación."
+    ],
+    "controles": "WASD o flechas para moverte · arrastrá para girar la cámara · E o Espacio para la acción. En el celu: flechas en pantalla y el botón redondo.",
+    "tagBusca": "BUSCA LUGAR",
+    "tagGuiado": "TE SIGUE",
+    "tagManiobra": "ESTACIONANDO",
+    "tagSale": "SE VA",
+    "tagSaliendo": "SALIENDO",
+    "sena": ["(señas) ¡Vení, vení, vení…!", "(hace girar el trapo) Dale que entra, dale…", "(señala el lugar libre con el brazo)", "(silbido y señas) ¡Acá, acá hay lugar!"],
+    "senaVacia": ["(mira para los dos lados de Constitución)", "(saluda con la cabeza a un vecino)"],
+    "cortar": ["(palma en alto) ¡Ahí, cortá!", "(cierra el puño) ¡Listo, ahí quedó!"],
+    "cortarJusto": "¡Justo! Quedó pegadito al cordón",
+    "cortarTemprano": "Muy temprano: quedó lejos del cordón",
+    "gracias": ["(mano al pecho: gracias)", "(pulgar arriba y sonrisa)", "(guiña un ojo y guarda la moneda)"],
+    "limpiar": "(limpia el parabrisas con el trapo)",
+    "frenar": "(frena a los autos con la palma en alto)",
+    "dale": "(¡dale, dale, salí tranquilo!)",
+    "conductorPaga": ["Tomá, cuidámelo.", "Ahí tenés, en un rato vuelvo.", "Gracias, flaco.", "Tomá, campeón, gracias."],
+    "conductorNoPaga": ["Después a la vuelta te doy.", "No tengo cambio, disculpá.", "Uh, ando sin efectivo."],
+    "conductorSolo": ["¿Y el cuidacoches? Bueno…", "Lo dejé como pude."],
+    "duenoLlega": ["Me voy, ¿me das una mano?", "¿Me frenás que salgo?"],
+    "duenoPaga": ["Gracias por cuidarlo.", "Tomá, campeón.", "Ahí va, gracias."],
+    "duenoNoPaga": ["Gracias, la próxima te dejo algo.", "Gracias, maestro."],
+    "duenoSolo": ["¿Y el cuidacoches? Salgo solo…", "Nadie me ayuda a salir, ¿eh?"],
+    "perdido": "Se te pasó un auto que buscaba lugar",
+    "cal_justo": "estacionó perfecto",
+    "cal_normal": "estacionó",
+    "cal_temprano": "cortaste muy temprano",
+    "cal_lejos": "estacionó sin que lo guíes de cerca",
+    "fin_tiempo": "Se terminó el turno.",
+    "fin_exito": "¡Buen turno! La cuadra está contenta con vos.",
+    "fin_corto": "Turno flojo: faltó plata o confianza de los vecinos."
+  },
+
+  "despues": [
+    "Otros cuidacoches que compiten por la cuadra",
+    "Inspector municipal y estacionamiento medido",
+    "Reloj del día: misa y salida de la Municipalidad traen más autos",
+    "Guardado de la reputación entre partidas",
+    "El Mudo como NPC al lado tuyo cuando jugás otro rol"
+  ]
+}
