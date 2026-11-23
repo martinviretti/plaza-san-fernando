@@ -17,5 +17,8 @@ Lo que costó descubrir. **Todo agente lo lee antes de empezar** y suma una lín
 - 2026-11-22 · z-fighting · Un cartel a la misma profundidad que la faja negra no se ve. · Poner el cartel al menos 0,04 m por delante.
 - 2026-11-22 · mergeGeometries · Falla si las geometrías no tienen los mismos atributos (ShapeGeometry trae uv, un BufferGeometry a mano no). · Borrar atributos sobrantes antes de unir.
 
+- 2026-11-22 · corteza clara · `M.bark` tiene textura oscura (~120/255) y el color de vértice solo la multiplica: un tronco claro (plátano) salía gris oscuro. · Para cortezas claras usar un material propio con textura clara (`platBarkMat`) y tint cerca de blanco.
+
 ## Herramientas
+- 2026-11-22 · QA timeout · Con la red lenta el CDN (jsdelivr) tardaba ~60 s por pedido y `page.goto` cortaba a los 30 s (Chrome arranca con perfil limpio, sin caché). · `tools/qa/browser.mjs` ahora cachea en disco todo pedido externo (`%TEMP%/plaza-qa-cdn`, compartida entre worktrees); si algo externo cambia, borrar esa carpeta.
 - 2026-11-22 · `cat tasks/*.output` · Leer la carpeta de salidas de tareas desde una tarea que escribe ahí mismo crea un bucle infinito. · Nunca hacer glob sobre la carpeta de salidas propia.
