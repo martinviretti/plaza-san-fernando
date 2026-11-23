@@ -250,5 +250,15 @@
     "title": "shots.mjs se cuelga en close() después de la última captura y no escribe perf.json/report.html",
     "evidence": [],
     "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). Arreglado: close con tope de 15 s y perf.json/report.html se escriben antes de cerrar."
+  },
+  {
+    "id": "G022",
+    "area": "rendimiento",
+    "sev": 2,
+    "status": "open",
+    "owner": "guardian-rendimiento",
+    "title": "Tras G008: vista aérea en calidad Alta (la de defecto) 40 ms/cuadro y 847 draw calls; carga entre 26 y 89 s según la carga de la máquina. Medir sin contención; evaluar GTAO solo en Ultra o bajar sombras en aérea, y medir la carga del HDRI (5,4 MB)",
+    "evidence": [],
+    "notes": "ADVERTENCIA de guardian-rendimiento 2026-11-23: en Media todo dentro del presupuesto; rAF +24-27 % vs 3dc93d3 en aérea y vereda (medido con contención)."
   }
 ]
