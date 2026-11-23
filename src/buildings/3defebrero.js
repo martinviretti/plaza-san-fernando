@@ -3,7 +3,7 @@ function build3deFebrero() {
   push(BLD, .15, PITCH - BLD, Math.PI); // x local = 40,76 - x mundo
   const tw = (x, y, w, h, kind = 1) => { box('stucco', x, y - .12, .02, w + .3, h + .26, .1, '#f2efe8'); addWindow(x, y + h / 2, .08, w, h, kind, rnd() * 999); };
   const reg = (x0, x1) => { const f = { M: curM().clone(), x0, x1, shop: true, near: true }; f.inv = f.M.clone().invert(); FACADES.push(f); };
-  reg(5.5, 14.8); reg(44.8, 57.4); reg(38.6, 44.8); reg(57.4, 67);
+  reg(5.5, 14.8); reg(44.8, 59.4); reg(38.6, 44.8); reg(59.4, 67);
   const iron = (x, y, w) => { box('stucco', x, y, .3, w + .4, .14, .7, '#e9e6de'); box('metal', x, y + 1.0, .62, w + .3, .05, .05, '#1c1f1f'); for (let b = -w / 2; b <= w / 2 + .01; b += .14) box('metal', x + b, y + .14, .62, .025, .86, .025, '#1c1f1f'); };
   // Banco Nación (999): neoclásico blanco, 2 plantas, gran ventanal en arco y balcones de hierro
   { const x0 = 0, w = 14.8, H = 12.2, cx = x0 + w / 2, W = '#ecebe5';
@@ -41,7 +41,7 @@ function build3deFebrero() {
     for (const y of [4.4, 7.4]) { tw(cx, y, 2.4, 2.0); box('stucco', cx, y + 2.3, .1, w, .25, .3, '#f0ede6'); }
     worldRect(x0, -16, x0 + w, .2); }
   // 4 plantas revestido en piedra gris, restaurante con mesas (Lo de Carlitos) y acceso de ambulancias
-  { const x0 = 44.8, w = 12.6, cx = x0 + w / 2, GR = '#bdbab2';
+  { const x0 = 44.8, w = 14.6, cx = x0 + w / 2, GR = '#bdbab2'; // G121: se estira hasta 59,4 (antes 57,4) para cerrar con la casa 931
     box('stucco', cx, 0, -9, w, 15.6, 18, GR);
     box('wood', x0 + 4.5, 0, .05, 8.6, 3.6, .14, '#8a5a32'); addWindow(x0 + 4.5, 1.7, .2, 7.6, 2.7, 0, 61);
     box('dark', x0 + 10.4, 0, .06, 1.9, 2.9, .05, '#141414'); box('paint', x0 + 9.1, .4, .45, .32, 2.2, .1, '#f4f4f4');
@@ -50,17 +50,30 @@ function build3deFebrero() {
     box('stucco', cx, 15.2, .2, w + .2, .4, .5, '#d9d6cf');
     for (let k = 0; k < 4; k++) { const tx = x0 + 1.5 + k * 2.3; cyl('wood', tx, .15, 2.2, .05, .05, .72, 6, '#6b4a30'); box('wood', tx, .87, 2.2, .75, .05, .75, '#7a5534'); for (const s of [-1, 1]) box('wood', tx + s * .55, .15, 2.2, .4, .45, .4, '#6b4a30'); }
     worldRect(x0, -18, x0 + w, .2); }
-  // ladrillo con aberturas blancas, 3 plantas
-  { const x0 = 57.4, w = 9.6, cx = x0 + w / 2;
-    box('brick', cx, 0, -8, w, 11.2, 16, '#ffffff'); addWindow(cx, 1.7, .08, w - 2, 2.8, 0, 71); box('paint', cx, 3.4, .1, w, .5, .2, '#efece4');
-    for (const y of [4.6, 7.8]) for (const xx of [x0 + 2.4, x0 + 7.2]) tw(xx, y, 1.8, 2.1);
+  // G121 (931, feb_c1/feb_c3): casa de 2 plantas con mansarda de pizarra; planta baja de ladrillo pintado de blanco
+  // (puerta, 2 ventanas y un panel de jardín vertical), planta alta de ladrillo visto con 3 ventanas altas de marco blanco.
+  // Medidas por proporción con la puerta (2,4 m supuesto); el ancho (7,6 m) cierra con el Juzgado en 67.
+  { const x0 = 59.4, w = 7.6, cx = x0 + w / 2, WB = '#efede8';
+    box('brick', cx, 3.1, -8, w, 3.1, 16, '#ffffff'); box('stucco', cx, 0, -8, w, 3.1, 16.02, WB);
+    for (let y = .35; y < 3; y += .3) box('stucco', cx, y, .06, w - .5, .02, .03, '#e4e1db'); // hiladas del ladrillo pintado
+    for (const xx of [x0 + .12, x0 + w - .12]) box('stucco', xx, 0, .06, .24, 6.2, .14, WB); // pilastras laterales
+    box('stucco', cx, 3.0, .08, w, .28, .22, WB); box('stucco', cx, 6.0, .1, w + .1, .3, .32, WB); // fajas
+    box('paint', x0 + 1.8, 0, .1, 1.1, 2.5, .05, '#f6f5f2'); box('dark', x0 + 1.95, .05, .13, .55, 2.35, .02, '#2a2622'); // puerta abierta
+    for (const xx of [x0 + 3.7, x0 + 6.2]) tw(xx, .8, 1.25, 1.75, 1);
+    box('paint', x0 + 4.95, .7, .1, 1.05, 1.9, .08, '#3f8a3a'); // jardín vertical
+    for (const xx of [x0 + 1.4, x0 + 3.7, x0 + 6.2]) { tw(xx, 3.35, 1.15, 2.15, 1); box('metal', xx, 3.9, .2, 1.2, .04, .04, '#1c1f1f'); for (let b = -.55; b < .56; b += .11) box('metal', xx + b, 3.35, .2, .02, .55, .02, '#1c1f1f'); } // barandas de hierro bajas
+    box('roof', cx, 6.3, -.25, w, 1.35, .12, '#4c5053', -.32); box('roofFlat', cx, 6.3, -8.6, w, 1.25, 16, '#55595b'); // mansarda
     worldRect(x0, -16, x0 + w, .2); }
-  // esquina con Sarmiento: casona blanca de piedra almohadillada, 3 plantas, persianas grises (Juzgado de Paz)
+  // esquina con Sarmiento: casona blanca de piedra almohadillada, basamento y 2 plantas altas, persianas grises (Juzgado de Paz)
   { const x0 = 67, w = 14.52, cx = x0 + w / 2, W = '#ecebe6', T = '#f6f5f1';
     box('stucco', cx, 0, -10, w, 12.4, 20, W); box('stucco', cx, 0, .06, w, .7, .16, '#c9c7bf');
     for (let y = .9; y < 11.6; y += .45) box('stucco', cx, y, .06, w, .05, .14, '#d9d8d2');
-    box('stucco', cx, 4.1, .14, w + .1, .3, .4, T); box('stucco', cx, 8.0, .14, w + .1, .25, .35, T); box('stucco', cx, 11.8, .2, w + .3, .6, .7, T);
-    for (let k = 0; k < 4; k++) { const xx = x0 + 1.9 + k * 3.6; fwin(xx, 1.0, 1.4, 2.4, 1, T); box('paint', xx, 2.3, .14, 1.4, 1.2, .03, '#a9aaa6'); for (const y of [4.8, 8.7]) { fwin(xx, y, 1.5, 2.4, 1, T); box('paint', xx, y + 1.2, .14, 1.5, 1.2, .03, '#a9aaa6'); } }
+    // G122 (feb_c2/feb_c3): planta baja elevada sobre un basamento de ~2 m sin aberturas; dos filas de ventanas altas
+    // (2,35–5,6 m con persiana gris bajada en 2/3, y 8,4–10,8 m) en vez de tres filas iguales. Medido con el paso de 3,6 m entre ejes.
+    box('stucco', cx, 1.95, .14, w + .1, .25, .4, T); box('stucco', cx, 6.9, .14, w + .1, .3, .4, T); box('stucco', cx, 8.15, .12, w + .1, .18, .3, T); box('stucco', cx, 11.8, .2, w + .3, .6, .7, T);
+    for (let k = 0; k < 4; k++) { const xx = x0 + 1.9 + k * 3.6;
+      fwin(xx, 2.35, 1.5, 3.2, 1, T); box('paint', xx, 3.4, .14, 1.5, 2.15, .03, '#a9aaa6'); box('stucco', xx, 5.65, .16, 2.0, .22, .3, T);
+      fwin(xx, 8.4, 1.5, 2.4, 1, T); box('paint', xx, 10.35, .14, 1.5, .45, .03, '#a9aaa6'); }
     for (let k = 0; k < 4; k++) box('stucco', x0 + 1.6 + k * 3.6, 0, 1.0, 1.2, .5, .6, '#8d8f8a');
     regF(x0, x0 + w, false); worldRect(x0, -20, x0 + w, .2); }
   pop(); flush(SCENEROOT);

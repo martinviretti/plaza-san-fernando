@@ -312,5 +312,44 @@
     "title": "docs/GAME.md y el encabezado de src/game/cuidacoches.js siguen hablando del bloque en main.js (desactualizados tras D003); validar dificultad con un turno completo de 180 s",
     "evidence": [],
     "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+  },
+  {
+    "id": "G120",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "veredas-oeste",
+    "title": "Galicia Más (Sarmiento y 3 de Febrero): la bóveda de cañón estaba girada 90°, baja y escondida; en la foto es alta (clave ~10 m) con el arco de frente sobre 3 de Febrero",
+    "evidence": [
+      "sar_36",
+      "sar_24"
+    ],
+    "notes": "veredas-oeste: eje de la bóveda paralelo a Sarmiento, arranque a 6,6 m, flecha 3,5 m, luz ~13 m; frente sobre 3 de Febrero de 18 a 15,5 m según OSM 473375362. Altura medida por proporción con la faja HSBC (foto 2021). Falta: tímpano con borde claro y faja blanca con logos de Galicia Más (2024)."
+  },
+  {
+    "id": "G121",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "veredas-oeste",
+    "title": "3 de Febrero 931: era un bloque de ladrillo de 3 plantas y 9,6 m; en la foto es una casa de 2 plantas con mansarda de pizarra, planta baja de ladrillo pintado de blanco y planta alta de ladrillo visto",
+    "evidence": [
+      "feb_c1",
+      "feb_c3"
+    ],
+    "notes": "veredas-oeste: casa en x local 59,4–67 (7,6 m), puerta, 2 ventanas y jardín vertical abajo; 3 ventanas altas con baranda baja arriba; mansarda gris. Medidas por proporción con la puerta (2,4 m supuesto). El vecino de piedra gris (44,8) se estiró a 59,4. A revisar aparte: ese vecino en 2024 es blanco con pilar de ladrillo y local FamilyGroup (feb_c1), no piedra gris."
+  },
+  {
+    "id": "G122",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "veredas-oeste",
+    "title": "Juzgado de Paz (3 de Febrero y Sarmiento): tenía 3 filas iguales de ventanas desde el piso; en la foto hay un basamento ciego de ~2 m y 2 filas de ventanas altas",
+    "evidence": [
+      "feb_c2",
+      "feb_c3"
+    ],
+    "notes": "veredas-oeste: basamento 0–2 m con cornisa, ventanas 2,35–5,6 m con persiana gris bajada en 2/3 y guardapolvo, segunda fila 8,4–10,8 m; fajas a 6,9 y 8,15 m. Escala: paso de 3,6 m entre ejes de ventana. No se miró la fachada sobre Sarmiento (sin foto cercana)."
   }
 ]
