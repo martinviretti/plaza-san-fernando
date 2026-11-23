@@ -271,7 +271,7 @@
     "owner": "disenador-juego",
     "title": "El auto guiado atraviesa al cuidacoches al estacionar: correr al jugador a la cabecera del lugar al hacer señas o frenar el auto si el jugador está en la huella",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho (disenador-juego, 2026-11-23): al hacer señas el jugador se corre a la cabecera del lugar; si se mete en la huella el auto frena; con WASD no se atraviesan autos. Medido: separación mínima 0,96 m, 0 cuadros dentro de la huella."
   },
   {
     "id": "G024",
@@ -281,7 +281,7 @@
     "owner": "disenador-juego",
     "title": "La tarjeta de fin deja vivos el feed y los carteles sobre los autos (GAME.t se frena y el feed nunca vence)",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: gCerrarTurno() en gameEnd/gameStop. Con auto guiado + salida en curso: 0 carteles, 0 feed y 0 vecinos ocupados tras terminar."
   },
   {
     "id": "G025",
@@ -291,7 +291,7 @@
     "owner": "disenador-juego",
     "title": "HUD del rol en celular (390 px): objetivo cortado, toasts sobre la barra, pad sobre el minimapa, se muestra la tecla \"E\"",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: layout táctil/≤900 px en index.html (pad izq., acción der., sin minimapa/panel durante el rol, objetivo con salto de línea, toast abajo, sin tecla E). Capturas qa/out/rol-celu-*.png (390x780)."
   },
   {
     "id": "G026",
@@ -301,7 +301,7 @@
     "owner": "disenador-juego",
     "title": "Globos y carteles superpuestos (cobro, salida) y \"1 (1 perfectos)\" en la tarjeta de fin",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: globos del jugador y del Mudo secuenciados, cartel del auto oculto si alguien habla al lado, gDecir() no abre globo encima de otro, fin con \"Cortes justos N de M\". Bot: 0 s de globos juntos en 10 de 12 turnos (máx. 1,8 s)."
   },
   {
     "id": "G027",
@@ -311,7 +311,7 @@
     "owner": "disenador-juego",
     "title": "docs/GAME.md y el encabezado de src/game/cuidacoches.js siguen hablando del bloque en main.js (desactualizados tras D003); validar dificultad con un turno completo de 180 s",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23)."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Docs al día (GAME.md, encabezado de src/game/cuidacoches.js). Bot tools/qa/rol-bot.mjs, 6+6 turnos de 180 s: bueno $7.442 ± 2.945 (5/6 turnos $7.750–9.550, ★★★), flojo $2.108 ± 1.123 (0 estrellas); antes bueno $4.292 ± 935, flojo $1.825. ABIERTO: 1 turno del bueno y 1 del flojo quedaron trabados (1 auto, 0 salidas): falta diagnosticar si es el bot o un auto guiado que no llega (gLlegada espera hasta 45 s)."
   },
   {
     "id": "G120",
