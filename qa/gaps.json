@@ -96,10 +96,11 @@
     "id": "G009",
     "area": "arquitectura",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "modelador",
     "title": "src/main.js tiene 215 KB: pasar fachadas a fichas en data/facades/*.json y separar módulos (core, world, buildings, people, traffic)",
-    "evidence": []
+    "evidence": [],
+    "notes": "2026-11-23: src/main.js partido en 34 partes (tools/split.mjs); smoke ok 27 s sin errores, juego ok."
   },
   {
     "id": "G010",

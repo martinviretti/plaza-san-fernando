@@ -1,0 +1,89 @@
+/* ============================================================
+   Árboles, pasto, flores
+   ============================================================ */
+const FOL = [];
+const COLS = { tipa: ['#6f8f3c', '#7b9a43', '#5f8235', '#86a24a', '#678a3a'], jac: ['#8b72d4', '#9a80e2', '#7b62c4', '#a48be6', '#8569cf', '#5f8a3c'], plat: ['#4e7a31', '#5b8738', '#46702c', '#679340'], palo: ['#4f7a2f', '#5d8a36', '#6b9440'], fres: ['#58842f', '#64903a', '#4b7429'], frisia: ['#c6cf47', '#b9c43d', '#d3d95a', '#aebb3a'], casque: ['#d97aa6', '#c96a97', '#e28bb3', '#6f8f3c', '#5f8235'], shrub: ['#3f6b2c', '#4a7733', '#557f3a'], platano: ['#5f7d32', '#6f8a3a', '#7f9644', '#54722d', '#8a9c4c'] };
+const TRUNKS = [];
+function cluster(c, rad, n, cols, crown, crownR, size, flat = .7) {
+  const tq = new THREE.Quaternion(), te = new THREE.Euler();
+  for (let i = 0; i < n; i++) {
+    const u = new V3(R(-1, 1), R(-1, 1), R(-1, 1)); if (u.lengthSq() > 1 || u.lengthSq() < .01) { i--; continue; }
+    const p = new V3(c.x + u.x * rad, c.y + u.y * rad * flat, c.z + u.z * rad); te.set(R(-1.3, 1.3), R(0, 6.28), R(-1.3, 1.3)); tq.setFromEuler(te);
+    const out = new V3().subVectors(p, crown).normalize().multiplyScalar(.75).add(new V3().subVectors(p, c).normalize().multiplyScalar(.55)).add(new V3(0, .35, 0)).normalize();
+    const hgt = clamp((p.y - (crown.y - crownR * .7)) / (crownR * 1.4), 0, 1), inner = clamp(p.distanceTo(crown) / crownR, 0, 1), ao = clamp(.42 + hgt * .38 + inner * .32, .38, 1.06);
+    FOL.push({ p, q: tq.clone(), s: R(size[0], size[1]), col: new THREE.Color(pick(cols)).multiplyScalar(ao * R(.9, 1.08)), out });
+  }
+}
+function whitewash(x, z, r) { cyl('paint', x, .16, z, r * 1.05, r * 1.08, 1.15, 10, '#ebe7dc'); }
+function tPlat(x, z, sc = 1, cols = COLS.plat) { const h = R(4.5, 5.8) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.3, .3), .17 + h, z + R(-.3, .3)); between('bark', base, top, .4 * sc, .3 * sc, '#9a9178', 9); if (sc > .8) whitewash(x, z, .4 * sc); const crown = new V3(top.x, top.y + 4.2 * sc, top.z), cr = 6 * sc; for (let k = 0; k < 5; k++) { const a = k * 1.256 + R(-.3, .3), end = new V3(top.x + Math.cos(a) * R(2, 3.4) * sc, top.y + R(3.4, 5.4) * sc, top.z + Math.sin(a) * R(2, 3.4) * sc); between('bark', top, end, .2 * sc, .09 * sc, '#958c74', 6); cluster(end, R(2.6, 3.3) * sc, 26, cols, crown, cr, [1.4 * sc, 2.2 * sc], .78); } cluster(new V3(crown.x, crown.y + 1.6 * sc, crown.z), 3 * sc, 20, cols, crown, cr, [1.4 * sc, 2.2 * sc], .7); TRUNKS.push({ x, z, r: .55 * sc }); }
+// plátano de plaza (Platanus × acerifolia, Street View pz_n1/pz_b1/pz_b3): tronco moteado crema y verde grisáceo, sin encalar, que se abre a 2,6–3,8 m
+// en 3–4 ramas gruesas que suben acodadas; copa ancha de 13–16 m que arranca baja (≈5 m) y hace sombra sobre los senderos
+function platBarkMat() {
+  if (M.platBark) return;
+  const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 5, y / 256 * 5, 5, 4), m = NZ.fbm(x / 256 * 11 + 3, y / 256 * 11, 11, 3), f = Math.random() * 8; const g = clamp((m - .5) * 9, 0, 1), o = clamp((.44 - n) * 9, 0, 1); let r = lerp(214, 146, g), gg = lerp(206, 154, g), b = lerp(176, 124, g); r = lerp(r, 118, o); gg = lerp(gg, 116, o); b = lerp(b, 92, o); return [r + f, gg + f, b + f]; });
+  M.platBark = std({ map: tex(c), vertexColors: true, roughness: .9 }); UVS.platBark = 1 / 1.6;
+}
+function tPlatano(x, z, sc = 1) {
+  platBarkMat();
+  const h = R(2.6, 3.8) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.35, .35), .17 + h, z + R(-.35, .35)), tint = pick(['#cfcdb8', '#c6c8b0', '#d6d1bb']);
+  between('platBark', base, top, .44 * sc, .37 * sc, tint, 10);
+  const crown = new V3(top.x, top.y + 5 * sc, top.z), cr = 7.4 * sc, limbs = RI(3, 4), a0 = R(0, 6.28);
+  for (let k = 0; k < limbs; k++) {
+    const a = a0 + k / limbs * 6.283 + R(-.35, .35), ca = Math.cos(a), sa = Math.sin(a);
+    const elb = new V3(top.x + ca * R(1.2, 1.9) * sc, top.y + R(2, 2.8) * sc, top.z + sa * R(1.2, 1.9) * sc), end = new V3(elb.x + ca * R(1.4, 2.6) * sc, elb.y + R(2.4, 3.6) * sc, elb.z + sa * R(1.4, 2.6) * sc);
+    between('platBark', top, elb, .26 * sc, .2 * sc, tint, 7); between('platBark', elb, end, .2 * sc, .12 * sc, tint, 6);
+    cluster(elb.clone().lerp(end, .5).add(new V3(ca * 1.2 * sc, -.4 * sc, sa * 1.2 * sc)), R(2.2, 2.8) * sc, 10, COLS.platano, crown, cr, [1.4 * sc, 2.2 * sc], .6);
+    for (let m = 0; m < 2; m++) { const a2 = a + R(-.9, .9), r2 = R(1.8, 3) * sc, e2 = new V3(end.x + Math.cos(a2) * r2, end.y + R(.8, 2.2) * sc, end.z + Math.sin(a2) * r2); between('platBark', end, e2, .11 * sc, .05 * sc, tint, 5); cluster(e2, R(2.6, 3.3) * sc, 13, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .65); }
+  }
+  cluster(new V3(crown.x, crown.y + 2 * sc, crown.z), 3.3 * sc, 14, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .6);
+  TRUNKS.push({ x, z, r: .55 * sc });
+}
+function frondGeo(top, az, el, L, W, droop) { const H = new V3(Math.cos(az), 0, Math.sin(az)), S = new V3(-Math.sin(az), 0, Math.cos(az)), N = 10, pos = [], uv = []; const P = (t, side) => { const d = L * t, w = W * Math.sin(Math.PI * Math.min(1, t * 1.05 + .04)) * (1 - t * .3) + .02; return new V3().copy(top).addScaledVector(H, d * Math.cos(el)).addScaledVector(UP, d * Math.sin(el) - droop * d * d).addScaledVector(S, side * w / 2).addScaledVector(UP, -Math.abs(side) * w * .2); }; for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N; for (const [sa, sb, va, vb] of [[-1, 0, 0, .5], [0, 1, .5, 1]]) { const a = P(t0, sa), b = P(t1, sa), c = P(t1, sb), d = P(t0, sb); for (const [v, uu, vv] of [[a, t0, va], [b, t1, va], [c, t1, vb], [a, t0, va], [c, t1, vb], [d, t0, vb]]) { pos.push(v.x, v.y, v.z); uv.push(uu, vv); } } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; }
+function tPalm(x, z, sc = 1) { const h = R(7.5, 10) * sc, top = new V3(x, .17 + h, z); cyl('bark', x, .17, z, .5 * sc, .58 * sc, h - .8, 12, '#8a7860'); cyl('bark', x, .17 + h - .9, z, .62 * sc, .5 * sc, 1.3, 12, '#6f5f47'); for (let i = 0; i < 38; i++) { const az = i * 2.399 + R(-.1, .1), layer = i / 38, el = lerp(1.05, -.05, layer) + R(-.12, .12), L = R(4.2, 5.4) * sc; const g = frondGeo(new V3(x, top.y + .4, z), az, el, L, R(1.1, 1.4) * sc, R(.06, .1) / sc); addGeo('frond', g, pick(['#6f8d45', '#7a9a4b', '#62803d', '#86a356']), null, true); g.dispose(); } TRUNKS.push({ x, z, r: .7 * sc }); }
+function shrub(x, z, s = 1) { cluster(new V3(x, .75 * s, z), 1.1 * s, 12, COLS.shrub, new V3(x, .5 * s, z), 1.3 * s, [.9 * s, 1.3 * s], .7); }
+function buildTrees(root) {
+  // G001: la plaza es casi toda de plátanos grandes. Palmeras solo las que se ven en Street View: una en el cantero NE (pz_r1) y otra al oeste del círculo central (pz_c3)
+  tPalm(BEDS[0].x, BEDS[0].y, R(1.02, 1.12)); tPalm(-16.5, 4.6, R(1, 1.1));
+  const placed = TRUNKS.map(t => new V2(t.x, t.z)), free = (x, z, d) => !placed.some(p => Math.hypot(p.x - x, p.y - z) < d) && !BENCHES.some(b => Math.hypot(b.x - x, b.z - z) < 2.2) && !LAMPS.some(l => Math.hypot(l.x - x, l.z - z) < 1.6);
+  // fila exterior entre la ronda y la vereda de la calle (pz_b1, pz_n1): plátanos cada ~8,75 m
+  for (const s of [-1, 1]) for (let t = -35; t <= 35; t += 8.75) { if (Math.abs(t) < 4) continue; for (const [x, z] of [[t + R(-.6, .6), s * 41.3], [s * 41.3, t + R(-.6, .6)]]) if (free(x, z, 6)) { placed.push(new V2(x, z)); tPlatano(x, z, R(.9, 1.05)); } }
+  // interior: primero pegados a los senderos (la copa les hace sombra), después relleno
+  let tries = 0, count = 0;
+  while (count < 40 && tries < 12000) {
+    tries++; const x = R(-37, 37), z = R(-37, 37), dp = distPaths(x, z);
+    if (dp < 2.6 || (count < 30 && dp > 5) || inBed(x, z, 2.2) || !free(x, z, 7.4)) continue;
+    placed.push(new V2(x, z)); count++; tPlatano(x, z, R(.95, 1.15));
+  }
+  // G002: sin arbustos sueltos sobre el granito del círculo central (Street View pz_m1, pz_c3); los arbustos van dentro del seto del monumento y de los canteros
+  for (const b of BEDS) for (let k = 0; k < 3; k++) { const a = k * 2.1; shrub(b.x + Math.cos(a) * 1.2, b.y + Math.sin(a) * 1.2, .42); }
+  const okStreetTree = (x, z) => !CROSS.some(c => x > c.zone.x0 - 3 && x < c.zone.x1 + 3 && (Math.abs(z - c.zone.z0) < 9 || Math.abs(z - c.zone.z1) < 9)) && !occupied(x, z);
+  let alt = 0;
+  for (let x = -40; x <= 40; x += 8.5) { if (x > -15 && x < 12) continue; const z = -(RO + .9); if (!okStreetTree(x, z)) continue; tPlat(x, z, R(.5, .6), alt++ % 2 ? COLS.casque : COLS.frisia); }
+  for (const s of [-1, 1]) for (let t = -38; t <= 38; t += 11) { if (s === 1 && t > -43 && t < -10) continue; const x = s * (RO + .9); if (okStreetTree(x, t)) tPlat(x, t, R(.5, .62), COLS.fres); }
+  for (let t = -38; t <= 38; t += 11) { const z = RO + .9; if (okStreetTree(t + 3, z)) tPlat(t + 3, z, R(.5, .62), COLS.plat); }
+  flush(root);
+  const geo = new THREE.PlaneGeometry(1, 1), outArr = new Float32Array(FOL.length * 3);
+  const mat = std({ map: T.leaf, alphaTest: .42, side: THREE.DoubleSide, roughness: .82 });
+  mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute vec3 aOut;\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(aOut);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;'); };
+  windPatch(mat, 'leaf');
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: T.leaf, alphaTest: .42 }); windPatch(depth, 'leaf');
+  const im = new THREE.InstancedMesh(geo, mat, FOL.length), mtx = new THREE.Matrix4(), inv = new THREE.Quaternion();
+  FOL.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.s, f.s, f.s)); im.setMatrixAt(i, mtx); im.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); outArr.set([lo.x, lo.y, lo.z], i * 3); });
+  geo.setAttribute('aOut', new THREE.InstancedBufferAttribute(outArr, 3));
+  im.castShadow = true; im.receiveShadow = true; im.customDepthMaterial = depth; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; root.add(im);
+}
+let GRASS = null;
+function buildGrass(root) {
+  const blades = [], uvs = [];
+  for (let b = 0; b < 6; b++) { const a = R(0, 6.28), r = R(0, .14), x = Math.cos(a) * r, z = Math.sin(a) * r, h = R(.07, .16), o = R(0, 6.28), w = .028, lx = Math.cos(o) * w, lz = Math.sin(o) * w, tx = R(-.05, .05), tz = R(-.05, .05); blades.push(x - lx, 0, z - lz, x + lx, 0, z + lz, x + tx, h, z + tz); uvs.push(0, 0, 1, 0, .5, 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(blades, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(blades.length).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
+  const mat = std({ color: '#ffffff', roughness: .9, side: THREE.DoubleSide }); windPatch(mat, 'grass');
+  const N = 20000, im = new THREE.InstancedMesh(g, mat, N), mtx = new THREE.Matrix4(), col = new THREE.Color(); let n = 0;
+  const greens = ['#4f7a2c', '#5d8834', '#6a8f3a', '#46702a', '#7b9443', '#577f30'];
+  for (let i = 0; i < N * 3 && n < N; i++) { const x = R(-42.5, 42.5), z = R(-42.5, 42.5); if (distPaths(x, z) < .25 || inBed(x, z, .2) || Math.hypot(x, z) < 6 || (Math.abs(x) > 38 && Math.abs(z) > 38 && Math.hypot(Math.abs(x) - 38, Math.abs(z) - 38) > 5)) continue; const s = R(.7, 1.35); _q.setFromEuler(_e.set(0, R(0, 6.28), 0)); mtx.compose(_p.set(x, .17, z), _q, _s.set(s, s * R(.8, 1.3), s)); im.setMatrixAt(n, mtx); im.setColorAt(n, col.set(pick(greens)).multiplyScalar(R(.75, 1.1))); n++; }
+  im.count = n; im.receiveShadow = true; root.add(im); GRASS = im;
+  const fg = new THREE.IcosahedronGeometry(.075, 0), fim = new THREE.InstancedMesh(fg, std({ roughness: .7 }), 1400); let k = 0;
+  const fl = ['#e2343b', '#f4e7c8', '#f1c232', '#d94f8a', '#ff8a3d', '#ffffff'];
+  for (const b of BEDS) { const cset = [pick(fl), pick(fl)]; for (let i = 0; i < 160; i++) { const a = R(0, 6.28), r = Math.sqrt(rnd()) * 2.15; mtx.compose(_p.set(b.x + Math.cos(a) * r, .3 + R(0, .12), b.y + Math.sin(a) * r), _q.identity(), _s.setScalar(R(.7, 1.3))); fim.setMatrixAt(k, mtx); fim.setColorAt(k, col.set(rnd() < .2 ? '#4c7a2e' : pick(cset))); k++; } }
+  fim.count = k; root.add(fim);
+}

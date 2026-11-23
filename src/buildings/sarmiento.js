@@ -1,0 +1,55 @@
+/* Sarmiento (vereda frente a la plaza), Street View feb 2017: de 3 de Febrero hacia Constitución */
+function buildSarmiento() {
+  push(-(PITCH - BLD), .15, BLD, Math.PI / 2); // x local = 40,76 - z mundo
+  // torre de departamentos roja en la esquina con 3 de Febrero (13 plantas, balcones con baranda de vidrio)
+  { const w = 12.8, cx = w / 2, RD = '#b9503f';
+    box('stucco', cx, 0, -11, w, 3.8, 18, '#cfcac0'); addWindow(cx, 1.8, -1.95, w - 2, 3.0, 0, 111);
+    for (const xx of [.45, 4.4, 8.4, 12.35]) box('polished', xx, 0, -.4, .75, 3.8, .75, '#c9c5bd');
+    for (let f = 0; f < 12; f++) { const y = 3.8 + f * 2.9; box('stucco', cx, y, -10, w, 2.9, 20, RD);
+      fwin(3, y + .8, 2.6, 1.5, 1, '#e9e6df'); box('metal', 3, y + .35, .3, 1.4, .5, .5, '#e4e4e0');
+      box('concrete', 9, y - .05, .7, 6.8, .2, 1.4, '#a64838'); box('railGlass', 9, y + .15, 1.38, 6.6, 1.0, .03, '#ffffff'); addWindow(9, y + 1.3, .06, 5.6, 2.2, 1, 120 + f); }
+    box('stucco', cx, 38.6, -10, w, .6, 20, '#a64838'); box('concrete', cx - 2, 39.2, -9, 4, 2.4, 4, '#cfc9be');
+    regF(0, w); worldRect(0, -20, w, .2); }
+  // edificio rojo de dos plantas: CTEP, local verde y sombrillas naranjas
+  { const x0 = 12.8, w = 16, cx = x0 + w / 2, RD = '#c93a3e';
+    box('stucco', cx, 0, -9, w, 7.8, 18, RD);
+    shopF(x0 + .3, 4.6, '#d8d8d2'); shopF(x0 + 5.2, 6.0, '#3fae49'); shopF(x0 + 11.6, 4.1, '#a92f33');
+    xsign('CTEP', '#d8d8d2', '#23307a', x0 + 2.6, 3.37, 2.6, .62, .15);
+    box('paint', x0 + 3, 4.6, .1, 3.4, 2.8, .05, '#7d6f66'); // mural
+    for (const xx of [x0 + 7.4, x0 + 11.6]) fwin(xx, 4.7, 1.6, 1.6, 1, '#efe9e0');
+    box('stucco', cx, 7.6, .12, w + .1, .3, .4, '#b23338');
+    umbrella(x0 + 7, 2.8, '#e2782b'); umbrella(x0 + 10.2, 2.8, '#e2782b');
+    regF(x0, x0 + w); worldRect(x0, -18, x0 + w, .2); }
+  // casa blanca con guardas rojas y portón en arco
+  { const x0 = 28.8, w = 8, cx = x0 + w / 2;
+    box('stucco', cx, 0, -8, w, 6.6, 16, '#ece9e3'); box('paint', cx, 0, .05, w, .6, .12, '#b53236');
+    arch('paint', x0 + 5.4, 0, .14, 2.7, 3.6, .14, '#b53236'); arch('dark', x0 + 5.4, 0, .16, 2.0, 3.25, .02, '#1b1a19');
+    fwin(x0 + 2, 1.1, 1.3, 1.9, 1, '#b53236'); box('roof', cx, 5.1, .4, w + .2, .16, 1.0, '#a5492f', -.38);
+    for (let b = 0; b < 30; b++) box('metal', x0 + .2 + b * .26, 0, .9, .03, 1.5, .03, '#1d1f1f');
+    regF(x0, x0 + w, false); worldRect(x0, -16, x0 + w, .2); }
+  // Holy Beer: rojo, planta alta blanca y balaustrada
+  { const x0 = 36.8, w = 7, cx = x0 + w / 2, T = '#ece6da';
+    box('stucco', cx, 0, -8, w, 7.2, 16, '#d4353c'); shopF(x0 + .3, w - .6, '#2a1f14');
+    box('stucco', cx, 3.8, .08, w, 3.4, .12, T); fwin(x0 + 1.8, 4.3, 1.3, 2, 1, T); fwin(x0 + 5.2, 4.3, 1.3, 2, 1, T);
+    box('paint', cx, 3.75, .3, w - .4, .45, .05, '#7d3f8c'); balus(x0, x0 + w, 7.2, T);
+    regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
+  // gris claro de dos plantas con portón de garaje (Hormiga Negra)
+  { const x0 = 43.8, w = 11, cx = x0 + w / 2;
+    box('stucco', cx, 0, -8, w, 7.2, 16, '#dcd8cf'); box('stucco', cx, 0, .05, w, .9, .12, '#8f6a55');
+    box('wood', x0 + 2, 0, .1, 2.8, 2.8, .06, '#6b4a2e'); shopF(x0 + 4.4, 6.2, '#121212');
+    for (const xx of [x0 + 2, x0 + 5.6, x0 + 9]) { fwin(xx, 4.2, 1.4, 1.9, 1); box('paint', xx, 5.2, .14, 1.4, .9, .03, '#cfccc4'); }
+    box('stucco', cx, 6.9, .12, w + .1, .3, .4, '#e6e3dc');
+    regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
+  // casona blanca neoclásica de la esquina con Constitución
+  { const x0 = 54.8, w = 26.72, cx = x0 + w / 2;
+    whiteCorner(x0, w);
+    regF(x0, x0 + w, false); worldRect(x0, -20, x0 + w, .2); }
+  pop(); flush(SCENEROOT);
+}
+function whiteCorner(x0, w) {
+  const cx = x0 + w / 2, W = '#eeede8', T = '#f7f6f2';
+  box('stucco', cx, 0, -10, w, 10, 20, W); box('stucco', cx, 0, .06, w, .8, .15, '#b9a99a');
+  box('stucco', cx, 4.6, .12, w + .1, .3, .4, T); box('stucco', cx, 9.1, .18, w + .2, .55, .6, T);
+  const n = Math.max(2, Math.round(w / 3.8));
+  for (let k = 0; k < n; k++) { const xx = x0 + (k + .5) * w / n; fwin(xx, 1.2, 1.5, 2.8, 1, T); box('paint', xx, 2.7, .12, 1.5, 1.3, .03, '#dedcd5'); fwin(xx, 5.4, 1.6, 2.9, 2, T); box('stucco', xx, 8.5, .14, 2.2, .22, .3, T); }
+}

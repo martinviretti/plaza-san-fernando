@@ -40,6 +40,7 @@ const PARTS = [
   ['people/efectos.js', '   Monedas, globos'],
   ['people/personajes.js', '   Personajes: EL MUDO'],
   ['world/vecinos.js', '   Vecinos, palomas'],
+  ['game/cuidacoches.js', '// ==== JUEGO: roles y cuidacoches'],
   ['core/camara.js', '   Cámara: libre'],
   ['core/minimapa.js', '   Minimapa'],
   ['core/sonido.js', '   Sonido ambiente'],

@@ -1,0 +1,86 @@
+/* ============================================================
+   Plaza (senderos, bancos y monumento según OSM)
+   ============================================================ */
+const LAMPS = [], STREETLAMPS = [], BENCHES = [];
+function roundedSquare(h, r) { const s = new THREE.Shape(); s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.quadraticCurveTo(h, -h, h, -h + r); s.lineTo(h, h - r); s.quadraticCurveTo(h, h, h - r, h); s.lineTo(-h + r, h); s.quadraticCurveTo(-h, h, -h, h - r); s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h); return s; }
+function buildPlaza(root) {
+  const PINK = '#bea29b'; plane('granite', 0, .152, 0, 2 * RE, 2 * RE, PINK);
+  { const g = new THREE.ShapeGeometry(roundedSquare(PH, 5), 8).rotateX(-Math.PI / 2); _m.makeTranslation(0, .17, 0); addGeo('grass', g, '#ffffff', _m); g.dispose(); }
+  for (const s of [-1, 1]) { box('concrete', 0, .15, s * (PH + .1), 2 * PH - 9, .1, .22, '#cfc9be'); box('concrete', s * (PH + .1), .15, 0, .22, .1, 2 * PH - 9, '#cfc9be'); }
+  // ronda perimetral interior, ejes y diagonales (como en OSM)
+  for (const s of [-1, 1]) { plane('granite', 0, .204, s * LOOP, 2 * LOOP + 3.6, 3.6, PINK); plane('granite', s * LOOP, .2045, 0, 3.6, 2 * LOOP + 3.6, PINK); }
+  plane('granite', 0, .205, 0, 4, 2 * PH, PINK); plane('granite', 0, .206, 0, 2 * PH, 4, PINK);
+  plane('granite', 0, .207, 0, 3.4, 2 * PH * Math.SQRT2 - 14, PINK, Math.PI / 4); plane('granite', 0, .208, 0, 3.4, 2 * PH * Math.SQRT2 - 14, PINK, -Math.PI / 4);
+  { const g = new THREE.CircleGeometry(14.2, 80).rotateX(-Math.PI / 2); _m.makeTranslation(0, .212, 0); addGeo('granite', g, PINK, _m); g.dispose(); }
+  { const g = new THREE.RingGeometry(14.1, 14.4, 80, 1).rotateX(-Math.PI / 2); _m.makeTranslation(0, .225, 0); addGeo('concrete', g, '#d6d0c4', _m); g.dispose(); }
+  for (const b of BEDS) {
+    { const g = new THREE.CircleGeometry(2.3, 28).rotateX(-Math.PI / 2); _m.makeTranslation(b.x, .235, b.y); addGeo('soil', g, '#ffffff', _m); g.dispose(); }
+    { const g = new THREE.TorusGeometry(2.35, .12, 6, 32).rotateX(Math.PI / 2); _m.makeTranslation(b.x, .24, b.y); addGeo('concrete', g, '#d4cec2', _m); g.dispose(); }
+  }
+  // G003: rejas bajas de hierro verde oscuro alrededor de los canteros (Street View pz_n1)
+  for (const b of BEDS) { const N = 14, r = 2.95, pts = []; for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2; pts.push([b.x + Math.cos(a) * r, b.y + Math.sin(a) * r]); } lowFence(pts, true); }
+  buildMonument();
+  // setos bajos recortados: anillo alrededor del monumento, borde del círculo central y canteros junto a la ronda
+  const hedge = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < .4) return; box('grass', (x0 + x1) / 2, .2, (z0 + z1) / 2, .55, .62, L, '#4f7a32', 0, Math.atan2(x1 - x0, z1 - z0)); };
+  const ringH = (R, gaps) => { const N = Math.round(R * 3); for (let k = 0; k < N; k++) { const a0 = k / N * Math.PI * 2, a1 = (k + 1) / N * Math.PI * 2, am = (a0 + a1) / 2; if (gaps.some(g => Math.abs(((am - g + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 2.6 / R)) continue; hedge(Math.cos(a0) * R, Math.sin(a0) * R, Math.cos(a1) * R, Math.sin(a1) * R); } };
+  { const m = OSM.memorial; push(m[0], 0, m[1]); ringH(5.4, [Math.PI * .25]);
+    { const g = new THREE.RingGeometry(2.3, 5.15, 40, 1).rotateX(-Math.PI / 2); _m.makeTranslation(0, .222, 0); addGeo('soil', g, '#ffffff', _m); g.dispose(); }
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2 + .2, r = k % 2 ? 3.4 : 4.3, g = new THREE.SphereGeometry(.55 + (k % 3) * .12, 10, 8); g.scale(1.3, .75, 1.3); _m.makeTranslation(Math.cos(a) * r, .45, Math.sin(a) * r); addGeo('grass', g, k % 3 ? '#4a7230' : '#5b8a3a', _m); g.dispose(); }
+    pop(); }
+  ringH(14.75, [0, Math.PI / 4, Math.PI / 2, Math.PI * .75, Math.PI, Math.PI * 1.25, Math.PI * 1.5, Math.PI * 1.75]);
+  for (const s of [-1, 1]) for (const [a, b] of [[-LOOP + 5.5, -2.6], [2.6, LOOP - 5.5]]) { hedge(a, s * (LOOP - 2.15), b, s * (LOOP - 2.15)); hedge(s * (LOOP - 2.15), a, s * (LOOP - 2.15), b); }
+  // los 18 bancos de piedra que tiene mapeados OSM, en su posición real
+  OSM.benches.forEach(([x, z, back], i) => {
+    let yaw;
+    if (back) yaw = Math.atan2(-x, -z);
+    else { const cands = [[0, z], [x, 0], [(x + z) / 2, (x + z) / 2], [(x - z) / 2, -(x - z) / 2], [x, Math.sign(z) * LOOP], [Math.sign(x) * LOOP, z]]; let best = null, bd = 1e9; for (const [fx, fz] of cands) { const d = Math.hypot(fx - x, fz - z); if (d < bd) { bd = d; best = [fx, fz]; } } yaw = Math.atan2(best[0] - x, best[1] - z); }
+    stoneBench(x, z, yaw);
+  });
+  for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) for (const d of [20, 30]) { const px = -dz, pz = dx; farola(dx * d + px * 2.9, dz * d + pz * 2.9); farola(dx * d - px * 2.9, dz * d - pz * 2.9); }
+  for (const s of [-1, 1]) for (const t of [-28, -14, 14, 28]) { farola(t, s * (LOOP + 2.5)); farola(s * (LOOP + 2.5), t); }
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) farola(sx * (LOOP + 2.6), sz * (LOOP + 2.6));
+  for (let k = 0; k < 4; k++) { const a = Math.PI / 8 + k * Math.PI / 2; farola(Math.cos(a) * 15.3, Math.sin(a) * 15.3); }
+  for (const [x, z] of [[3, 22], [-3, -22], [22, -3], [-22, 3], [3, LOOP + 2.4], [-LOOP - 2.4, 3]]) { cyl('metal', x, .2, z, .26, .22, .9, 12, '#2f4a3c'); cyl('metal', x, 1.1, z, .28, .28, .06, 12, '#26382f'); }
+  flush(root);
+}
+// reja baja de hierro (~0,65 m): postes, dos planchuelas y barrotes cada 12 cm; todo va al balde 'metal' (geometría fusionada)
+function lowFence(pts, closed = false, h = .65, color = '#1e3326', y0 = .17) {
+  const n = closed ? pts.length : pts.length - 1;
+  for (let i = 0; i < n; i++) {
+    const [x0, z0] = pts[i], [x1, z1] = pts[(i + 1) % pts.length], dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), ry = Math.atan2(dx, dz); if (L < .05) continue;
+    box('metal', x0, y0, z0, .05, h + .04, .05, color);
+    for (const y of [y0 + .07, y0 + h - .05]) box('metal', (x0 + x1) / 2, y, (z0 + z1) / 2, .022, .035, L, color, 0, ry);
+    const nb = Math.max(1, Math.round(L / .12)); for (let k = 1; k < nb; k++) { const t = k / nb; box('metal', x0 + dx * t, y0 + .07, z0 + dz * t, .014, h - .09, .014, color); }
+  }
+  if (!closed) { const [x, z] = pts[pts.length - 1]; box('metal', x, y0, z, .05, h + .04, .05, color); }
+}
+function stoneBench(x, z, yaw) {
+  push(x, .2, z, yaw); const W = '#ebe8e1';
+  box('concrete', 0, .36, 0, 1.75, .11, .5, W);
+  for (const sx of [-1, 1]) { const g = new THREE.CylinderGeometry(.24, .24, .5, 14, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(sx > 0 ? 0 : Math.PI); _m.makeTranslation(sx * .74, .24, 0); addGeo('concrete', g, W, _m); g.dispose(); box('concrete', sx * .74, 0, 0, .16, .3, .46, W); }
+  pop();
+  BENCHES.push({ x, z, yaw, occ: null, seatY: .67 });
+}
+function farola(x, z) {
+  const y = .2, BR = '#a9844c';
+  cyl('metal', x, y, z, .2, .26, .5, 12, BR); cyl('metal', x, y + .5, z, .09, .13, .45, 10, BR); cyl('metal', x, y + .95, z, .07, .085, 2.4, 10, BR);
+  cyl('metal', x, y + 3.35, z, .12, .07, .22, 10, BR); cyl('metal', x, y + 3.57, z, .16, .12, .08, 10, BR);
+  { const g = new THREE.SphereGeometry(.27, 16, 12); _m.makeTranslation(x, y + 3.9, z); addGeo('lamp', g, '#ffffff', _m); g.dispose(); }
+  LAMPS.push(new V3(x, y + 3.9, z));
+}
+function streetLamp(x, z, ax, az) {
+  cyl('metal', x, .15, z, .09, .14, 7.6, 8, '#5b605d');
+  between('metal', new V3(x, 7.6, z), new V3(x + ax * 2.2, 8.0, z + az * 2.2), .06, .05, '#5b605d', 6);
+  box('metal', x + ax * 2.4, 7.85, z + az * 2.4, .7, .14, .35, '#4b504d', 0, Math.atan2(ax, az)); box('lamp', x + ax * 2.4, 7.78, z + az * 2.4, .55, .06, .28, '#ffffff', 0, Math.atan2(ax, az));
+  STREETLAMPS.push(new V3(x + ax * 2.4, 7.8, z + az * 2.4));
+}
+function buildMonument() {
+  const x0 = OSM.memorial[0], z0 = OSM.memorial[1], y = .212;
+  push(x0, 0, z0, 0);
+  box('polished', 0, y, 0, 4.6, .3, 4.6, '#6f6d68'); box('polished', 0, y + .3, 0, 4.4, .3, 4.4, '#62605c'); box('polished', 0, y + .6, 0, 4.3, .3, 4.3, '#5a5955');
+  box('polished', 0, y + .9, 0, 4.2, .6, 4.2, '#5d5b57'); box('polished', 0, y + 1.5, 0, 3.4, 3.4, 3.4, '#4d4c49');
+  box('polished', 0, y + 4.9, 0, 3.9, .42, 3.9, '#5d5b57'); box('polished', 0, y + 5.32, 0, 3.0, .5, 3.0, '#6d6b66');
+  for (const [dx, dz, r] of [[0, 1, 0], [1, 0, Math.PI / 2], [0, -1, Math.PI], [-1, 0, -Math.PI / 2]]) box('metal', dx * 1.72, y + 2.4, dz * 1.72, 1.5, 1.0, .06, '#6e5634', 0, r);
+  pop();
+  COLL.push({ x0: x0 - 5.8, x1: x0 + 5.8, z0: z0 - 5.8, z1: z0 + 5.8 });
+}

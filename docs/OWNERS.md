@@ -8,7 +8,7 @@ Cada sesión de trabajo toca **solo** sus archivos. Si un cambio necesita tocar 
 | **veredas-oeste** | `src/buildings/sarmiento.js`, `src/buildings/3defebrero.js`, `src/buildings/esquinas.js` | fachadas de Sarmiento y 3 de Febrero, las cuatro esquinas de enfrente |
 | **plaza-vida** | `src/world/plaza.js`, `src/world/vegetacion.js`, `src/world/vecinos.js`, `src/traffic/vehiculos.js`, `src/people/peatones.js` | mobiliario, árboles, rejas, autos, colectivos, peatones |
 | **arte** | `src/core/renderer.js`, `src/core/materiales.js`, `src/core/texturas.js`, `src/core/cielo.js`, assets nuevos | luz, materiales PBR, HDRI, posproceso, clima |
-| **juego** | `src/game/**`, `data/roles/**`, `docs/GAME.md`, `src/people/personajes.js` | roles, mecánicas |
+| **juego** | `src/game/**` (hoy `src/game/cuidacoches.js`), `data/roles/**`, `docs/GAME.md`, `src/people/personajes.js` | roles, mecánicas |
 | **orquestador** (sesión principal) | todo lo compartido: `src/core/{util,datos,geometria,carteles,camara,minimapa,sonido,bucle,imports}.js`, `src/buildings/{generico,ayudantes,ciudad}.js`, `src/world/calles.js`, `src/people/{humanos,red-peatonal,efectos}.js`, `src/parts.json`, `tools/`, `qa/`, `docs/`, `CLAUDE.md` | integración, herramientas, cambios transversales |
 
 Archivos compartidos que todas las sesiones pueden **agregar** (no reescribir): `LEARNINGS.md` (una línea al final), `qa/gaps.json` (solo sus propios gaps, campo `notes`), `docs/PREGUNTAS.md`.

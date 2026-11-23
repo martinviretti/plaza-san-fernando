@@ -1,0 +1,155 @@
+/* ============================================================
+   Materiales
+   ============================================================ */
+const M = {};
+const NOCAST = new Set(['grass', 'granite', 'pavers', 'asphalt', 'soil', 'petals', 'railGlass', 'marking', 'roofFlat']);
+const UVS = { grass: 1 / 3.2, granite: .5, pavers: .5, asphalt: 1 / 6, concrete: .5, roofFlat: .5, stucco: .4, brick: 1 / 1.6, wood: 1 / 1.2, roof: .5, copper: .5, bark: 1 / 1.4, far: 1 / 12.8, soil: .5, polished: .33 };
+const SHARED = { uTime: { value: 0 } };
+function antiTile(mat, amt = .3, sc = .11) {
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => { prev && prev.call(mat, sh, r); sh.uniforms.uMacro = { value: T.macro }; sh.fragmentShader = 'uniform sampler2D uMacro;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+#ifdef USE_MAP
+  vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+  float mac = texture2D( uMacro, vMapUv * ${sc.toFixed(4)} ).r * .65 + texture2D( uMacro, vMapUv * ${(sc * .29).toFixed(4)} + .37 ).r * .35;
+  sampledDiffuseColor.rgb *= mix( ${(1 - amt).toFixed(3)}, ${(1 + amt * .7).toFixed(3)}, smoothstep(.2, .8, mac) );
+  diffuseColor *= sampledDiffuseColor;
+#endif`); };
+  mat.customProgramCacheKey = () => 'at' + amt + sc;
+}
+function windPatch(mat, mode) {
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev && prev.call(mat, sh, r); sh.uniforms.uTime = SHARED.uTime;
+    const amp = mode === 'frond' ? 'uv.x*uv.x*0.32' : mode === 'grass' ? 'uv.y*uv.y*0.09' : '0.055+0.04*sin(ph*3.1)';
+    sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <project_vertex>', `
+  vec4 mvPosition = vec4( transformed, 1.0 );
+  #ifdef USE_INSTANCING
+    mvPosition = instanceMatrix * mvPosition;
+  #endif
+  vec4 wpW = modelMatrix * mvPosition;
+  float ph = wpW.x*0.21 + wpW.z*0.17;
+  float amp = ${amp};
+  float gust = 0.75 + 0.35*sin(uTime*0.23 + wpW.x*0.01);
+  wpW.x += (sin(uTime*1.3+ph)*0.6 + sin(uTime*2.7+ph*1.7)*0.3) * amp * gust;
+  wpW.z += cos(uTime*1.1+ph*1.3)*0.5 * amp * gust;
+  wpW.y += sin(uTime*2.1+ph*2.0) * amp * 0.25;
+  mvPosition = viewMatrix * wpW;
+  gl_Position = projectionMatrix * mvPosition;`);
+  };
+  const k = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
+  mat.customProgramCacheKey = () => k + 'wind' + mode;
+}
+function std(o) { return new THREE.MeshStandardMaterial(o); }
+function buildMaterials() {
+  const ns = v => new V2(v, v);
+  M.grass = std({ map: T.grass, normalMap: T.grassN, normalScale: ns(.9), roughness: .96 }); antiTile(M.grass, .34, .09);
+  M.granite = std({ map: T.granite, normalMap: T.graniteN, normalScale: ns(.55), roughness: .62 }); antiTile(M.granite, .16, .07);
+  M.pavers = std({ map: T.pavers, normalMap: T.paversN, normalScale: ns(.8), roughness: .82 }); antiTile(M.pavers, .2, .08);
+  M.asphalt = std({ map: T.asphalt, normalMap: T.asphaltN, normalScale: ns(.5), roughness: .93 }); antiTile(M.asphalt, .26, .05);
+  M.concrete = std({ map: T.concrete, vertexColors: true, roughness: .9 });
+  M.roofFlat = std({ map: T.concrete, vertexColors: true, roughness: .95 });
+  M.stucco = std({ map: T.stucco, normalMap: T.stuccoN, normalScale: ns(.45), vertexColors: true, roughness: .88 });
+  M.brick = std({ map: T.brick, normalMap: T.brickN, normalScale: ns(.7), vertexColors: true, roughness: .86 });
+  M.wood = std({ map: T.wood, vertexColors: true, roughness: .68 });
+  M.roof = std({ map: T.roof, vertexColors: true, roughness: .8 });
+  M.copper = std({ map: T.copper, vertexColors: true, metalness: .55, roughness: .42 });
+  M.metal = std({ vertexColors: true, metalness: .55, roughness: .42 });
+  M.paint = std({ vertexColors: true, roughness: .62 });
+  M.cloth = std({ vertexColors: true, roughness: .95, side: THREE.DoubleSide });
+  M.glass = std({ vertexColors: true, metalness: .25, roughness: .05, envMapIntensity: 1.6 });
+  M.glassLit = std({ vertexColors: true, metalness: .3, roughness: .1, emissive: new THREE.Color('#ffc98a'), emissiveIntensity: 0 });
+  M.dark = std({ vertexColors: true, roughness: .97 });
+  M.far = std({ map: T.far, emissiveMap: T.farE, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0, vertexColors: true, roughness: .85 });
+  M.lamp = std({ color: '#fff3da', emissive: new THREE.Color('#ffd49a'), emissiveIntensity: .05, roughness: .3 });
+  M.bark = std({ map: T.bark, normalMap: T.barkN, normalScale: ns(1), vertexColors: true, roughness: .95 });
+  M.signs = std({ emissive: new THREE.Color('#ffffff'), emissiveIntensity: .05, roughness: .45, side: THREE.DoubleSide });
+  M.rose = std({ map: T.rose, emissiveMap: T.rose, emissive: new THREE.Color('#ffffff'), emissiveIntensity: .08, roughness: .2, metalness: .1 });
+  M.polished = std({ map: T.concrete, vertexColors: true, roughness: .32, metalness: .05 });
+  M.soil = std({ map: T.soil, roughness: 1 });
+  M.marking = std({ vertexColors: true, roughness: .7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  M.railGlass = std({ color: '#a8c2c6', metalness: .3, roughness: .05, transparent: true, opacity: .32, depthWrite: false });
+  M.petals = std({ map: T.petals, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  M.frond = std({ map: T.frond, alphaTest: .45, side: THREE.DoubleSide, vertexColors: true, roughness: .78 }); windPatch(M.frond, 'frond');
+  M.frondDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: T.frond, alphaTest: .45 }); windPatch(M.frondDepth, 'frond');
+}
+
+/* Ventanas con interior falso (interior mapping): cada vidrio muestra una habitación o un local en profundidad */
+const WINU = { uNight: { value: 0 }, uSky: { value: new THREE.Color('#c6dbee') } };
+function windowMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]), fog: true,
+    vertexShader: `attribute vec3 aTan; attribute vec3 aNrm; attribute vec2 aSize; attribute vec2 aInfo;
+varying vec2 vUv; varying vec3 vRay; varying vec2 vInfo; varying vec2 vSize;
+#include <fog_pars_vertex>
+void main(){ vUv = uv; vInfo = aInfo; vSize = aSize; vec4 wp = modelMatrix * vec4(position, 1.0); vec3 V = wp.xyz - cameraPosition;
+ vRay = vec3(dot(V, aTan), V.y, -dot(V, aNrm)); vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;
+ #include <fog_vertex>
+}`,
+    fragmentShader: `uniform float uNight; uniform vec3 uSky;
+varying vec2 vUv; varying vec3 vRay; varying vec2 vInfo; varying vec2 vSize;
+#include <common>
+#include <fog_pars_fragment>
+float hs(float n){ return fract(sin(n*91.345+7.13)*43758.5453); }
+float hv(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+void main(){
+  float kind = vInfo.x, sd = vInfo.y;
+  float D = kind < 0.5 ? 4.5 : (kind < 1.5 ? 3.6 : 6.0);
+  vec3 B = vec3(vSize, D); vec3 p = vec3(vUv * vSize, 0.0); vec3 d = normalize(vRay);
+  float tx = d.x > 0.0 ? (B.x - p.x) / max(d.x, 1e-4) : p.x / max(-d.x, 1e-4);
+  float ty = d.y > 0.0 ? (B.y - p.y) / max(d.y, 1e-4) : p.y / max(-d.y, 1e-4);
+  float tz = (B.z - p.z) / max(d.z, 1e-4);
+  float t = min(min(tx, ty), tz); vec3 h = p + d * t;
+  vec3 wallC = mix(vec3(.86,.83,.77), mix(vec3(.74,.80,.84), vec3(.87,.77,.68), hs(sd*1.7)), hs(sd*3.1));
+  vec3 col;
+  if (t == tz) {
+    col = wallC;
+    if (kind < 0.5) { float sy = h.y / 0.5; float fy = fract(sy); vec2 cell = vec2(floor(h.x / 0.32), floor(sy));
+      vec3 prod = mix(vec3(.6,.57,.52), vec3(hv(cell + sd), hv(cell + sd + 7.1), hv(cell + sd + 3.7)) * .85, .45) * (.75 + .3 * hv(cell * 1.7 + sd));
+      float inS = step(0.35, h.y) * step(h.y, 2.3); float gap = step(0.08, fract(h.x / 0.32)) * step(0.14, fy) * step(fy, 0.88);
+      col = mix(wallC * .9, mix(vec3(.32,.24,.17), prod, gap), inS);
+    } else if (kind < 1.5) { vec2 c = h.xy - vec2(B.x * (0.3 + 0.4 * hs(sd*2.3)), 1.55); if (abs(c.x) < 0.33 && abs(c.y) < 0.24) col = mix(vec3(.2,.3,.45), vec3(.7,.5,.3), hs(sd*4.1)); }
+    else { if (h.y < 1.05) col = vec3(.36,.34,.31); if (h.y > 2.1 && h.y < 2.5) col = mix(vec3(.2,.35,.55), vec3(.0,.5,.3), hs(sd)); }
+  } else if (t == ty) {
+    if (d.y < 0.0) { vec2 gg = floor(h.xz / 0.5); float ck = mod(gg.x + gg.y, 2.0); col = kind < 1.5 && kind > 0.5 ? mix(vec3(.45,.32,.22), vec3(.52,.37,.26), ck) : mix(vec3(.76,.74,.71), vec3(.62,.6,.58), ck); }
+    else { col = vec3(.92,.91,.88); float panel = step(0.72, fract(h.z / 1.2)) * step(0.25, fract(h.x / 1.5)); col += panel * (kind > 0.5 && kind < 1.5 ? 0.4 : 1.6); }
+  } else {
+    col = wallC * 0.84;
+    if (kind < 0.5 && h.y > 0.35 && h.y < 2.3) { vec2 cell = vec2(floor(h.z / 0.32), floor(h.y / 0.5)); col = mix(col, mix(vec3(.6,.57,.52), vec3(hv(cell+sd+11.), hv(cell+sd+2.), hv(cell+sd+5.)) * .85, .4), .6); }
+  }
+  col *= mix(1.0, 0.5, clamp(h.z / B.z, 0.0, 1.0));
+  float lit = (kind < 0.5 || kind > 1.5) ? 1.0 : step(0.48, hs(sd * 7.7));
+  float k = mix(0.46, lit > 0.5 ? ((kind > 0.5 && kind < 1.5) ? 1.0 : 0.62) : 0.03, uNight);
+  col *= k * ((kind > 0.5 && kind < 1.5) ? vec3(1.0, .88, .72) : vec3(1.0, .98, .94));
+  if (kind > 0.5 && kind < 1.5) { float e = hs(sd*5.3) * .36; float bl = hs(sd*9.1);
+    float dimC = mix(0.55, lit > .5 ? 1.0 : 0.05, uNight);
+    if (vUv.x < e || vUv.x > 1.0 - e * .7) col = mix(vec3(.78,.72,.62), vec3(.55,.6,.66), hs(sd*2.9)) * dimC;
+    if (vUv.y > 1.0 - bl * .45) col = vec3(.7,.68,.64) * mix(.5, .07, uNight); }
+  float fr = 0.07 + 0.55 * pow(1.0 - clamp(d.z, 0.0, 1.0), 4.0);
+  col = mix(col, uSky, fr * (1.0 - uNight * .75));
+  float edge = min(min(vUv.x, 1.0 - vUv.x) * vSize.x, min(vUv.y, 1.0 - vUv.y) * vSize.y);
+  col *= mix(.5, 1.0, smoothstep(0.0, 0.05, edge));
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`
+  });
+}
+const WIN = { pos: [], uv: [], tan: [], nrm: [], size: [], info: [] };
+const _wt = new V3(), _wn = new V3();
+function addWindow(x, y, z, w, h, kind, sd) {
+  const Mx = curM(), P = [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]].map(([a, b]) => new V3(a, b, z).applyMatrix4(Mx));
+  _wt.set(1, 0, 0).transformDirection(Mx); _wn.set(0, 0, 1).transformDirection(Mx);
+  const UVc = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  for (const k of [0, 1, 2, 0, 2, 3]) { WIN.pos.push(P[k].x, P[k].y, P[k].z); WIN.uv.push(UVc[k][0], UVc[k][1]); WIN.tan.push(_wt.x, _wt.y, _wt.z); WIN.nrm.push(_wn.x, _wn.y, _wn.z); WIN.size.push(w, h); WIN.info.push(kind, sd); }
+}
+let WINMAT = null;
+function flushWindows(root) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(WIN.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(WIN.uv, 2));
+  g.setAttribute('aTan', new THREE.Float32BufferAttribute(WIN.tan, 3)); g.setAttribute('aNrm', new THREE.Float32BufferAttribute(WIN.nrm, 3));
+  g.setAttribute('aSize', new THREE.Float32BufferAttribute(WIN.size, 2)); g.setAttribute('aInfo', new THREE.Float32BufferAttribute(WIN.info, 2));
+  WINMAT = windowMaterial(); WINMAT.uniforms.uNight = WINU.uNight; WINMAT.uniforms.uSky = WINU.uSky;
+  const m = new THREE.Mesh(g, WINMAT); m.matrixAutoUpdate = false; root.add(m);
+  for (const k in WIN) WIN[k] = [];
+}

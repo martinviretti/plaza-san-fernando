@@ -1,0 +1,39 @@
+/* ============================================================
+   Renderer, escena, cámara
+   ============================================================ */
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); }
+catch (e) { $('fatal').style.display = 'grid'; $('loader').classList.add('done'); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+// AgX en vez de ACES: ACES saturaba el adoquín rosado y los verdes a neón; AgX queda más cerca de las fotos de Street View.
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$('stage').appendChild(renderer.domElement);
+const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xc4d6e6, 160, 900);
+const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.5, 2600);
+camera.position.set(70, 62, 95);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 4, -6); controls.enableDamping = true; controls.dampingFactor = 0.075;
+controls.maxPolarAngle = Math.PI * 0.485; controls.minDistance = 2.5; controls.maxDistance = 420; controls.rotateSpeed = 0.55;
+// El render target lleva DepthTexture para que el GTAO reutilice el depth del RenderPass (sin re-renderizar la escena).
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(innerWidth, innerHeight) }));
+composer.addPass(new RenderPass(scene, camera));
+// Oclusión ambiental (GTAO) + sombras de contacto: solo en Alta (a media resolución) y Ultra (completa).
+// Radio en metros: chico para que oscurezca rincones, zócalos, bancos y pies sin ensuciar fachadas enteras.
+const gtao = new GTAOPass(scene, camera, innerWidth, innerHeight, undefined,
+  { radius: 2, distanceExponent: 1.2, thickness: 2, scale: 1.6, samples: 12, distanceFallOff: 1, screenSpaceRadius: false },
+  { lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+gtao.blendIntensity = 1; gtao.enabled = false; let AO_RES = .5;
+{ const setSz = gtao.setSize.bind(gtao); gtao.setSize = (w, h) => setSz(Math.max(1, Math.round(w * AO_RES)), Math.max(1, Math.round(h * AO_RES))); }
+// Normales reconstruidas desde el depth del RenderPass: no hay pase extra de normales (que duplicaba los draw calls)
+// y respeta solo lo que escribe depth (hojas con alphaTest bien recortadas; cielo y transparentes fuera).
+{ const rnd0 = gtao.render.bind(gtao); gtao.render = (r, wb, rb, ...a) => { if (rb.depthTexture && gtao.depthTexture !== rb.depthTexture) gtao.setGBuffer(rb.depthTexture); rnd0(r, wb, rb, ...a); }; }
+composer.addPass(gtao);
+const bloom = new UnrealBloomPass(new V2(innerWidth, innerHeight), 0.15, 0.55, 3.5);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());

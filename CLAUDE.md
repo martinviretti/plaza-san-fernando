@@ -9,10 +9,23 @@ Idioma de todo (código, comentarios, commits, docs): español rioplatense. Tér
 - `node tools/qa/lint.mjs --all` · sintaxis y JSON (<1 s).
 - `node tools/qa/smoke.mjs` · carga completa sin errores (~1 min). Si corren varios agentes a la vez, cada uno usa su puerto: `QA_PORT=8792 node tools/qa/smoke.mjs`.
 - `node tools/qa/shots.mjs [regex]` · render de puntos de control + rendimiento + `qa/out/report.html` (foto real al lado del render).
-- `window.__plaza`: `flyTo(pos, tgt, dur)`, `simStep(n)`, `setTOD(k, instant)`, `applyQuality(q)`, `CARS`, `PEDS`, `SIGNS()`, `renderer`, `scene`, `composer`.
+- `window.__plaza`: `flyTo(pos, tgt, dur)`, `simStep(n)`, `setTOD(k, instant)`, `applyQuality(q)`, `game` (rol jugable: `start('cuidacoches')`, `state`), `CARS`, `PEDS`, `SIGNS()`, `renderer`, `scene`, `composer`.
 - Requisito: `npm install` (solo instala playwright-core; usa el Chrome del sistema).
 
-## Mapa del código (`src/main.js`, en proceso de modularización — gap G009)
+## Mapa del código (partido por cuadra y sistema — decisión D003)
+`src/main.js` es solo el cargador: trae `src/parts.json`, concatena las partes en ese orden y las ejecuta como un único módulo (`plaza.js` en la consola; `node tools/where.mjs <línea>` dice archivo y línea reales). Todas las partes comparten el mismo ámbito: no hay `import`/`export` entre ellas, y no se puede usar `import.meta` (usar `new URL('data/...', document.baseURI)`). Dueños de cada archivo: `docs/OWNERS.md`.
+
+| Carpeta | Partes |
+|---|---|
+| `src/core/` | imports, util, datos, renderer, texturas, carteles, materiales, geometria, cielo, camara, minimapa, sonido, bucle |
+| `src/world/` | calles, plaza, vegetacion, vecinos |
+| `src/buildings/` | iglesia, municipalidad, generico, 3defebrero, ayudantes, madero, sarmiento, constitucion, esquinas, ciudad |
+| `src/people/` | humanos, red-peatonal, peatones, efectos, personajes |
+| `src/traffic/` | vehiculos |
+| `src/game/` | cuidacoches (roles; fichas en `data/roles/`) |
+
+Funciones clave por bloque:
+
 | Bloque | Funciones clave |
 |---|---|
 | Datos | `OSM` (de `data/osm.json`), `OSMB` (edificios con bbox), constantes `RC` 48,96 · `BLD` 40,76 · `PITCH` 97,92 · `LOOP` 37,5 |
@@ -20,7 +33,7 @@ Idioma de todo (código, comentarios, commits, docs): español rioplatense. Tér
 | Ventanas | `addWindow(x,y,z,w,h,kind,seed)` con interior simulado; kind 0 local, 1 vivienda, 2 oficina/banco |
 | Fachadas | `build3deFebrero`, `buildMadero`, `buildSarmiento`, `buildConstitucion`, `buildCorners`/`cornerBuilding`; helpers `fwin`, `shopF`, `ironBal`, `balus`, `stripes`, `umbrella`, `whiteCorner` |
 | Carteles | POI de OSM → `placeSigns` sobre las fachadas registradas con `regF(x0,x1,shop)`; carteles propios con `xsign(text,bg,fg,x,y,w,h,z)`; estilos de marca en `BRAND` |
-| Plaza | `buildPlaza`, `stoneBench`, `farola`, `buildMonument`, `buildStatue`, árboles `tPlat/tTipa/tJac/tPalm` |
+| Plaza | `buildPlaza`, `stoneBench`, `farola`, `buildMonument`, `buildStatue`, árboles `tPlatano` (plaza), `tPlat` (veredas), `tPalm`; rejas `lowFence` |
 | Vehículos | `CAR_DIMS`, `CAR_PROF` (silueta lateral), `carGeo`, `makeCar`, clase `Car` (IDM + intersecciones + estacionamiento) |
 | Personas | GLTF Michelle/readyplayer + clips de Xbot con retargeting propio (`loadHumans`, `makeHuman`, `aim`); el Mudo y el Hormiga son corrutinas (`function*`) |
 

@@ -1,0 +1,67 @@
+/* 3 de Febrero (vereda frente a la plaza), copiada de Street View (ago 2024), de Madero hacia Sarmiento */
+function build3deFebrero() {
+  push(BLD, .15, PITCH - BLD, Math.PI); // x local = 40,76 - x mundo
+  const tw = (x, y, w, h, kind = 1) => { box('stucco', x, y - .12, .02, w + .3, h + .26, .1, '#f2efe8'); addWindow(x, y + h / 2, .08, w, h, kind, rnd() * 999); };
+  const reg = (x0, x1) => { const f = { M: curM().clone(), x0, x1, shop: true, near: true }; f.inv = f.M.clone().invert(); FACADES.push(f); };
+  reg(5.5, 14.8); reg(44.8, 57.4); reg(38.6, 44.8); reg(57.4, 67);
+  const iron = (x, y, w) => { box('stucco', x, y, .3, w + .4, .14, .7, '#e9e6de'); box('metal', x, y + 1.0, .62, w + .3, .05, .05, '#1c1f1f'); for (let b = -w / 2; b <= w / 2 + .01; b += .14) box('metal', x + b, y + .14, .62, .025, .86, .025, '#1c1f1f'); };
+  // Banco Nación (999): neoclásico blanco, 2 plantas, gran ventanal en arco y balcones de hierro
+  { const x0 = 0, w = 14.8, H = 12.2, cx = x0 + w / 2, W = '#ecebe5';
+    box('stucco', cx, 0, -9, w, H, 18, W); box('stucco', cx, 0, .1, w, 1.0, .3, '#d9d7cf');
+    for (let y = 1.4; y < 5.6; y += .55) box('stucco', cx, y, .06, w, .05, .14, '#d6d4cc');
+    box('stucco', cx, 5.7, .15, w + .3, .4, .5, '#f4f3ee'); box('stucco', cx, 10.6, .2, w + .5, .55, .8, '#f4f3ee'); box('stucco', cx, 11.15, .05, w + .2, 1.0, .3, W);
+    for (let k = 0; k < 18; k++) box('stucco', x0 + .4 + k * .82, 10.35, .3, .22, .3, .3, '#f4f3ee');
+    arch('stucco', x0 + 4.2, .9, .3, 4.2, 5.4, .3, '#f4f3ee'); addWindow(x0 + 4.2, .9 + 2.35, .32, 3.2, 4.5, 2, 11); // ventanal en arco
+    for (const xx of [x0 + 9.2, x0 + 12.4]) { tw(xx, 1.1, 1.3, 3.2, 2); box('wood', xx, 1.1, .2, 1.1, 2.9, .05, '#2a2522'); }
+    for (const xx of [x0 + 2.2, x0 + 6.2, x0 + 9.2, x0 + 12.4]) { tw(xx, 6.6, 1.25, 2.9, 2); iron(xx, 6.45, 1.6); box('stucco', xx, 9.65, .2, 1.9, .3, .4, '#f4f3ee'); }
+    { const g = new THREE.TorusGeometry(.55, .1, 6, 20); _m.makeTranslation(x0 + 4.2, 7.9, .25); addGeo('stucco', g, '#f4f3ee', _m); g.dispose(); }
+    cyl('metal', x0 + 1.2, 4.2, .9, .025, .025, 1.8, 6, '#cfcfca'); // asta de bandera
+    worldRect(x0, -18, x0 + w, .2); }
+  // casona blanca italianizante
+  { const x0 = 14.8, w = 7.6, H = 9.6, cx = x0 + w / 2;
+    box('stucco', cx, 0, -8, w, H, 16, '#e6e3da'); box('stucco', cx, H - .8, .15, w + .2, .5, .6, '#f0eee7'); box('stucco', cx, 4.6, .1, w, .3, .35, '#f0eee7');
+    tw(x0 + 1.8, 1.0, 1.2, 2.8); box('wood', x0 + 5.2, 0, .1, 1.3, 3.4, .06, '#2a2724');
+    for (const xx of [x0 + 1.8, x0 + 5.2]) { tw(xx, 5.3, 1.2, 2.7); iron(xx, 5.15, 1.4); }
+    worldRect(x0, -16, x0 + w, .2); }
+  // 981: base de paneles verde oliva, planta baja retirada sobre columnas y torre con balcones
+  { const x0 = 22.4, w = 16.2, cx = x0 + w / 2, OL = '#a9a47e';
+    box('stucco', cx, 0, -12, w, 3.4, 20, '#d9d2c2'); // planta baja retirada (fondo)
+    addWindow(x0 + 4.5, 1.6, -2.95, 3, 2.6, 2, 21);
+    for (const xx of [x0 + 2.6, x0 + 6.4, x0 + 10.2, x0 + 13.8]) box('polished', xx, 0, -.6, .8, 3.4, .8, '#e6dccb');
+    box('concrete', cx, 0, -1.2, 3.2, .45, 1.4, '#cfc6b4'); box('concrete', cx + 3.4, 0, -1.2, 2.4, .45, 1.4, '#cfc6b4');
+    box('stucco', cx, 3.4, -9, w, 4.3, 18, OL);
+    for (let k = 0; k <= 10; k++) box('stucco', x0 + k * w / 10, 3.4, .02, .06, 4.3, .05, '#8f8b6a');
+    for (const [xx, ww] of [[x0 + 3.2, 3.6], [x0 + 8.2, 3.6], [x0 + 13.2, 3.2]]) addWindow(xx, 5.5, .06, ww, 1.6, 1, xx);
+    for (let f = 0; f < 6; f++) { const y = 7.7 + f * 2.9; box('stucco', cx, y, -12, w - 1.2, 2.9, 14, '#ece6d6'); box('concrete', cx, y - .05, -4.2, w - .6, .18, 1.6, '#e3ddd0'); box('metal', cx, y + .95, -3.5, w - .8, .05, .05, '#2b2d2c'); for (let b = 0; b < 30; b++) box('metal', x0 + .6 + b * (w - 1.2) / 29, y + .13, -3.5, .025, .82, .025, '#2b2d2c'); addWindow(cx, y + 1.3, -4.98, w - 3, 2.2, 1, 40 + f); }
+    worldRect(x0, -20, x0 + w, .2); }
+  // angosto de ladrillo y blanco, 3 plantas
+  { const x0 = 38.6, w = 6.2, cx = x0 + w / 2;
+    box('brick', cx, 0, -8, w, 10.6, 16, '#ffffff'); box('stucco', cx, 0, .05, w, 3.6, .2, '#ece9e1');
+    addWindow(cx, 1.6, .17, w - 1.6, 2.6, 0, 52); box('paint', cx, 3.0, .2, w - .6, .5, .12, '#d9d4c8');
+    for (const y of [4.4, 7.4]) { tw(cx, y, 2.4, 2.0); box('stucco', cx, y + 2.3, .1, w, .25, .3, '#f0ede6'); }
+    worldRect(x0, -16, x0 + w, .2); }
+  // 4 plantas revestido en piedra gris, restaurante con mesas (Lo de Carlitos) y acceso de ambulancias
+  { const x0 = 44.8, w = 12.6, cx = x0 + w / 2, GR = '#bdbab2';
+    box('stucco', cx, 0, -9, w, 15.6, 18, GR);
+    box('wood', x0 + 4.5, 0, .05, 8.6, 3.6, .14, '#8a5a32'); addWindow(x0 + 4.5, 1.7, .2, 7.6, 2.7, 0, 61);
+    box('dark', x0 + 10.4, 0, .06, 1.9, 2.9, .05, '#141414'); box('paint', x0 + 9.1, .4, .45, .32, 2.2, .1, '#f4f4f4');
+    box('paint', cx, 3.4, .2, w, .6, .3, '#4a4038');
+    for (let f = 0; f < 3; f++) { const y = 4.4 + f * 3.4; for (const xx of [x0 + 2.4, x0 + 6.3, x0 + 10.2]) { tw(xx, y, 1.6, 1.9); box('metal', xx + .6, y - .2, .35, .7, .5, .45, '#e4e4e0'); } box('stucco', cx, y - .35, .5, w - .6, .14, 1.0, '#d2cfc8'); box('metal', cx, y + .65, .98, w - .6, .05, .05, '#2a2c2c'); }
+    box('stucco', cx, 15.2, .2, w + .2, .4, .5, '#d9d6cf');
+    for (let k = 0; k < 4; k++) { const tx = x0 + 1.5 + k * 2.3; cyl('wood', tx, .15, 2.2, .05, .05, .72, 6, '#6b4a30'); box('wood', tx, .87, 2.2, .75, .05, .75, '#7a5534'); for (const s of [-1, 1]) box('wood', tx + s * .55, .15, 2.2, .4, .45, .4, '#6b4a30'); }
+    worldRect(x0, -18, x0 + w, .2); }
+  // ladrillo con aberturas blancas, 3 plantas
+  { const x0 = 57.4, w = 9.6, cx = x0 + w / 2;
+    box('brick', cx, 0, -8, w, 11.2, 16, '#ffffff'); addWindow(cx, 1.7, .08, w - 2, 2.8, 0, 71); box('paint', cx, 3.4, .1, w, .5, .2, '#efece4');
+    for (const y of [4.6, 7.8]) for (const xx of [x0 + 2.4, x0 + 7.2]) tw(xx, y, 1.8, 2.1);
+    worldRect(x0, -16, x0 + w, .2); }
+  // esquina con Sarmiento: casona blanca de piedra almohadillada, 3 plantas, persianas grises (Juzgado de Paz)
+  { const x0 = 67, w = 14.52, cx = x0 + w / 2, W = '#ecebe6', T = '#f6f5f1';
+    box('stucco', cx, 0, -10, w, 12.4, 20, W); box('stucco', cx, 0, .06, w, .7, .16, '#c9c7bf');
+    for (let y = .9; y < 11.6; y += .45) box('stucco', cx, y, .06, w, .05, .14, '#d9d8d2');
+    box('stucco', cx, 4.1, .14, w + .1, .3, .4, T); box('stucco', cx, 8.0, .14, w + .1, .25, .35, T); box('stucco', cx, 11.8, .2, w + .3, .6, .7, T);
+    for (let k = 0; k < 4; k++) { const xx = x0 + 1.9 + k * 3.6; fwin(xx, 1.0, 1.4, 2.4, 1, T); box('paint', xx, 2.3, .14, 1.4, 1.2, .03, '#a9aaa6'); for (const y of [4.8, 8.7]) { fwin(xx, y, 1.5, 2.4, 1, T); box('paint', xx, y + 1.2, .14, 1.5, 1.2, .03, '#a9aaa6'); } }
+    for (let k = 0; k < 4; k++) box('stucco', x0 + 1.6 + k * 3.6, 0, 1.0, 1.2, .5, .6, '#8d8f8a');
+    regF(x0, x0 + w, false); worldRect(x0, -20, x0 + w, .2); }
+  pop(); flush(SCENEROOT);
+}
