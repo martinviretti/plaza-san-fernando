@@ -1,7 +1,7 @@
 /* ============================================================
    Plaza (senderos, bancos y monumento según OSM)
    ============================================================ */
-const LAMPS = [], STREETLAMPS = [], BENCHES = [], FENCED_BED = 2;
+const LAMPS = [], STREETLAMPS = [], BENCHES = [], FENCED_BED = 2, MON_TOP = .212 + 3.63;
 function roundedSquare(h, r) { const s = new THREE.Shape(); s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.quadraticCurveTo(h, -h, h, -h + r); s.lineTo(h, h - r); s.quadraticCurveTo(h, h, h - r, h); s.lineTo(-h + r, h); s.quadraticCurveTo(-h, h, -h, h - r); s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h); return s; }
 function buildPlaza(root) {
   const PINK = '#bea29b'; plane('granite', 0, .152, 0, 2 * RE, 2 * RE, PINK);
@@ -22,9 +22,11 @@ function buildPlaza(root) {
   const hedge = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < .4) return; box('grass', (x0 + x1) / 2, .2, (z0 + z1) / 2, .55, .62, L, '#4f7a32', 0, Math.atan2(x1 - x0, z1 - z0)); };
   const ringH = (R, gaps) => { const N = Math.round(R * 3); for (let k = 0; k < N; k++) { const a0 = k / N * Math.PI * 2, a1 = (k + 1) / N * Math.PI * 2, am = (a0 + a1) / 2; if (gaps.some(g => Math.abs(((am - g + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 2.6 / R)) continue; hedge(Math.cos(a0) * R, Math.sin(a0) * R, Math.cos(a1) * R, Math.sin(a1) * R); } };
   { const m = OSM.memorial; push(m[0], 0, m[1]); ringH(5.4, [Math.PI * .25]);
-    { const g = new THREE.RingGeometry(2.3, 5.15, 40, 1).rotateX(-Math.PI / 2); _m.makeTranslation(0, .222, 0); addGeo('soil', g, '#ffffff', _m); g.dispose(); }
-    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2 + .2, r = k % 2 ? 3.4 : 4.3, g = new THREE.SphereGeometry(.55 + (k % 3) * .12, 10, 8); g.scale(1.3, .75, 1.3); _m.makeTranslation(Math.cos(a) * r, .45, Math.sin(a) * r); addGeo('grass', g, k % 3 ? '#4a7230' : '#5b8a3a', _m); g.dispose(); }
-    pop(); }
+    { const g = new THREE.RingGeometry(1.5, 5.15, 40, 1).rotateX(-Math.PI / 2); _m.makeTranslation(0, .222, 0); addGeo('soil', g, '#ffffff', _m); g.dispose(); }
+    pop();
+    // G016: dentro del seto, matas sueltas de ~1-1,4 m con algo de flor azul (salvias, pz_m1/pz_c3), no bochas recortadas
+    const SALVIA = ['#3f6b2c', '#4a7733', '#557f3a', '#466f30', '#3f6b2c', '#4a7733', '#4e5476'];
+    for (let k = 0; k < 13; k++) { const a = k / 13 * Math.PI * 2 + R(-.15, .15), r = k % 2 ? R(2.4, 3.1) : R(3.6, 4.4); looseShrub(m[0] + Math.cos(a) * r, m[1] + Math.sin(a) * r, R(1, 1.4), R(1.4, 1.9), SALVIA); } }
   ringH(14.75, [0, Math.PI / 4, Math.PI / 2, Math.PI * .75, Math.PI, Math.PI * 1.25, Math.PI * 1.5, Math.PI * 1.75]);
   for (const s of [-1, 1]) for (const [a, b] of [[-LOOP + 5.5, -2.6], [2.6, LOOP - 5.5]]) { hedge(a, s * (LOOP - 2.15), b, s * (LOOP - 2.15)); hedge(s * (LOOP - 2.15), a, s * (LOOP - 2.15), b); }
   // los 18 bancos de piedra que tiene mapeados OSM, en su posición real
@@ -73,12 +75,14 @@ function streetLamp(x, z, ax, az) {
   STREETLAMPS.push(new V3(x + ax * 2.4, 7.8, z + az * 2.4));
 }
 function buildMonument() {
+  // G016: pedestal de granito oscuro pardo, semimate (el 'polished' reflejaba el cielo y quedaba gris azulado). Medido en pz_m1 a ~5,9 m:
+  // fuste de ~2,1 m de lado y tope a ~3,8 m (antes 3,4 m y 6 m); zócalo, fuste, cornisa y dado bajo la estatua; placa de bronce y placa clara
+  if (!M.granitoMon) M.granitoMon = std({ map: T.concrete, vertexColors: true, roughness: .5, metalness: 0 });
   const x0 = OSM.memorial[0], z0 = OSM.memorial[1], y = .212;
   push(x0, 0, z0, 0);
-  box('polished', 0, y, 0, 4.6, .3, 4.6, '#6f6d68'); box('polished', 0, y + .3, 0, 4.4, .3, 4.4, '#62605c'); box('polished', 0, y + .6, 0, 4.3, .3, 4.3, '#5a5955');
-  box('polished', 0, y + .9, 0, 4.2, .6, 4.2, '#5d5b57'); box('polished', 0, y + 1.5, 0, 3.4, 3.4, 3.4, '#4d4c49');
-  box('polished', 0, y + 4.9, 0, 3.9, .42, 3.9, '#5d5b57'); box('polished', 0, y + 5.32, 0, 3.0, .5, 3.0, '#6d6b66');
-  for (const [dx, dz, r] of [[0, 1, 0], [1, 0, Math.PI / 2], [0, -1, Math.PI], [-1, 0, -Math.PI / 2]]) box('metal', dx * 1.72, y + 2.4, dz * 1.72, 1.5, 1.0, .06, '#6e5634', 0, r);
+  box('granitoMon', 0, y, 0, 2.9, .35, 2.9, '#4a4039'); box('granitoMon', 0, y + .35, 0, 2.1, 2.7, 2.1, '#3a312b');
+  box('granitoMon', 0, y + 3.05, 0, 2.4, .28, 2.4, '#463c35'); box('granitoMon', 0, y + 3.33, 0, 1.6, .3, 1.6, '#4a4039');
+  for (const [dx, dz, r] of [[0, 1, 0], [1, 0, Math.PI / 2], [0, -1, Math.PI], [-1, 0, -Math.PI / 2]]) { box('metal', dx * 1.07, y + 2.05, dz * 1.07, 1.05, .62, .04, '#7a6038', 0, r); if (dz) box('concrete', dx * 1.07, y + 1.05, dz * 1.07, .8, .34, .04, '#d8d3c8', 0, r); }
   pop();
   COLL.push({ x0: x0 - 5.8, x1: x0 + 5.8, z0: z0 - 5.8, z1: z0 + 5.8 });
 }

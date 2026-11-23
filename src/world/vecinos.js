@@ -40,9 +40,9 @@ function buildStatue() {
   const bronze = std({ color: '#e6e1d6', metalness: 0, roughness: .62 }), x = OSM.memorial[0], z = OSM.memorial[1]; // mármol blanco (Street View)
   if (HUM.ok) {
     const r = makeHuman({ female: false, h: 2.7, beard: true, noHair: true }); r.inner.traverse(m => { if (m.isMesh) { m.material = bronze; m.castShadow = true; } });
-    r.acts.idle.time = .3; r.acts.walk.setEffectiveWeight(0); r.mixer.update(0); r.root.position.set(x, .212 + 5.82, z); r.root.rotation.y = Math.atan2(CDIR * 0 + .2, -1); scene.add(r.root); r.root.updateMatrixWorld(true);
+    r.acts.idle.time = .3; r.acts.walk.setEffectiveWeight(0); r.mixer.update(0); r.root.position.set(x, MON_TOP, z); r.root.rotation.y = Math.atan2(CDIR * 0 + .2, -1); scene.add(r.root); r.root.updateMatrixWorld(true);
     aim(r, 'RightArm', 'RightForeArm', sR * .35, -.45, .7); aim(r, 'RightForeArm', 'RightHand', sR * .15, -.1, 1);
     return;
   }
-  const r = makeProc({ h: 2.7 }); r.root.traverse(o => { if (o.isMesh) o.material = bronze; }); r.root.position.set(x, .212 + 5.82, z); scene.add(r.root);
+  const r = makeProc({ h: 2.7 }); r.root.traverse(o => { if (o.isMesh) o.material = bronze; }); r.root.position.set(x, MON_TOP, z); scene.add(r.root);
 }
