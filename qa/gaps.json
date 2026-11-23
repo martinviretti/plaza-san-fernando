@@ -322,5 +322,15 @@
     "title": "Municipalidad: las ventanas de planta baja son rectangulares con frontón triangular; en la foto son arcos de medio punto con abanico, persianas blancas y paños de buñado entre ellas",
     "evidence": ["mad_-24", "mad_-36"],
     "notes": "2026-11-23 veredas-este: arcos con moldura y clave, abanico con rayos, persianas de tablillas y buñado horizontal. Anchos compensados por la escala x (wide/44,4) del lote OSM. Falta que el crítico lo dé por cerrado."
+  },
+  {
+    "id": "G101",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "veredas-este",
+    "title": "Municipalidad: el pórtico tiene cuatro columnas en fila sobre una escalinata de tres escalones; en la foto son dos columnas por lado, una detrás de otra, sobre pedestales altos, y se entra a nivel de vereda",
+    "evidence": ["mad_-24", "mad_-36"],
+    "notes": "2026-11-23 veredas-este: columnas en profundidad (z 2,6 y 4,25 local) sobre pedestales de 1,25 m, entablamento y balaustrada más profundos, puerta en arco a nivel de vereda. Supuesto: la separación exacta entre columnas se estimó por superposición en mad_-36 (falta foto de frente). Falta el escudo sobre la balaustrada."
   }
 ]
