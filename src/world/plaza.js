@@ -1,7 +1,7 @@
 /* ============================================================
    Plaza (senderos, bancos y monumento según OSM)
    ============================================================ */
-const LAMPS = [], STREETLAMPS = [], BENCHES = [];
+const LAMPS = [], STREETLAMPS = [], BENCHES = [], FENCED_BED = 2;
 function roundedSquare(h, r) { const s = new THREE.Shape(); s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.quadraticCurveTo(h, -h, h, -h + r); s.lineTo(h, h - r); s.quadraticCurveTo(h, h, h - r, h); s.lineTo(-h + r, h); s.quadraticCurveTo(-h, h, -h, h - r); s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h); return s; }
 function buildPlaza(root) {
   const PINK = '#bea29b'; plane('granite', 0, .152, 0, 2 * RE, 2 * RE, PINK);
@@ -13,12 +13,10 @@ function buildPlaza(root) {
   plane('granite', 0, .207, 0, 3.4, 2 * PH * Math.SQRT2 - 14, PINK, Math.PI / 4); plane('granite', 0, .208, 0, 3.4, 2 * PH * Math.SQRT2 - 14, PINK, -Math.PI / 4);
   { const g = new THREE.CircleGeometry(14.2, 80).rotateX(-Math.PI / 2); _m.makeTranslation(0, .212, 0); addGeo('granite', g, PINK, _m); g.dispose(); }
   { const g = new THREE.RingGeometry(14.1, 14.4, 80, 1).rotateX(-Math.PI / 2); _m.makeTranslation(0, .225, 0); addGeo('concrete', g, '#d6d0c4', _m); g.dispose(); }
-  for (const b of BEDS) {
-    { const g = new THREE.CircleGeometry(2.3, 28).rotateX(-Math.PI / 2); _m.makeTranslation(b.x, .235, b.y); addGeo('soil', g, '#ffffff', _m); g.dispose(); }
-    { const g = new THREE.TorusGeometry(2.35, .12, 6, 32).rotateX(Math.PI / 2); _m.makeTranslation(b.x, .24, b.y); addGeo('concrete', g, '#d4cec2', _m); g.dispose(); }
-  }
-  // G003: rejas bajas de hierro verde oscuro alrededor de los canteros (Street View pz_n1)
-  for (const b of BEDS) { const N = 14, r = 2.95, pts = []; for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2; pts.push([b.x + Math.cos(a) * r, b.y + Math.sin(a) * r]); } lowFence(pts, true); }
+  // G013: los canteros no son círculos de flores con cordón (Street View pz_b1, pz_b3, pz_n1): casi todos son pasto con arbustos sueltos
+  // (los pone buildTrees). El único con reja es el de pz_n1 (BEDS[FENCED_BED]): reja baja cuadrada, de tramos rectos, que encierra pasto y una piedra
+  { const b = BEDS[FENCED_BED], h = 2.8; lowFence([[b.x - h, b.y - h], [b.x + h, b.y - h], [b.x + h, b.y + h], [b.x - h, b.y + h]], true, .78);
+    push(b.x + .3, .17, b.y - .4, .25); box('concrete', 0, 0, 0, 1.05, .42, .55, '#8b8983'); box('concrete', 0, .38, -.05, .98, .2, .42, '#83817b', -.4); pop(); }
   buildMonument();
   // setos bajos recortados: anillo alrededor del monumento, borde del círculo central y canteros junto a la ronda
   const hedge = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < .4) return; box('grass', (x0 + x1) / 2, .2, (z0 + z1) / 2, .55, .62, L, '#4f7a32', 0, Math.atan2(x1 - x0, z1 - z0)); };

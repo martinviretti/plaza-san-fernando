@@ -41,6 +41,15 @@ function tPlatano(x, z, sc = 1) {
 function frondGeo(top, az, el, L, W, droop) { const H = new V3(Math.cos(az), 0, Math.sin(az)), S = new V3(-Math.sin(az), 0, Math.cos(az)), N = 10, pos = [], uv = []; const P = (t, side) => { const d = L * t, w = W * Math.sin(Math.PI * Math.min(1, t * 1.05 + .04)) * (1 - t * .3) + .02; return new V3().copy(top).addScaledVector(H, d * Math.cos(el)).addScaledVector(UP, d * Math.sin(el) - droop * d * d).addScaledVector(S, side * w / 2).addScaledVector(UP, -Math.abs(side) * w * .2); }; for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N; for (const [sa, sb, va, vb] of [[-1, 0, 0, .5], [0, 1, .5, 1]]) { const a = P(t0, sa), b = P(t1, sa), c = P(t1, sb), d = P(t0, sb); for (const [v, uu, vv] of [[a, t0, va], [b, t1, va], [c, t1, vb], [a, t0, va], [c, t1, vb], [d, t0, vb]]) { pos.push(v.x, v.y, v.z); uv.push(uu, vv); } } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; }
 function tPalm(x, z, sc = 1) { const h = R(7.5, 10) * sc, top = new V3(x, .17 + h, z); cyl('bark', x, .17, z, .5 * sc, .58 * sc, h - .8, 12, '#8a7860'); cyl('bark', x, .17 + h - .9, z, .62 * sc, .5 * sc, 1.3, 12, '#6f5f47'); for (let i = 0; i < 38; i++) { const az = i * 2.399 + R(-.1, .1), layer = i / 38, el = lerp(1.05, -.05, layer) + R(-.12, .12), L = R(4.2, 5.4) * sc; const g = frondGeo(new V3(x, top.y + .4, z), az, el, L, R(1.1, 1.4) * sc, R(.06, .1) / sc); addGeo('frond', g, pick(['#6f8d45', '#7a9a4b', '#62803d', '#86a356']), null, true); g.dispose(); } TRUNKS.push({ x, z, r: .7 * sc }); }
 function shrub(x, z, s = 1) { cluster(new V3(x, .75 * s, z), 1.1 * s, 12, COLS.shrub, new V3(x, .5 * s, z), 1.3 * s, [.9 * s, 1.3 * s], .7); }
+// arbusto suelto, ralo, de ramas finas que se ven entre las hojas (pz_b1, pz_b3, pz_n1): h alto y w ancho en metros
+function looseShrub(x, z, h, w, cols = COLS.shrub) {
+  const y0 = .17, c = new V3(x, y0 + h * .58, z);
+  for (let k = 0; k < 6; k++) { const a = R(0, 6.28), r = R(.15, .45) * w; between('bark', new V3(x + R(-.08, .08), y0, z + R(-.08, .08)), new V3(x + Math.cos(a) * r, y0 + h * R(.55, .9), z + Math.sin(a) * r), .035, .012, '#5d4d3a', 4); }
+  cluster(c, w * .52, Math.round(16 + w * h * 13), cols, new V3(x, y0 + h * .45, z), Math.max(w, h) * .6, [.45, .75], h / w * 1.05);
+}
+// mancha de tierra pelada bajo los árboles y alrededor de los arbustos grandes (pz_n1)
+function soilPatch(x, z, r) { if (!M.tierra) { M.tierra = std({ map: T.soil, vertexColors: true, roughness: 1 }); UVS.tierra = .5; NOCAST.add('tierra'); } const g = new THREE.CircleGeometry(1, 20), P = g.attributes.position; for (let i = 1; i < P.count; i++) { const k = r * R(.8, 1.15); P.setXY(i, P.getX(i) * k, P.getY(i) * k); } g.rotateX(-Math.PI / 2); _m.makeTranslation(x, .18, z); addGeo('tierra', g, '#b9b1a8', _m); g.dispose(); SOILS.push([x, z, r]); }
+const SOILS = [];
 function buildTrees(root) {
   // G001: la plaza es casi toda de plátanos grandes. Palmeras solo las que se ven en Street View: una en el cantero NE (pz_r1) y otra al oeste del círculo central (pz_c3)
   tPalm(BEDS[0].x, BEDS[0].y, R(1.02, 1.12)); tPalm(-16.5, 4.6, R(1, 1.1));
@@ -55,7 +64,11 @@ function buildTrees(root) {
     placed.push(new V2(x, z)); count++; tPlatano(x, z, R(.95, 1.15));
   }
   // G002: sin arbustos sueltos sobre el granito del círculo central (Street View pz_m1, pz_c3); los arbustos van dentro del seto del monumento y de los canteros
-  for (const b of BEDS) for (let k = 0; k < 3; k++) { const a = k * 2.1; shrub(b.x + Math.cos(a) * 1.2, b.y + Math.sin(a) * 1.2, .42); }
+  // G013: canteros = pasto con 1–3 arbustos sueltos de 1–1,6 m (pz_b1, pz_b3); el de la reja (pz_n1) es pasto y piedra, sin arbustos
+  BEDS.forEach((b, i) => { if (i === FENCED_BED) return; const n = i === 0 ? 1 : RI(2, 3), a0 = R(0, 6.28); for (let k = 0; k < n; k++) { const a = a0 + k * 6.283 / n + R(-.4, .4), r = i === 0 ? 2.2 : R(.6, 1.8); looseShrub(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, R(1, 1.6), R(1.2, 1.9)); } });
+  // arbustos medidos en las fotos: el grande sobre tierra pelada de pz_n1, los dos sobre el pasto de pz_b1 y el de pz_b3
+  soilPatch(-8.2, 29.4, 3.4); looseShrub(-8.5, 29.6, 2.1, 3.4);
+  looseShrub(15.1, -27.4, 1.5, 1.7); looseShrub(15.3, -23.8, 1.3, 1.5); looseShrub(5.2, -33.4, 1.4, 1.8);
   const okStreetTree = (x, z) => !CROSS.some(c => x > c.zone.x0 - 3 && x < c.zone.x1 + 3 && (Math.abs(z - c.zone.z0) < 9 || Math.abs(z - c.zone.z1) < 9)) && !occupied(x, z);
   let alt = 0;
   for (let x = -40; x <= 40; x += 8.5) { if (x > -15 && x < 12) continue; const z = -(RO + .9); if (!okStreetTree(x, z)) continue; tPlat(x, z, R(.5, .6), alt++ % 2 ? COLS.casque : COLS.frisia); }
@@ -80,10 +93,7 @@ function buildGrass(root) {
   const mat = std({ color: '#ffffff', roughness: .9, side: THREE.DoubleSide }); windPatch(mat, 'grass');
   const N = 20000, im = new THREE.InstancedMesh(g, mat, N), mtx = new THREE.Matrix4(), col = new THREE.Color(); let n = 0;
   const greens = ['#4f7a2c', '#5d8834', '#6a8f3a', '#46702a', '#7b9443', '#577f30'];
-  for (let i = 0; i < N * 3 && n < N; i++) { const x = R(-42.5, 42.5), z = R(-42.5, 42.5); if (distPaths(x, z) < .25 || inBed(x, z, .2) || Math.hypot(x, z) < 6 || (Math.abs(x) > 38 && Math.abs(z) > 38 && Math.hypot(Math.abs(x) - 38, Math.abs(z) - 38) > 5)) continue; const s = R(.7, 1.35); _q.setFromEuler(_e.set(0, R(0, 6.28), 0)); mtx.compose(_p.set(x, .17, z), _q, _s.set(s, s * R(.8, 1.3), s)); im.setMatrixAt(n, mtx); im.setColorAt(n, col.set(pick(greens)).multiplyScalar(R(.75, 1.1))); n++; }
+  for (let i = 0; i < N * 3 && n < N; i++) { const x = R(-42.5, 42.5), z = R(-42.5, 42.5); if (distPaths(x, z) < .25 || SOILS.some(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r * .85) || Math.hypot(x, z) < 6 || (Math.abs(x) > 38 && Math.abs(z) > 38 && Math.hypot(Math.abs(x) - 38, Math.abs(z) - 38) > 5)) continue; const s = R(.7, 1.35); _q.setFromEuler(_e.set(0, R(0, 6.28), 0)); mtx.compose(_p.set(x, .17, z), _q, _s.set(s, s * R(.8, 1.3), s)); im.setMatrixAt(n, mtx); im.setColorAt(n, col.set(pick(greens)).multiplyScalar(R(.75, 1.1))); n++; }
   im.count = n; im.receiveShadow = true; root.add(im); GRASS = im;
-  const fg = new THREE.IcosahedronGeometry(.075, 0), fim = new THREE.InstancedMesh(fg, std({ roughness: .7 }), 1400); let k = 0;
-  const fl = ['#e2343b', '#f4e7c8', '#f1c232', '#d94f8a', '#ff8a3d', '#ffffff'];
-  for (const b of BEDS) { const cset = [pick(fl), pick(fl)]; for (let i = 0; i < 160; i++) { const a = R(0, 6.28), r = Math.sqrt(rnd()) * 2.15; mtx.compose(_p.set(b.x + Math.cos(a) * r, .3 + R(0, .12), b.y + Math.sin(a) * r), _q.identity(), _s.setScalar(R(.7, 1.3))); fim.setMatrixAt(k, mtx); fim.setColorAt(k, col.set(rnd() < .2 ? '#4c7a2e' : pick(cset))); k++; } }
-  fim.count = k; root.add(fim);
+  // G013: sin flores sueltas en los canteros (no se ven en Street View)
 }
