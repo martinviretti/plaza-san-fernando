@@ -14,7 +14,8 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('stage').appendChild(renderer.domElement);
 const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xc4d6e6, 160, 900);
+// G020: niebla más lejana (antes 160-900 m): en la vista aérea la ciudad a 200-400 m quedaba lechosa.
+scene.fog = new THREE.Fog(0xc4d6e6, 240, 1500);
 const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.5, 2600);
 camera.position.set(70, 62, 95);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -34,6 +35,21 @@ gtao.blendIntensity = 1; gtao.enabled = false; let AO_RES = .5;
 // y respeta solo lo que escribe depth (hojas con alphaTest bien recortadas; cielo y transparentes fuera).
 { const rnd0 = gtao.render.bind(gtao); gtao.render = (r, wb, rb, ...a) => { if (rb.depthTexture && gtao.depthTexture !== rb.depthTexture) gtao.setGBuffer(rb.depthTexture); rnd0(r, wb, rb, ...a); }; }
 composer.addPass(gtao);
-const bloom = new UnrealBloomPass(new V2(innerWidth, innerHeight), 0.15, 0.55, 3.5);
+// G022: política de costo por cuadro según la altura de la cámara. Con la cámara alta (vista aérea) el GTAO a media resolución casi no
+// se ve y costaba ~12 ms en Alta: queda solo para Ultra. El mapa de sombra (±130 m, copas con alphaTest) se regenera cada dos cuadros
+// en Media/Alta: el sol no se mueve y la matriz de sombra viaja con su mapa, así que el desfase de un cuadro no se nota a esa distancia.
+{ let on = gtao.enabled; Object.defineProperty(gtao, 'enabled', { get: () => on && !gtao.policyOff, set: v => { on = v; }, configurable: true }); }
+let FRAME_N = 0;
+{
+  const cr = composer.render.bind(composer);
+  composer.render = dt => {
+    const high = camera.position.y > 25, ultra = QUALITY === 'ultra'; FRAME_N++;
+    gtao.policyOff = high && !ultra;
+    renderer.shadowMap.autoUpdate = !high || ultra || (FRAME_N & 1) === 0;
+    cr(dt);
+  };
+}
+// G018: radio chico = pesan los mips finos; los mips grandes del UnrealBloom (gaussiana truncada) dejaban halos cuadrados alrededor de las farolas.
+const bloom = new UnrealBloomPass(new V2(innerWidth, innerHeight), 0.15, 0.12, 3.5);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
