@@ -22,7 +22,7 @@ function gLog(msg, kind = '') { GAME.feed.unshift({ msg, kind, t: GAME.t }); GAM
 function gRep(d, why) { if (!d) return; GAME.rep = clamp(GAME.rep + d, GAME.R.recursos.reputacion.min, GAME.R.recursos.reputacion.max); gLog(`Reputación ${d > 0 ? '+' : ''}${d} · ${why}`, d > 0 ? 'bien' : 'mal'); }
 function gTip(mult) { const P = GAME.R.propina; return Math.max(50, Math.round(P.base * mult * (1 + MR(-P.variacion, P.variacion)) / 50) * 50); }
 function gPaga(extra = 1) { const P = GAME.R.propina; return Math.random() < clamp((P.probBase + GAME.rep / 100 * P.probPorRep) * extra, .05, .97); }
-function gPagar(from, monto, why) { coin(from, GAME.P, () => { if (!GAME.on) return; GAME.propinas += monto; gLog(`+${gPlata(monto)} · ${why}`, 'plata'); }); }
+function gPagar(from, monto, why) { coin(from, GAME.P, () => { if (!GAME.playing) return; GAME.propinas += monto; gLog(`+${gPlata(monto)} · ${why}`, 'plata'); }); }
 
 // --- El personaje del jugador: un cuidacoches propio (D007), con su franela ---
 function gPersonaje() {
@@ -262,17 +262,21 @@ async function gameStart(rol = 'cuidacoches', o = {}) {
   return gState();
 }
 function gamePlay() { if (!GAME.on) return; GAME.playing = true; GAME.ended = null; gCard(null); toast('¡A trabajar! ' + GAME.R.objetivos[0].texto); }
-function gameEnd(why) {
-  const R = GAME.R, ok = why === 'tiempo' && R.objetivos.every(o => (o.tipo === 'propinas' ? GAME.propinas : GAME.rep) >= o.meta);
-  GAME.playing = false; GAME.lock = 0; GAME.ended = { why, exito: ok, estrellas: ok ? R.estrellas.filter(v => GAME.propinas >= v).length : 0, propinas: GAME.propinas, rep: GAME.rep, autos: GAME.autos, justos: GAME.justos, salidas: GAME.salidas, abandonos: GAME.abandonos, perdidos: GAME.perdidos, cedidos: GAME.mudo.cedidos, seLlevo: GAME.mudo.seLlevo, amigo: GAME.mudo.amigo };
-  gCard('fin');
-}
-function gameStop() {
-  if (!GAME.on) return;
+/** Corta todo lo que estaba en curso en el turno (corrutinas, carteles, feed, vecinos tomados) y devuelve a la gente a la plaza. */
+function gCerrarTurno() {
   for (const c of [...GAME.salen]) { const o = c.gSale.own; if (GAME.peds.has(o)) { o.busy = false; o.faceTarget = null; o.state = 'idle'; o.setVisible(false); HIDDEN.push(o); GAME.peds.delete(o); } delete c.gSale; }
   for (const p of GAME.peds) { p.busy = false; p.faceTarget = null; p.joinGraph(); } GAME.peds.clear();
   for (const c of [...GAME.tagged]) gCarUntag(c); for (const c of GAME.buscan) delete c.gBusca;
-  Object.assign(GAME, { on: false, playing: false, scripts: [], buscan: [], salen: [], guide: null, lock: 0 });
+  Object.assign(GAME, { playing: false, scripts: [], buscan: [], salen: [], guide: null, lock: 0, feed: [] }); GAME.hudT = 0;
+}
+function gameEnd(why) {
+  const R = GAME.R, ok = why === 'tiempo' && R.objetivos.every(o => (o.tipo === 'propinas' ? GAME.propinas : GAME.rep) >= o.meta);
+  GAME.playing = false; GAME.lock = 0; GAME.ended = { why, exito: ok, estrellas: ok ? R.estrellas.filter(v => GAME.propinas >= v).length : 0, propinas: GAME.propinas, rep: GAME.rep, autos: GAME.autos, justos: GAME.justos, salidas: GAME.salidas, abandonos: GAME.abandonos, perdidos: GAME.perdidos, cedidos: GAME.mudo.cedidos, seLlevo: GAME.mudo.seLlevo, amigo: GAME.mudo.amigo };
+  gCerrarTurno(); gCard('fin'); // G024: la tarjeta de fin no deja vivos feed, carteles ni corrutinas
+}
+function gameStop() {
+  if (!GAME.on) return;
+  gCerrarTurno(); GAME.on = false;
   gSacarPersonaje();
   document.body.classList.remove('rol'); gCard(null);
   if (follow === 'jugador') { follow = null; markFollow(); }
