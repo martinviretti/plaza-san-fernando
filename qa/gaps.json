@@ -325,5 +325,18 @@
       "sar_24"
     ],
     "notes": "veredas-oeste: eje de la bóveda paralelo a Sarmiento, arranque a 6,6 m, flecha 3,5 m, luz ~13 m; frente sobre 3 de Febrero de 18 a 15,5 m según OSM 473375362. Altura medida por proporción con la faja HSBC (foto 2021). Falta: tímpano con borde claro y faja blanca con logos de Galicia Más (2024)."
+  },
+  {
+    "id": "G121",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "veredas-oeste",
+    "title": "3 de Febrero 931: era un bloque de ladrillo de 3 plantas y 9,6 m; en la foto es una casa de 2 plantas con mansarda de pizarra, planta baja de ladrillo pintado de blanco y planta alta de ladrillo visto",
+    "evidence": [
+      "feb_c1",
+      "feb_c3"
+    ],
+    "notes": "veredas-oeste: casa en x local 59,4–67 (7,6 m), puerta, 2 ventanas y jardín vertical abajo; 3 ventanas altas con baranda baja arriba; mansarda gris. Medidas por proporción con la puerta (2,4 m supuesto). El vecino de piedra gris (44,8) se estiró a 59,4. A revisar aparte: ese vecino en 2024 es blanco con pilar de ladrillo y local FamilyGroup (feb_c1), no piedra gris."
   }
 ]
