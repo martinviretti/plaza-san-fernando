@@ -241,7 +241,7 @@
     "owner": "director-arte",
     "title": "Horizonte de la vista aérea lechoso al mediodía y bruma rosada a la tarde; falta azul en el cenit",
     "evidence": [],
-    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23)."
+    "notes": "Sugerido por critico-visual al revisar G008 (2026-11-23). | arte 2026-11-23: niebla 160-900 m → 240-1500 m; color de niebla al mediodía #c7d8e7→#b4c9df y a la tarde #dcb08e→#c9b2a2 (menos rosado), horizonte de la tarde #f4b07a→#e9b48e; el HDRI (brumoso) se tiñe hacia uTop con peso por hora (zen: mañana .35, mediodía .45, tarde .15). Capturas qa/out/arte/g20b_vp_aerea_*.png y g20b_vp_torre_2_*.png. Supuesto: sin foto aérea de referencia, se calibró contra el cielo de las fotos a pie (pz_m1, torre_2)."
   },
   {
     "id": "G021",

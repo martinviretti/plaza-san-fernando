@@ -14,7 +14,8 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('stage').appendChild(renderer.domElement);
 const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xc4d6e6, 160, 900);
+// G020: niebla más lejana (antes 160-900 m): en la vista aérea la ciudad a 200-400 m quedaba lechosa.
+scene.fog = new THREE.Fog(0xc4d6e6, 240, 1500);
 const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.5, 2600);
 camera.position.set(70, 62, 95);
 const controls = new OrbitControls(camera, renderer.domElement);
