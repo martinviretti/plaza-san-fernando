@@ -49,7 +49,7 @@
   },
 
   "acciones": {
-    "sena": { "tecla": "E", "texto": "Hacer señas: ¡acá hay lugar!", "zMin": -52, "zMax": -45, "distAuto": [-4, 70], "radioLugar": 9, "margenFrenado": 14 },
+    "sena": { "tecla": "E", "texto": "Hacer señas: ¡acá hay lugar!", "zMin": -52, "zMax": -45, "distAuto": [-4, 70], "radioLugar": 9, "margenFrenado": 14, "cabecera": [3.3, -48.0] },
     "cortar": { "texto": "¡Cortá! (palma en alto)", "ventana": [0.7, 1.0], "radio": 10 },
     "cobrar": { "radio": 10 },
     "ayudarSalir": { "texto": "Ayudar a salir: frenar el tránsito", "radio": 5.5, "espera": 22 },
@@ -113,6 +113,7 @@
     "duenoNoPaga": ["Gracias, la próxima te dejo algo.", "Gracias, maestro."],
     "duenoSolo": ["¿Y el cuidacoches? Salgo solo…", "Nadie me ayuda a salir, ¿eh?"],
     "perdido": "Se te pasó un auto que buscaba lugar",
+    "enLaHuella": "¡Cuidado! El auto frenó: salí del medio para que termine de estacionar",
     "cal_justo": "estacionó perfecto",
     "cal_normal": "estacionó",
     "cal_temprano": "cortaste muy temprano",

@@ -15,6 +15,9 @@ const gPlata = n => '$' + Math.round(n).toLocaleString('es-AR');
 const gEnTramo = x => x >= GAME.R.tramo.x0 && x <= GAME.R.tramo.x1;
 const gLibres = () => SPOTS.filter(s => !s.car && !s.reserved && gEnTramo(s.x));
 const gDist = (c, P) => Math.hypot(c.pos.x - P.pos.x, c.pos.z - P.pos.y);
+/** ¿El punto (x, z) cae dentro del rectángulo del auto (más un margen)? Sirve para no atravesar autos y para frenar la maniobra (G023). */
+function gHuella(c, x, z, m = 0) { const rx = x - c.pos.x, rz = z - c.pos.z, d = c.rig.d; return Math.abs(rx * c.hx + rz * c.hz) < d.L / 2 + m && Math.abs(rx * c.hz - rz * c.hx) < d.W / 2 + m; }
+function gEnAuto(x, z, m = 0) { for (const c of CARS) if (c.active && Math.abs(c.pos.x - x) < 4 && Math.abs(c.pos.z - z) < 4 && gHuella(c, x, z, m)) return true; return false; }
 function gLog(msg, kind = '') { GAME.feed.unshift({ msg, kind, t: GAME.t }); GAME.feed.length = Math.min(GAME.feed.length, 4); GAME.hudT = 0; }
 function gRep(d, why) { if (!d) return; GAME.rep = clamp(GAME.rep + d, GAME.R.recursos.reputacion.min, GAME.R.recursos.reputacion.max); gLog(`Reputación ${d > 0 ? '+' : ''}${d} · ${why}`, d > 0 ? 'bien' : 'mal'); }
 function gTip(mult) { const P = GAME.R.propina; return Math.max(50, Math.round(P.base * mult * (1 + MR(-P.variacion, P.variacion)) / 50) * 50); }
@@ -128,7 +131,9 @@ function gAccion() {
   } else if (c.k === 'salir') { c.car.gSale.ayuda = true; P.faceTarget = new V2(c.car.pos.x, c.car.pos.z); }
   else if (c.k === 'sena') {
     const { car, spot, sStop } = c; car.park = { spot, sStop }; spot.reserved = true; car.gBusca.guiado = true;
-    gCarTag(car, gTxt('tagGuiado'), 'guiado'); P.faceTarget = new V2(car.pos.x, car.pos.z); setG(P, 'wave2', 3.5); say(P, gTxt('sena'), 3, 'jug');
+    // G023: el cuidacoches se corre a la cabecera del lugar (adelante, fuera del recorrido de la maniobra) mientras hace señas
+    const A = GAME.R.acciones.sena; P.goto(new V2(spot.x + CDIR * A.cabecera[0], A.cabecera[1]), () => { P.faceTarget = new V2(car.pos.x, car.pos.z); }, 1.8);
+    gCarTag(car, gTxt('tagGuiado'), 'guiado'); setG(P, 'wave2', 3.5); say(P, gTxt('sena'), 3, 'jug');
     GAME.scripts.push(gLlegada(car, spot));
   } else if (c.k === 'saludar') {
     GAME.mudo.saludoT = GAME.t; P.faceTarget = mudoP.pos.clone(); setG(P, 'wave2', 1.6); say(P, gTxt(GAME.mudo.amigo ? 'saludo2' : 'saludo1'), 2.2, 'jug');
@@ -144,7 +149,8 @@ function* gLlegada(car, spot) {
   while (car.active && car.mode === 'drive' && car.park) { tt += yield; if (tt > 45) break; }
   if (!car.active || car.mode === 'drive') { spot.reserved = false; car.park = null; gCarUntag(car); delete car.gBusca; return; }
   gCarTag(car, gTxt('tagManiobra'), 'guiado'); GAME.guide = { car, spot, cut: null };
-  while (car.mode === 'man') yield;
+  // G023: si el jugador se mete en la huella del auto, el auto frena (la maniobra se pausa) hasta que salga
+  let aviso = false; while (car.mode === 'man') { const dt = yield; if (car.mode === 'man' && gHuella(car, P.pos.x, P.pos.y, .35)) { car.man.t = Math.max(0, car.man.t - dt); if (!aviso) { aviso = true; gLog(gTxt('enLaHuella'), 'mal'); } } }
   const g = GAME.guide; GAME.guide = null; gCarUntag(car); delete car.gBusca; P.faceTarget = null;
   const cerca = P.pos.distanceTo(new V2(spot.x, spot.z)) < R.acciones.cortar.radio;
   const cal = !cerca ? 'lejos' : g.cut === null ? 'normal' : g.cut >= R.acciones.cortar.ventana[0] ? 'justo' : 'temprano';
@@ -209,7 +215,8 @@ function gMover(dt) {
   let mx = dir.x * f - dir.z * st, mz = dir.z * f + dir.x * st; const L = Math.hypot(mx, mz) || 1, sp = (K.shift ? 3.6 : 2.1) * dt; mx = mx / L * sp; mz = mz / L * sp;
   if (P.state !== 'idle') { P.state = 'idle'; P.goal.copy(P.pos); } P.faceTarget = null;
   const nx = clamp(P.goal.x + mx, Z.x0, Z.x1), nz = clamp(P.goal.y + mz, Z.z0, Z.z1);
-  if (!walkBlocked(nx, P.goal.y)) P.goal.x = nx; if (!walkBlocked(P.goal.x, nz)) P.goal.y = nz;
+  const bloq = (x, z) => walkBlocked(x, z) || (gEnAuto(x, z, .3) && !gEnAuto(P.goal.x, P.goal.y, .3)); // G023: no se atraviesan los autos (si ya estás encima, podés salir)
+  if (!bloq(nx, P.goal.y)) P.goal.x = nx; if (!bloq(P.goal.x, nz)) P.goal.y = nz;
 }
 
 // --- Bucle del rol (enganchado en loop() y simStep) ---
