@@ -1,7 +1,7 @@
 /* ============================================================
    Plaza (senderos, bancos y monumento según OSM)
    ============================================================ */
-const LAMPS = [], STREETLAMPS = [], BENCHES = [], FENCED_BED = 2, MON_TOP = .212 + 3.63;
+const LAMPS = [], STREETLAMPS = [], BENCHES = [], FENCED_BED = 2, MON_TOP = .212 + 2.75;
 function roundedSquare(h, r) { const s = new THREE.Shape(); s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.quadraticCurveTo(h, -h, h, -h + r); s.lineTo(h, h - r); s.quadraticCurveTo(h, h, h - r, h); s.lineTo(-h + r, h); s.quadraticCurveTo(-h, h, -h, h - r); s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h); return s; }
 function buildPlaza(root) {
   const PINK = '#bea29b'; plane('granite', 0, .152, 0, 2 * RE, 2 * RE, PINK);
@@ -75,14 +75,19 @@ function streetLamp(x, z, ax, az) {
   STREETLAMPS.push(new V3(x + ax * 2.4, 7.8, z + az * 2.4));
 }
 function buildMonument() {
-  // G016: pedestal de granito oscuro pardo, semimate (el 'polished' reflejaba el cielo y quedaba gris azulado). Medido en pz_m1 a ~5,9 m:
-  // fuste de ~2,1 m de lado y tope a ~3,8 m (antes 3,4 m y 6 m); zócalo, fuste, cornisa y dado bajo la estatua; placa de bronce y placa clara
-  if (!M.granitoMon) M.granitoMon = std({ map: T.concrete, vertexColors: true, roughness: .5, metalness: 0 });
-  const x0 = OSM.memorial[0], z0 = OSM.memorial[1], y = .212;
+  // G016: pedestal de granito pardo semimate. Re-medido en pz_m1 (ancho 235 px, tope 180 px sobre el horizonte, cámara SV a ~2 m) y pz_c3:
+  // fuste de 1,3 m de lado y 2 m de alto, tope a ~3 m (antes 2,1 m de lado y 3,8 m). Textura propia de granito moteado (no depende de T.concrete)
+  // con albedo medio ~0,27 lineal: en la foto se ve oscuro porque está a la sombra de los plátanos, no porque la piedra sea negra
+  if (!M.granitoMon) {
+    const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 6, y / 256 * 6, 6, 3), f = Math.random(), k = f < .12 ? -38 : f > .93 ? 34 : (f - .5) * 18; return [150 + n * 22 + k, 133 + n * 18 + k * .92, 118 + n * 14 + k * .85]; });
+    M.granitoMon = std({ map: tex(c), vertexColors: true, roughness: .55, metalness: 0 }); UVS.granitoMon = 1;
+  }
+  const x0 = OSM.memorial[0], z0 = OSM.memorial[1], y = .212, F = 1.3, h = 2;
   push(x0, 0, z0, 0);
-  box('granitoMon', 0, y, 0, 2.9, .35, 2.9, '#4a4039'); box('granitoMon', 0, y + .35, 0, 2.1, 2.7, 2.1, '#3a312b');
-  box('granitoMon', 0, y + 3.05, 0, 2.4, .28, 2.4, '#463c35'); box('granitoMon', 0, y + 3.33, 0, 1.6, .3, 1.6, '#4a4039');
-  for (const [dx, dz, r] of [[0, 1, 0], [1, 0, Math.PI / 2], [0, -1, Math.PI], [-1, 0, -Math.PI / 2]]) { box('metal', dx * 1.07, y + 2.05, dz * 1.07, 1.05, .62, .04, '#7a6038', 0, r); if (dz) box('concrete', dx * 1.07, y + 1.05, dz * 1.07, .8, .34, .04, '#d8d3c8', 0, r); }
+  box('granitoMon', 0, y, 0, 1.8, .3, 1.8, '#f2eeea'); box('granitoMon', 0, y + .3, 0, F, h, F, '#fff3e8');
+  box('granitoMon', 0, y + .3 + h, 0, 1.5, .2, 1.5, '#f2eeea'); box('granitoMon', 0, y + .5 + h, 0, 1.05, .25, 1.05, '#f7f3ef');
+  // placa de bronce ("MITRE", tercio superior del fuste) en las 4 caras; placa clara más abajo en dos caras (pz_m1)
+  for (const [dx, dz, r] of [[0, 1, 0], [1, 0, Math.PI / 2], [0, -1, Math.PI], [-1, 0, -Math.PI / 2]]) { box('metal', dx * (F / 2 + .015), y + 1.55, dz * (F / 2 + .015), .62, .34, .03, '#7a6038', 0, r); if (dz) box('concrete', dx * (F / 2 + .015), y + .95, dz * (F / 2 + .015), .36, .18, .03, '#d8d3c8', 0, r); }
   pop();
   COLL.push({ x0: x0 - 5.8, x1: x0 + 5.8, z0: z0 - 5.8, z1: z0 + 5.8 });
 }
