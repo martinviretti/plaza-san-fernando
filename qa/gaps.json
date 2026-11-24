@@ -697,7 +697,7 @@
     "evidence": [
       "mad_-24"
     ],
-    "notes": "critico 2026-11-24: bajar la escala y la intensidad del normal en los primeros planos y sumar variación de tono a escala de metros (manchas, chorreado bajo cornisas) que sí se vea a 10-20 m."
+    "notes": "critico 2026-11-24: bajar la escala y la intensidad del normal en los primeros planos y sumar variación de tono a escala de metros (manchas, chorreado bajo cornisas) que sí se vea a 10-20 m. | arte 2026-11-24: M.stucco: escala de PaintedPlaster017 1,6 -> 0,9 m por repetición, detalle de color amt 1 -> .5 y normal .4 -> .22 (de cerca, en pedestales y pilastras, queda liso con grano fino; ver captura muni_ped); manchas de tono a escala de 2-4 m (mac .1 -> .25, msc .06 -> .08) con pátina amarillenta/gris (o.pat, nuevo en pbr()) y chorreado algo más marcado (.14 -> .18), visibles a 10-20 m (captura muni_lejos). Buñas: son geometría (municipalidad.js ya tiene buñado en planta baja); no se tocaron."
   },
   {
     "id": "G051",

@@ -89,7 +89,7 @@ function buildTextures() {
    vista de lejos, cada superficie conserve exactamente el color calibrado contra las fotos (color de vértice × tono anterior).
    m = metros que cubre una repetición de la textura (escala real; ver UVS en materiales.js); rough = roughness media del mapa. */
 const PBR = {
-  revoque: { mean: [.5147, .5191, .4957], rough: .515, m: 1.6 },
+  revoque: { mean: [.5147, .5191, .4957], rough: .515, m: .9 }, // G050: antes 1,6 m (grano grueso)
   ladrillo: { mean: [.361, .2019, .1312], rough: .584, m: 1.55 },
   hormigon: { mean: [.4818, .4818, .4818], rough: .516, m: 2.5 },
   'metal-pintado': { mean: [.9337, .0719, .0712], rough: .154, m: 1.5 },

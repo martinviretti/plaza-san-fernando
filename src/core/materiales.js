@@ -48,12 +48,12 @@ function std(o) { return new THREE.MeshStandardMaterial(o); }
 /* G036 (D008): textura PBR real como detalle calibrado + desgaste procedural (sin mesh extra).
    o.target: color medio que tenía la textura procedural anterior (lineal), así el tono de cada fachada sigue igual al de las fotos.
    o.sat: cuánto color propio de la foto conserva (0 = solo luminancia, el color lo pone el vértice). o.amt: fuerza del detalle.
-   o.mac / o.msc: variación de gran escala anti-repetición (antes antiTile). o.wet: humedad al pie de los muros (franja de 40-60 cm con
+   o.mac / o.msc: variación de gran escala anti-repetición (antes antiTile); o.pat: pátina (tono amarillento/gris) con esa misma mancha. o.wet: humedad al pie de los muros (franja de 40-60 cm con
    borde irregular y salpicado; G051), o.dirt: polvo y chorreado vertical. Todo se resuelve en el shader con la textura de ruido T.macro. */
 const LUMA = 'vec3(.2126,.7152,.0722)';
 function pbr(mat, name, o = {}) {
   const P = PBR[name], k = name.replace(/-(\w)/g, (_, a) => a.toUpperCase()), f = v => (+v).toFixed(4), v3 = a => `vec3(${a.map(f).join(',')})`;
-  const tg = o.target || [1, 1, 1], sat = o.sat ?? 0, amt = o.amt ?? 1, mac = o.mac ?? 0, msc = o.msc ?? .1, wet = o.wet ?? 0, dirt = o.dirt ?? 0;
+  const tg = o.target || [1, 1, 1], sat = o.sat ?? 0, amt = o.amt ?? 1, mac = o.mac ?? 0, msc = o.msc ?? .1, wet = o.wet ?? 0, dirt = o.dirt ?? 0, pat = o.pat ?? 0;
   mat.map = T[k]; mat.normalMap = T[k + 'N']; mat.roughnessMap = T[k + 'R'];
   mat.normalScale = new V2(o.ns ?? 1, o.ns ?? 1); mat.roughness = (o.rough ?? .8) / P.rough; // la roughness media queda en el valor pedido
   const ml = P.mean[0] * .2126 + P.mean[1] * .7152 + P.mean[2] * .0722;
@@ -68,6 +68,7 @@ function pbr(mat, name, o = {}) {
   dt = mix( vec3( 1.0 ), dt, ${f(amt)} );
   ${mac ? `float mc = texture2D( uMacro, vMapUv * ${f(msc)} ).r * .65 + texture2D( uMacro, vMapUv * ${f(msc * .29)} + .37 ).r * .35;
   dt *= mix( ${f(1 - mac)}, ${f(1 + mac * .7)}, smoothstep( .2, .8, mc ) );` : ''}
+  ${mac && pat ? `dt *= mix( vec3( 1.0 ), mix( vec3( 1.035, 1.0, .93 ), vec3( .97, .985, 1.0 ), smoothstep( .25, .75, mc ) ), ${f(pat)} ); // G050: pátina` : ''}
   diffuseColor.rgb *= dt * ${v3(tg)};
 #endif
   ${wet || dirt ? `{ vec2 wq = vec2( vWP.x + vWP.z, vWP.y ); float vert = 1.0 - abs( vWN.y );
@@ -77,10 +78,10 @@ function pbr(mat, name, o = {}) {
     float hum = ( 1.0 - smoothstep( .45 + n1 * .25, .8 + n1 * .5, vWP.y ) ) * vert * ${f(wet)};
     float spl = ( 1.0 - smoothstep( .15, .42, vWP.y ) ) * vert * ${f(wet)};
     float drt = ( smoothstep( .5, .9, n2 ) * .7 + smoothstep( .35, .8, n3 ) * .5 ) * ${f(dirt)};
-    diffuseColor.rgb *= ( 1.0 - hum * .3 ) * ( 1.0 - spl * .16 ) * ( 1.0 - drt * .14 );
+    diffuseColor.rgb *= ( 1.0 - hum * .3 ) * ( 1.0 - spl * .16 ) * ( 1.0 - drt * .18 );
     diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( .95, .94, .9 ), max( hum, spl ) ); }` : ''}`);
   };
-  mat.customProgramCacheKey = () => 'pbr' + name + [sat, amt, mac, msc, wet, dirt].join();
+  mat.customProgramCacheKey = () => 'pbr' + name + [sat, amt, mac, msc, wet, dirt, pat].join();
   return mat;
 }
 function buildMaterials() {
@@ -94,7 +95,9 @@ function buildMaterials() {
   M.asphalt = pbr(std({}), 'asfalto', { target: [.0824, .0844, .0886], sat: .2, rough: .93, ns: .7, mac: .26, msc: .05 });
   M.concrete = pbr(std({ vertexColors: true }), 'hormigon', { target: [.5626, .5499, .5251], rough: .9, ns: .8, wet: .5, dirt: .6 });
   M.roofFlat = pbr(std({ vertexColors: true }), 'hormigon', { target: [.5626, .5499, .5251], rough: .95, ns: .6, mac: .2, dirt: 1 });
-  M.stucco = pbr(std({ vertexColors: true }), 'revoque', { target: [.855, .8429, .8228], rough: .88, ns: .4, mac: .1, msc: .06, wet: .9, dirt: 1 });
+  // G050: el grano de PaintedPlaster017 se leía como salpicado grueso: escala más fina (revoque.m en texturas.js), la mitad de detalle
+  // de color, normal más suave; y manchas de tono y pátina de 2-4 m (mac/msc/pat) que sí se ven a 10-20 m, como en mad_-24.
+  M.stucco = pbr(std({ vertexColors: true }), 'revoque', { target: [.855, .8429, .8228], rough: .88, amt: .5, ns: .22, mac: .25, msc: .08, pat: .7, wet: .9, dirt: 1 });
   M.brick = pbr(std({ vertexColors: true }), 'ladrillo', { target: [.352, .1434, .094], sat: 1, rough: .86, ns: 1, wet: .8, dirt: .7 });
   M.wood = pbr(std({ vertexColors: true }), 'madera', { target: [.4066, .2489, .1439], sat: .8, rough: .68, ns: .6 });
   M.roof = std({ map: T.roof, vertexColors: true, roughness: .8 });
