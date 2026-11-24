@@ -646,7 +646,7 @@
     "id": "G036",
     "area": "arte",
     "sev": 3,
-    "status": "done",
+    "status": "open",
     "owner": "arte",
     "title": "Materiales PBR con texturas reales (D008): edificios y negocios con color plano parecían de Minecraft",
     "evidence": [
@@ -656,6 +656,73 @@
       "feb_c1",
       "pz_m1"
     ],
-    "notes": "arte: 9 texturas CC0 de ambientCG en assets/textures (3,9 MB; color+normal+roughness) con UV en metros reales; pbr() en materiales.js calibra cada textura al tono medio anterior (el color de vértice de las fotos se conserva), humedad al pie de los muros y polvo/chorreado procedural; vidrio oscuro con más reflejo del HDRI; M.persiana (chapa ondulada) disponible para fachadas; vidrieras kind 0 oscuras con fresnel y reflejo falso. Media: 16-18 ms, 143-299 calls; Alta 17-42 ms; carga 20-26 s. Supuestos: escala física de cada textura estimada a ojo. Pendiente de crítico: ver de cerca el granito con vetas de Rock030 y el relieve del revoque."
+    "notes": "arte: 9 texturas CC0 de ambientCG en assets/textures (3,9 MB; color+normal+roughness) con UV en metros reales; pbr() en materiales.js calibra cada textura al tono medio anterior (el color de vértice de las fotos se conserva), humedad al pie de los muros y polvo/chorreado procedural; vidrio oscuro con más reflejo del HDRI; M.persiana (chapa ondulada) disponible para fachadas; vidrieras kind 0 oscuras con fresnel y reflejo falso. Media: 16-18 ms, 143-299 calls; Alta 17-42 ms; carga 20-26 s. Supuestos: escala física de cada textura estimada a ojo. Pendiente de crítico: ver de cerca el granito con vetas de Rock030 y el relieve del revoque. | critico 2026-11-24: RECHAZADO. Mejoran de verdad el ladrillo (feb_c1), el adoquín de la calzada (con_0, sar_0) y las vidrieras kind 0 (BIGBANG y Pumba en con_0/con_12: vidrio oscuro con reflejo y fondo cálido tenue, no quedan negras; aprobado ese punto). Pero lo que más se ve en todos los puntos sigue de maqueta: (1) el piso de veredas y plaza (granito/Rock030) son losas de ~60 cm violáceas con vetas blancas de mármol; en mad_-24, pz_m1, con_0 y sar_0 es baldosa de vainillas rojiza de 20 cm (G048); (2) el revoque no se percibe a la distancia de control: las comparaciones antes/después de mad_-24 y con_0 son casi idénticas; de cerca, en pilastras y pedestales de la Municipalidad, es un grano grueso tipo salpicado (G050); (3) la humedad al pie de los muros no se ve en mad_-24, y aparece en cambio un manchón oscuro vertical en la jamba del arco de la Municipalidad (G051); (4) el revoque medido cálido (#e8dfcd) se ve gris lila frío (G049). Tiempos no evaluados: corrí en paralelo con otras pruebas y quedaron contaminados."
+  },
+  {
+    "id": "G048",
+    "area": "arte",
+    "sev": 3,
+    "status": "open",
+    "owner": "arte",
+    "title": "Piso de veredas y plaza (M.granite, textura granito/Rock030): losas de ~60 cm violáceas con vetas blancas de mármol pulido; en las fotos es baldosa de vainillas (cuadritos en relieve) rojiza/terracota de ~20 cm, mate y gastada",
+    "evidence": [
+      "mad_-24",
+      "pz_m1",
+      "con_0",
+      "sar_0"
+    ],
+    "notes": "critico 2026-11-24: es la superficie que más ocupa el cuadro en todos los puntos y la que más delata la maqueta. Si el tamaño de la losa sale de la geometría (calles.js / plaza.js), avisar al orquestador / plaza-vida."
+  },
+  {
+    "id": "G049",
+    "area": "arte",
+    "sev": 2,
+    "status": "open",
+    "owner": "arte",
+    "title": "Tinte lila y frío en fachadas y piso: el revoque de la Municipalidad (medido #e8dfcd, beige cálido) se ve gris azulado lila, y las veredas tiran a violeta; en las fotos de agosto el conjunto es beige y rojizo",
+    "evidence": [
+      "mad_-24",
+      "con_0",
+      "sar_0"
+    ],
+    "notes": "critico 2026-11-24: probablemente ligado al relleno de cielo azul de G031; verificar el color final con el cuentagotas sobre la captura contra la foto."
+  },
+  {
+    "id": "G050",
+    "area": "arte",
+    "sev": 2,
+    "status": "open",
+    "owner": "arte",
+    "title": "Revoque: a la distancia de control la pared se lee lisa y uniforme (sin cambio visible frente al color plano); de cerca, en pilastras y pedestales de la Municipalidad, el relieve es un grano grueso parejo tipo salpicado; en la foto es revoque liso con buñas, pátina y manchas irregulares",
+    "evidence": [
+      "mad_-24"
+    ],
+    "notes": "critico 2026-11-24: bajar la escala y la intensidad del normal en los primeros planos y sumar variación de tono a escala de metros (manchas, chorreado bajo cornisas) que sí se vea a 10-20 m."
+  },
+  {
+    "id": "G051",
+    "area": "arte",
+    "sev": 2,
+    "status": "open",
+    "owner": "arte",
+    "title": "Humedad al pie de los muros imperceptible a la distancia de control; en cambio hay un manchón oscuro vertical y serruchado en la jamba del arco de entrada de la Municipalidad que parece un error de sombreado",
+    "evidence": [
+      "mad_-24"
+    ],
+    "notes": "critico 2026-11-24: en la foto el zócalo y los primeros 40-60 cm están más oscuros y sucios de forma pareja; el manchón de la jamba no tiene correlato en la foto."
+  },
+  {
+    "id": "G052",
+    "area": "arte",
+    "sev": 2,
+    "status": "open",
+    "owner": "arte",
+    "title": "Ventanas kind 1 y 2 de día: interiores crema muy claros, sin reflejo ni oscuridad de vidrio; se leen como cajas iluminadas vacías (Grupo Scout, primeros pisos de Constitución, 3 de Febrero 931); en las fotos los vidrios de día son oscuros con reflejo del cielo, igual que las vidrieras ya corregidas",
+    "evidence": [
+      "con_0",
+      "con_12",
+      "feb_c1"
+    ],
+    "notes": "critico 2026-11-24: addWindow está en materiales.js; aplicar el mismo criterio de G036 (interior con poca luz + fresnel) a kind 1 y 2."
   }
 ]

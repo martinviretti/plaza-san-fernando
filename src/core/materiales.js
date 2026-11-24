@@ -83,7 +83,8 @@ function buildMaterials() {
   const ns = v => new V2(v, v);
   M.grass = std({ map: T.grass, normalMap: T.grassN, normalScale: ns(.9), roughness: .96 }); antiTile(M.grass, .34, .09);
   // G036: los baldes principales pasan a texturas PBR reales (ambientCG, CC0); el tono medio sigue el de la textura procedural anterior.
-  M.granite = pbr(std({}), 'granito', { target: [.1739, .1193, .1269], sat: .25, amt: .6, rough: .62, ns: .8, mac: .16, msc: .07 });
+  // G036 rechazado en el piso (vetas de mármol violáceo): vuelve el granito procedural hasta G048 (vainillas rojizas)
+  M.granite = std({ map: T.granite, normalMap: T.graniteN, normalScale: ns(.55), roughness: .62 }); antiTile(M.granite, .16, .07);
   M.pavers = pbr(std({}), 'adoquin', { target: [.1333, .0863, .0929], sat: .35, rough: .82, ns: 1, mac: .2, msc: .08 });
   M.asphalt = pbr(std({}), 'asfalto', { target: [.0824, .0844, .0886], sat: .2, rough: .93, ns: .7, mac: .26, msc: .05 });
   M.concrete = pbr(std({ vertexColors: true }), 'hormigon', { target: [.5626, .5499, .5251], rough: .9, ns: .8, wet: .5, dirt: .6 });
