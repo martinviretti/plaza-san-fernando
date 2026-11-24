@@ -234,12 +234,16 @@ function buildTrees(root) {
   // G030: los árboles de vereda son plátanos (feb_c1, feb_c3, mad_-24, con_36 de ago 2024 sin hojas; sar_12 de feb 2017 con hojas): corteza crema
   // moteada (platBark, la misma de la plaza), fuste de ~3 m podado alto y copa que llega a 10-12 m. Se dejan con hojas, como la plaza (fotos de verano).
   // Cazuela cuadrada de tierra con cordón de hormigón (mad_-24)
-  const streetPlat = (x, z) => { tPlatano(x, z, R(.72, .86), .58); plane('soil', x, .158, z, .95, .95, '#ffffff'); for (const [dx, dz, w, d] of [[0, .5, 1.08, .08], [0, -.5, 1.08, .08], [.5, 0, .08, 1.08], [-.5, 0, .08, 1.08]]) box('concrete', x + dx, .15, z + dz, w, .06, d, '#c9c3b8'); };
+  const streetPlat = (x, z, sc = R(.72, .86), tk = .58) => { tPlatano(x, z, sc, tk); plane('soil', x, .158, z, .95, .95, '#ffffff'); for (const [dx, dz, w, d] of [[0, .5, 1.08, .08], [0, -.5, 1.08, .08], [.5, 0, .08, 1.08], [-.5, 0, .08, 1.08]]) box('concrete', x + dx, .15, z + dz, w, .06, d, '#c9c3b8'); };
   for (let x = -40; x <= 40; x += 8.5) { if (x > -15 && x < 12) continue; const z = -(RO + .9); if (okStreetTree(x, z)) streetPlat(x, z); }
   for (const s of [-1, 1]) for (let t = -38; t <= 38; t += 11) { if (s === 1 && t > -43 && t < -10) continue; const x = s * (RO + .9); if (okStreetTree(x, t)) streetPlat(x, t); }
   for (let t = -38; t <= 38; t += 11) { const z = RO + .9; if (okStreetTree(t + 3, z)) streetPlat(t + 3, z); }
-  // G030: fila de plátanos de Madero al sur de Constitución, en las dos veredas (con_36); cada ~9 m desde pasada la esquina
-  for (const x of [RE - .9, RO + .9]) for (let z = -62; z >= -120; z -= R(8.5, 9.5)) if (!occupied(x, z)) streetPlat(x + R(-.15, .15), z);
+  // G030: frente a la Municipalidad la grilla de arriba se saltea, pero hay dos plátanos en cazuela junto al cordón (mad_-24: el tronco queda
+  // ~1,1 m a la izquierda del eje de la cámara a 5,8 m, z ≈ -21; mad_-36: z ≈ -33). Se plantan por evidencia, sin el chequeo de 'occupied'
+  for (const z of [-21.1, -33]) streetPlat(RO + .9, z);
+  // G030: fila de plátanos de Madero al sur de Constitución, en las dos veredas (con_36); cada ~9 m desde pasada la esquina.
+  // En con_36 superan el 3er piso y las copas casi se tocan sobre la calle: más grandes y de tronco más grueso que el resto de las veredas
+  for (const x of [RE - .9, RO + .9]) for (let z = -62; z >= -120; z -= R(8.5, 9.5)) if (!occupied(x, z)) streetPlat(x + R(-.15, .15), z, R(1.05, 1.2), .72);
   flush(root);
   foliageIM(root, FOL, T.leaf, true);
   // G014: tubos de aguja de las araucarias: una instancia aparte con textura de escobilla (cartas alargadas a lo largo de la rama)
