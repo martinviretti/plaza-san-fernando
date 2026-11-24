@@ -79,6 +79,7 @@ function placeSigns(root) {
   const seen = new Set(), PLACED = [];
   for (const poi of list) {
     const key = poi.n.toLowerCase(); if (seen.has(key)) continue; seen.add(key);
+    if (XSIGNS.some(x => x.text.toUpperCase() === signText(poi))) continue; // G034: ya tiene cartel propio en la fachada (p. ej. Farmacia Traynor): no se duplica
     const pv = new V3(), cands = [];
     for (const f of FACADES) { pv.set(poi.p[0], 0, poi.p[1]).applyMatrix4(f.inv); if (pv.x < f.x0 - 6 || pv.x > f.x1 + 6 || pv.z > 10 || pv.z < -18) continue; const outside = Math.max(0, f.x0 - pv.x, pv.x - f.x1); cands.push({ f, x: pv.x, sc: Math.abs(pv.z) + outside * 1.5 + (f.shop ? 0 : 3) }); }
     cands.sort((a, b) => a.sc - b.sc);
