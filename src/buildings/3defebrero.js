@@ -62,7 +62,14 @@ function build3deFebrero() {
     box('stucco', cx, 3.0, .08, w, .28, .22, WB); box('stucco', cx, 6.0, .1, w + .1, .3, .32, WB); // fajas
     box('paint', x0 + 1.8, 0, .1, 1.1, 2.5, .05, '#f6f5f2'); box('dark', x0 + 1.95, .05, .13, .55, 2.35, .02, '#2a2622'); // puerta abierta
     for (const xx of [x0 + 3.7, x0 + 6.2]) tw(xx, .8, 1.25, 1.75, 1);
-    box('paint', x0 + 4.95, .7, .1, 1.05, 1.9, .08, '#3f8a3a'); // jardín vertical
+    // G040 (feb_c1): jardín vertical, manto de follaje con relieve (matas de hojas sueltas en varios verdes, alguna flor roja o azul)
+    // sobre un bastidor blanco. Hash propio en vez de rnd() para no correr la secuencia aleatoria del resto de la ciudad.
+    { const jx = x0 + 4.95, jw = 1.05, jh = 1.9, jy = .7, hs = i => { const s = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+      const VERDES = ['#4e8d38', '#5c9c41', '#3e7a30', '#6aa94a', '#447f2f', '#78b455'];
+      box('stucco', jx, jy - .06, .09, jw + .12, jh + .12, .04, WB); box('dark', jx, jy, .11, jw, jh, .02, '#2f5a26');
+      let i = 0; for (let y = jy + .05; y < jy + jh - .03; y += .085) for (let x = jx - jw / 2 + .05; x < jx + jw / 2 - .03; x += .085) { i++;
+        const a = hs(i), b = hs(i + 999), c = hs(i + 1999), flor = a > .965, s = flor ? .07 : .09 + .05 * b;
+        box('dark', x + (b - .5) * .04, y - s / 2 + (c - .5) * .04, .14 + .03 * c, s, s * (.7 + .5 * a), .05 + .04 * b, flor ? (b > .5 ? '#8a2c34' : '#34407e') : VERDES[Math.floor(c * VERDES.length)], (a - .5) * .9, (b - .5) * .9, (c - .5) * 1.6); } }
     aire(x0 + 4.95, 4.3); box('metal', x0 + 2.75, 2.2, .1, .14, .26, .14, '#2a2c2c'); // split (feb_c1) y aplique junto a la puerta
     for (const xx of [x0 + 1.4, x0 + 3.7, x0 + 6.2]) { tw(xx, 3.35, 1.15, 2.15, 1); box('metal', xx, 3.9, .2, 1.2, .04, .04, '#1c1f1f'); for (let b = -.55; b < .56; b += .11) box('metal', xx + b, 3.35, .2, .02, .55, .02, '#1c1f1f'); } // barandas de hierro bajas
     box('roof', cx, 6.3, -.25, w, 1.35, .12, '#4c5053', -.32); box('roofFlat', cx, 6.3, -8.6, w, 1.25, 16, '#55595b'); // mansarda

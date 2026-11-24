@@ -26,7 +26,19 @@ function buildSarmiento() {
     box('stucco', cx, 0, -8, w, 6.6, 16, '#ece9e3'); box('paint', cx, 0, .05, w, .6, .12, '#b53236');
     arch('paint', x0 + 5.4, 0, .14, 2.7, 3.6, .14, '#b53236'); arch('dark', x0 + 5.4, 0, .16, 2.0, 3.25, .02, '#1b1a19');
     fwin(x0 + 2, 1.1, 1.3, 1.9, 1, '#b53236'); box('roof', cx, 5.1, .4, w + .2, .16, 1.0, '#a5492f', -.38);
-    for (let b = 0; b < 30; b++) box('metal', x0 + .2 + b * .26, 0, .9, .03, 1.5, .03, '#1d1f1f');
+    // G040 (sar_0): cerco sobre la línea municipal: murete rojo con coronamiento blanco, pilares blancos con sombrerete rojo,
+    // paño de reja con planchuela abajo y arriba y puntas de lanza, y portón de dos hojas con remate en arco y volutas frente al arco
+    { const R = '#b53236', K = '#1d1f1f', zf = .9;
+      box('paint', cx, 0, zf, w, .55, .22, R); box('stucco', cx, .55, zf, w + .04, .05, .28, '#f1eee8');
+      for (const px of [x0 + .2, x0 + 3.8, x0 + 7.8]) { box('stucco', px, 0, zf, .38, 1.75, .38, '#f1eee8'); box('paint', px, 1.75, zf, .46, .1, .46, R); }
+      const reja = (a, b, y0, top) => { // top(x) = alto de cada barrote
+        for (let x = a + .06; x < b - .03; x += .12) { const t = top(x); box('metal', x, y0, zf, .022, t - y0, .022, K); box('metal', x, t, zf, .045, .045, .016, K, 0, 0, Math.PI / 4); }
+        box('metal', (a + b) / 2, y0 + .06, zf, b - a, .04, .03, K); };
+      reja(x0 + .39, x0 + 3.61, .6, () => 1.55); box('metal', x0 + 2, 1.42, zf, 3.22, .04, .03, K); // paño izquierdo con planchuela superior
+      const g0 = x0 + 3.99, g1 = x0 + 7.61, gc = (g0 + g1) / 2, hw = (g1 - g0) / 2, arcY = x => 1.95 + .55 * Math.sqrt(Math.max(0, 1 - ((x - gc) / hw) ** 2));
+      reja(g0, g1, .6, arcY); box('metal', gc, 1.05, zf, g1 - g0, .04, .03, K); box('metal', gc, 1.9, zf, g1 - g0, .045, .035, K); box('metal', gc, .6, zf, .07, 1.85, .05, K); // portón: travesaños y batiente
+      for (let i = 0; i < 10; i++) { const xa = g0 + (g1 - g0) * i / 10, xb = g0 + (g1 - g0) * (i + 1) / 10; between('metal', new V3(xa, arcY(xa) + .02, zf), new V3(xb, arcY(xb) + .02, zf), .018, .018, K, 4); } // arco
+      { const g = new THREE.TorusGeometry(.13, .012, 4, 14); for (const dx of [-1.2, -.6, 0, .6, 1.2]) { _m.makeTranslation(gc + dx, (1.95 + arcY(gc + dx)) / 2 + .02, zf); addGeo('metal', g, K, _m); } g.dispose(); } } // volutas
     regF(x0, x0 + w, false); worldRect(x0, -16, x0 + w, .2); }
   // Holy Beer: rojo, planta alta blanca y balaustrada
   { const x0 = 36.8, w = 7, cx = x0 + w / 2, T = '#ece6da';
