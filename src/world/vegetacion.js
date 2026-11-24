@@ -63,6 +63,58 @@ function looseShrub(x, z, h, w, cols = COLS.shrub, dens = 1) { // dens > 1: mata
 // mancha de tierra pelada bajo los árboles y alrededor de los arbustos grandes (pz_n1)
 function soilPatch(x, z, r) { if (!M.tierra) { M.tierra = std({ map: T.soil, vertexColors: true, roughness: 1 }); UVS.tierra = .5; NOCAST.add('tierra'); } const g = new THREE.CircleGeometry(1, 20), P = g.attributes.position; for (let i = 1; i < P.count; i++) { const k = r * R(.8, 1.15); P.setXY(i, P.getX(i) * k, P.getY(i) * k); } g.rotateX(-Math.PI / 2); _m.makeTranslation(x, .18, z); addGeo('tierra', g, '#b9b1a8', _m); g.dispose(); SOILS.push([x, z, r]); }
 const SOILS = [];
+// G043: setos de ligustrina (pz_r1, pz_m1, pz_c3, pz_b3): ~0,6 m de alto y ~0,65 de ancho, lomo redondeado y ondulado, hoja chica.
+// Un cuerpo barrido a lo largo del recorrido (perfil de esquinas redondeadas con bultos de ruido, base más oscura, extremos en cúpula)
+// más tarjetas de hoja sueltas sobre la superficie (instancia HEDGE, sin viento) que rompen la silueta. Todo el cuerpo va a un solo balde.
+const HEDGE = [];
+function hedgeMat() {
+  if (M.hedge) return;
+  // hojitas de 1-2 cm superpuestas con huecos oscuros; la textura es gris verdosa y el color de vértice pone el tono
+  const c = cnv(256), g = c.getContext('2d'); g.fillStyle = '#1c2614'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const x = Math.random() * 256, y = Math.random() * 256, L = 120 + Math.random() * 135 | 0; g.fillStyle = `rgb(${L * .86 | 0},${L},${L * .7 | 0})`; for (const [ox, oy] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]) { g.save(); g.translate(x + ox, y + oy); g.rotate(Math.random() * 6.3); g.beginPath(); g.ellipse(0, 0, 4 + Math.random() * 4, 2 + Math.random() * 1.6, 0, 0, 7); g.fill(); g.restore(); } }
+  M.hedge = std({ map: tex(c), normalMap: nrm(c, 3), normalScale: new THREE.Vector2(.9, .9), vertexColors: true, roughness: .86 });
+}
+function hedgeRun(pts, w = .66, h = .62) {
+  hedgeMat();
+  // remuestreo cada ~12 cm; antes y después, 4 anillos que achican el perfil (extremo en cúpula)
+  const S = []; let acc = 0;
+  for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / .12)); for (let k = (i ? 1 : 0); k <= n; k++) { const t = k / n; S.push({ x: lerp(x0, x1, t), z: lerp(z0, z1, t), tx: (x1 - x0) / L, tz: (z1 - z0) / L, sc: 1, u: acc + L * t }); } acc += L; }
+  if (S.length < 2) return;
+  for (const [e, dir] of [[S[0], -1], [S[S.length - 1], 1]]) { const cap = []; for (let k = 1; k <= 4; k++) { const a = k / 4 * Math.PI / 2, d = Math.sin(a) * w * .42; cap.push({ x: e.x + e.tx * d * dir, z: e.z + e.tz * d * dir, tx: e.tx, tz: e.tz, sc: Math.max(.08, Math.cos(a)), u: e.u + d * dir }); } if (dir < 0) S.unshift(...cap.reverse()); else S.push(...cap); }
+  // perfil (s lateral, y): base apenas metida, costados que se abomban, hombros redondos y lomo
+  const hw = w / 2, rr = .24, P = [[hw * .86, 0], [hw, .14], [hw * 1.02, h * .5], [hw, h - rr]];
+  for (let k = 1; k <= 4; k++) { const a = k / 4 * Math.PI / 2; P.push([hw - rr + Math.cos(a) * rr, h - rr + Math.sin(a) * rr]); }
+  P.push([0, h + .025]); for (let k = P.length - 2; k >= 0; k--) P.push([-P[k][0], P[k][1]]);
+  const K = P.length, pos = [], uv = [], idx = [], ys = [];
+  let vacc = [0]; for (let k = 1; k < K; k++) vacc.push(vacc[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
+  for (const s of S) {
+    const sx = -s.tz, sz = s.tx, hh = h * (1 + (NZ.fbm(s.u * .35 + 11, 3, 256, 2) - .5) * .16);
+    for (let k = 0; k < K; k++) {
+      const [ps, py] = P[k], yy = py / h * hh, lat = ps * s.sc, y = yy * (.35 + .65 * s.sc);
+      // bultos: desplazamiento hacia afuera según ruido 3D barato (dos fbm cruzados), más fuerte arriba
+      const wx = s.x + sx * lat, wz = s.z + sz * lat, bump = ((NZ.fbm(wx * 1.7 + 50, wz * 1.7 + y * 2.1, 256, 3) - .5) * 2 + (NZ.fbm(wx * 4.1, y * 4.3 + wz * .7 + 9, 256, 2) - .5) * .7) * .075 * (.4 + .6 * py / h);
+      const nl = Math.hypot(ps, (py - h * .45) * .9) || 1, ox = ps / nl * bump, oy = (py - h * .45) * .9 / nl * bump;
+      pos.push(wx + sx * ox * s.sc, .17 + Math.max(0, y + oy), wz + sz * ox * s.sc); uv.push(s.u / .5, vacc[k] / .5); ys.push(py / h);
+    }
+  }
+  for (let i = 0; i < S.length - 1; i++) for (let k = 0; k < K - 1; k++) { const a = i * K + k, b = a + K, c = b + 1, d = a + 1; idx.push(a, b, d, d, b, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  // tarjetas de hoja (antes de unir al balde: se usan posiciones y normales de la malla)
+  const PA = g.attributes.position, NA = g.attributes.normal, HC = ['#5a8a35', '#679a3e', '#4e7a2e', '#76a446', '#45702a'];
+  for (let i = 0; i < S.length; i++) {
+    if (S[i].sc < .5) continue;
+    for (let n = 0; n < 3; n++) {
+      const k = Math.random() < .55 ? RI(4, K - 5) : RI(1, K - 2), j = i * K + k, nv = new V3(NA.getX(j), NA.getY(j), NA.getZ(j)), py = ys[j];
+      const p = new V3(PA.getX(j), PA.getY(j), PA.getZ(j)).addScaledVector(nv, R(-.02, .05)).add(new V3(R(-.04, .04), R(-.03, .03), R(-.04, .04)));
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(R(0, 6.28), R(0, 6.28), R(0, 6.28)));
+      HEDGE.push({ p, q, s: R(.2, .32), col: new THREE.Color(pick(HC)).multiplyScalar(lerp(.62, 1.05, py) * R(.88, 1.1)), out: nv.clone().add(new V3(0, .25, 0)).normalize() });
+    }
+  }
+  addGeo('hedge', g, '#ffffff', null, true); g.dispose();
+  // color por vértice: base oscura (sombra propia del seto), lomo más claro, manchas de luz
+  const gg = BUCK.get('hedge').at(-1), GP = gg.attributes.position, GC = gg.attributes.color, lo = new THREE.Color('#34501f'), hi = new THREE.Color('#7cab48'), cc = new THREE.Color();
+  for (let i = 0; i < GP.count; i++) { const x = GP.getX(i), y = GP.getY(i) - .17, z = GP.getZ(i), t = clamp(y / h, 0, 1.1), m = NZ.fbm(x * .9 + 31, z * .9 + y, 256, 3); cc.copy(lo).lerp(hi, clamp(Math.pow(t, 1.4) * .85 + (m - .5) * .5, 0, 1)); GC.setXYZ(i, cc.r, cc.g, cc.b); }
+}
 // G014: araucaria (A. angustifolia, pz_c3/pz_m1/pz_r1). Fuste recto, pardo grisáceo y pelado hasta ~2/3 de la altura; arriba verticilos de
 // ramas que salen casi horizontales y se curvan hacia arriba (candelabro). El follaje NO va solo en las puntas: cada rama y cada ramita
 // está forrada de punta a punta por "tubos" de aguja (cartas cruzadas con textura de escobilla, alineadas con la rama) que engordan al final.
@@ -163,23 +215,24 @@ function buildTrees(root) {
   // G030: fila de plátanos de Madero al sur de Constitución, en las dos veredas (con_36); cada ~9 m desde pasada la esquina
   for (const x of [RE - .9, RO + .9]) for (let z = -62; z >= -120; z -= R(8.5, 9.5)) if (!occupied(x, z)) streetPlat(x + R(-.15, .15), z);
   flush(root);
-  const geo = new THREE.PlaneGeometry(1, 1), outArr = new Float32Array(FOL.length * 3);
-  const mat = std({ map: T.leaf, alphaTest: .42, side: THREE.DoubleSide, roughness: .82 });
+  foliageIM(root, FOL, T.leaf, true);
+  // G014: tubos de aguja de las araucarias: una instancia aparte con textura de escobilla (cartas alargadas a lo largo de la rama)
+  foliageIM(root, NEEDLE, needleTex(), true);
+  // G043: tarjetas de hoja de los setos (quietos: sin viento)
+  foliageIM(root, HEDGE, T.leaf, false);
+}
+// tarjetas de follaje instanciadas: la normal de cada tarjeta es la de la copa (aOut), así la copa se ilumina como un volumen
+function foliageIM(root, list, map, wind) {
+  if (!list.length) return null;
+  const mat = std({ map, alphaTest: .42, side: THREE.DoubleSide, roughness: .82 });
   mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute vec3 aOut;\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(aOut);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;'); };
-  windPatch(mat, 'leaf');
-  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: T.leaf, alphaTest: .42 }); windPatch(depth, 'leaf');
-  const im = new THREE.InstancedMesh(geo, mat, FOL.length), mtx = new THREE.Matrix4(), inv = new THREE.Quaternion();
-  FOL.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.s, f.s, f.s)); im.setMatrixAt(i, mtx); im.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); outArr.set([lo.x, lo.y, lo.z], i * 3); });
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .42 });
+  if (wind) { windPatch(mat, 'leaf'); windPatch(depth, 'leaf'); }
+  const geo = new THREE.PlaneGeometry(1, 1), outArr = new Float32Array(list.length * 3), im = new THREE.InstancedMesh(geo, mat, list.length), mtx = new THREE.Matrix4(), inv = new THREE.Quaternion();
+  list.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.sx ?? f.s, f.sy ?? f.s, f.sx ? 1 : f.s)); im.setMatrixAt(i, mtx); im.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); outArr.set([lo.x, lo.y, lo.z], i * 3); });
   geo.setAttribute('aOut', new THREE.InstancedBufferAttribute(outArr, 3));
   im.castShadow = true; im.receiveShadow = true; im.customDepthMaterial = depth; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; root.add(im);
-  // G014: tubos de aguja de las araucarias: una instancia aparte con textura de escobilla (cartas alargadas a lo largo de la rama)
-  if (NEEDLE.length) {
-    const nt = needleTex(), nm = mat.clone(); nm.map = nt; nm.onBeforeCompile = mat.onBeforeCompile;
-    const nd = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: nt, alphaTest: .42 }); windPatch(nd, 'leaf');
-    const ng = new THREE.PlaneGeometry(1, 1), na = new Float32Array(NEEDLE.length * 3), ni = new THREE.InstancedMesh(ng, nm, NEEDLE.length);
-    NEEDLE.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.sx, f.sy, 1)); ni.setMatrixAt(i, mtx); ni.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); na.set([lo.x, lo.y, lo.z], i * 3); });
-    ng.setAttribute('aOut', new THREE.InstancedBufferAttribute(na, 3)); ni.castShadow = ni.receiveShadow = true; ni.customDepthMaterial = nd; root.add(ni);
-  }
+  return im;
 }
 let GRASS = null;
 function buildGrass(root) {

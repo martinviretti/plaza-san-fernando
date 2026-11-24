@@ -19,9 +19,17 @@ function buildPlaza(root) {
     push(b.x + .3, .17, b.y - .4, .25); box('concrete', 0, 0, 0, 1.05, .42, .55, '#8b8983'); box('concrete', 0, .38, -.05, .98, .2, .42, '#83817b', -.4); pop(); }
   buildMonument();
   // setos bajos recortados: anillo alrededor del monumento, borde del círculo central y canteros junto a la ronda
-  const hedge = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < .4) return; box('grass', (x0 + x1) / 2, .2, (z0 + z1) / 2, .55, .62, L, '#4f7a32', 0, Math.atan2(x1 - x0, z1 - z0)); };
-  const ringH = (R, gaps) => { const N = Math.round(R * 3); for (let k = 0; k < N; k++) { const a0 = k / N * Math.PI * 2, a1 = (k + 1) / N * Math.PI * 2, am = (a0 + a1) / 2; if (gaps.some(g => Math.abs(((am - g + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 2.6 / R)) continue; hedge(Math.cos(a0) * R, Math.sin(a0) * R, Math.cos(a1) * R, Math.sin(a1) * R); } };
-  { const m = OSM.memorial; push(m[0], 0, m[1]); ringH(5.4, [Math.PI * .25]);
+  // G043: cada seto es un tramo continuo (hedgeRun en vegetacion.js), no cajas: los anillos se cortan solo donde pasan los senderos
+  const hedge = (x0, z0, x1, z1) => { if (Math.hypot(x1 - x0, z1 - z0) >= .4) hedgeRun([[x0, z0], [x1, z1]]); };
+  const ringH = (R, gaps, cx = 0, cz = 0) => {
+    const N = Math.round(R * 3), inGap = a => gaps.some(g => Math.abs(((a - g + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 2.6 / R);
+    let k0 = 0; while (k0 < N && !inGap((k0 + .5) / N * Math.PI * 2)) k0++; // arrancar en un hueco para no partir un tramo en dos
+    let run = [];
+    const end = () => { if (run.length > 1) hedgeRun(run); run = []; };
+    for (let j = 0; j <= N; j++) { const k = (k0 + j) % N, a0 = k / N * Math.PI * 2, a1 = a0 + Math.PI * 2 / N; if (inGap(a0 + Math.PI / N)) { end(); continue; } if (!run.length) run.push([cx + Math.cos(a0) * R, cz + Math.sin(a0) * R]); run.push([cx + Math.cos(a1) * R, cz + Math.sin(a1) * R]); }
+    end();
+  };
+  { const m = OSM.memorial; ringH(5.4, [Math.PI * .25], m[0], m[1]); push(m[0], 0, m[1]);
     { const g = new THREE.RingGeometry(1.5, 5.15, 40, 1).rotateX(-Math.PI / 2); _m.makeTranslation(0, .222, 0); addGeo('soil', g, '#ffffff', _m); g.dispose(); }
     pop();
     // G016/G032: dentro del seto, matas tupidas de ~1-1,4 m con algo de flor azul (salvias, pz_m1/pz_c3) que tapan la tierra, no bochas recortadas

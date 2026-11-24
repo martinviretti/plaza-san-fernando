@@ -587,7 +587,7 @@
       "pz_c3",
       "pz_b3"
     ],
-    "notes": "critico-visual 2026-11-24. Es lo que más \"Minecraft\" se ve en primer plano en r1, m1 y c3. Falta: bisel/redondeo arriba, silueta con hojas sueltas (cartas de follaje o desplazamiento), tono más oscuro ([40-70,70-100,30-50] en la foto) y variación de luz."
+    "notes": "critico-visual 2026-11-24. Es lo que más \"Minecraft\" se ve en primer plano en r1, m1 y c3. Falta: bisel/redondeo arriba, silueta con hojas sueltas (cartas de follaje o desplazamiento), tono más oscuro ([40-70,70-100,30-50] en la foto) y variación de luz. plaza-vida 2026-11-24: setos rehechos (hedgeRun en vegetacion.js). Cada seto es un tramo continuo barrido a lo largo del recorrido (los anillos se cortan solo en los senderos), perfil de 0,66 x 0,62 m con hombros redondeados y costados abombados, bultos de ruido de ±7 cm, extremos en cúpula; textura propia de hojitas de 1-2 cm con normal map; color por vértice de base oscura (#34501f) a lomo claro (#7cab48) con manchas; ~3 tarjetas de hoja por cada 12 cm (instancia HEDGE, sin viento) que rompen la silueta. Un balde + una instancia: +2 draw calls (+sombra). Ver vistas propias seto_mon, seto_ring, seto_cantero y vp_pz_r1/m1/c3. Supuesto: mismo perfil para todos los setos (las fotos muestran los del círculo y los de los canteros parecidos)."
   },
   {
     "id": "G044",
