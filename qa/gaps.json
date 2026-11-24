@@ -121,7 +121,7 @@
     "owner": "disenador-juego",
     "title": "Definir el sistema de roles (fichas en data/roles) y el primer rol jugable: cuidacoches",
     "evidence": [],
-    "notes": "2026-11-23: loop de 3 min jugable (?rol=cuidacoches o botón Jugar del panel). Ficha en data/roles/cuidacoches.json, diseño en docs/GAME.md, código en el bloque '// ==== JUEGO: roles y cuidacoches ====' de src/main.js (a mudar a src/game/ con G009). Falta: motor genérico en src/game/ y decisiones de Martín en docs/PREGUNTAS.md. Aprobado con observaciones 2026-11-23 (G023-G027). Decisiones de Martín pendientes en docs/PREGUNTAS.md."
+    "notes": "2026-11-23: loop de 3 min jugable (?rol=cuidacoches o botón Jugar del panel). Ficha en data/roles/cuidacoches.json, diseño en docs/GAME.md, código en el bloque '// ==== JUEGO: roles y cuidacoches ====' de src/main.js (a mudar a src/game/ con G009). Falta: motor genérico en src/game/ y decisiones de Martín en docs/PREGUNTAS.md. Aprobado con observaciones 2026-11-23 (G023-G027). Decisiones de Martín pendientes en docs/PREGUNTAS.md. guardian-rendimiento 2026-11-24: APROBADO (D007). Con el rol cuidacoches activo (game.start + simStep, cámara del rol): Media 17,6-20,3 ms y 389-478 calls; Alta 18,5-20,5 ms y 441-537 calls; Ultra 21-36 ms y 440-529 calls; 1,08-1,80 M triángulos; 0 errores de consola. Medido sobre main (24166fe) con G037 incluido."
   },
   {
     "id": "G012",
@@ -267,41 +267,41 @@
     "id": "G023",
     "area": "juego",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "disenador-juego",
     "title": "El auto guiado atraviesa al cuidacoches al estacionar: correr al jugador a la cabecera del lugar al hacer señas o frenar el auto si el jugador está en la huella",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho (disenador-juego, 2026-11-23): al hacer señas el jugador se corre a la cabecera del lugar; si se mete en la huella el auto frena; con WASD no se atraviesan autos. Medido: separación mínima 0,96 m, 0 cuadros dentro de la huella."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho (disenador-juego, 2026-11-23): al hacer señas el jugador se corre a la cabecera del lugar; si se mete en la huella el auto frena; con WASD no se atraviesan autos. Medido: separación mínima 0,96 m, 0 cuadros dentro de la huella. critico-visual 2026-11-24: APROBADO. En rol-*-maniobra el jugador queda a un costado del lugar y el auto entra sin tocarlo (no remedí la huella; vale la medición del diseñador)."
   },
   {
     "id": "G024",
     "area": "juego",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "disenador-juego",
     "title": "La tarjeta de fin deja vivos el feed y los carteles sobre los autos (GAME.t se frena y el feed nunca vence)",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: gCerrarTurno() en gameEnd/gameStop. Con auto guiado + salida en curso: 0 carteles, 0 feed y 0 vecinos ocupados tras terminar."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: gCerrarTurno() en gameEnd/gameStop. Con auto guiado + salida en curso: 0 carteles, 0 feed y 0 vecinos ocupados tras terminar. critico-visual 2026-11-24: APROBADO. rol-escritorio/celu-fin: tarjeta limpia, sin carteles sobre autos ni feed vivo detrás."
   },
   {
     "id": "G025",
     "area": "juego",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "disenador-juego",
     "title": "HUD del rol en celular (390 px): objetivo cortado, toasts sobre la barra, pad sobre el minimapa, se muestra la tecla \"E\"",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: layout táctil/≤900 px en index.html (pad izq., acción der., sin minimapa/panel durante el rol, objetivo con salto de línea, toast abajo, sin tecla E). Capturas qa/out/rol-celu-*.png (390x780)."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: layout táctil/≤900 px en index.html (pad izq., acción der., sin minimapa/panel durante el rol, objetivo con salto de línea, toast abajo, sin tecla E). Capturas qa/out/rol-celu-*.png (390x780). critico-visual 2026-11-24: APROBADO. En 390x780: HUD completo, objetivo en dos líneas sin corte, toasts y barra de corte arriba del pad, sin minimapa ni tecla E. Detalle menor: la etiqueta VOS se corta en el borde izquierdo y se ve detrás de la tarjeta de fin."
   },
   {
     "id": "G026",
     "area": "juego",
     "sev": 1,
-    "status": "open",
+    "status": "done",
     "owner": "disenador-juego",
     "title": "Globos y carteles superpuestos (cobro, salida) y \"1 (1 perfectos)\" en la tarjeta de fin",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: globos del jugador y del Mudo secuenciados, cartel del auto oculto si alguien habla al lado, gDecir() no abre globo encima de otro, fin con \"Cortes justos N de M\". Bot: 0 s de globos juntos en 10 de 12 turnos (máx. 1,8 s)."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: globos del jugador y del Mudo secuenciados, cartel del auto oculto si alguien habla al lado, gDecir() no abre globo encima de otro, fin con \"Cortes justos N de M\". Bot: 0 s de globos juntos en 10 de 12 turnos (máx. 1,8 s). critico-visual 2026-11-24: APROBADO. Globos del Mudo y del jugador no se pisan (rol-*-mudo); bot 4+4 turnos: globosJuntosSeg máx 0; fin con \"Cortes justos 0 de 1\". Jugador (saco verde oliva) bien distinto del Mudo (campera naranja), aunque comparten gorra."
   },
   {
     "id": "G027",
@@ -511,7 +511,7 @@
     "id": "G037",
     "area": "fachadas",
     "sev": 3,
-    "status": "open",
+    "status": "done",
     "owner": "fachadas",
     "title": "Kit de vidrieras realista (D008): los locales de las 4 veredas parecen cajas planas (\"Minecraft\")",
     "evidence": [
@@ -525,6 +525,42 @@
       "feb_c1",
       "esq_sc"
     ],
-    "notes": "fachadas: kit vidriera() en ayudantes.js (marco con perfiles, zócalo, puerta con manija, banderola, persiana ondulada con guías y caja, toldo rebatible con faldón y brazos, rejas, umbral, faja, cartel caja de luz o letras corpóreas, cornisa moldurada); shopF lo usa por defecto. Carteles de OSM con canto. fwin con alféizar, goterón, dintel y hojas. Supuestos en el commit."
+    "notes": "fachadas: kit vidriera() en ayudantes.js (marco con perfiles, zócalo, puerta con manija, banderola, persiana ondulada con guías y caja, toldo rebatible con faldón y brazos, rejas, umbral, faja, cartel caja de luz o letras corpóreas, cornisa moldurada); shopF lo usa por defecto. Carteles de OSM con canto. fwin con alféizar, goterón, dintel y hojas. Supuestos en el commit. critico-visual 2026-11-24: APROBADO. De cerca (oblicuas en las 4 veredas y esquinas) mejora clara vs. capturas del 23/11: perfiles y montantes, puerta con manija, zócalo/umbral, persianas con guías (Sarmiento, Leo Resia), letras corpóreas, cornisas y caños; nada flotando ni atravesado salvo el faldón del toldo (G039). A la distancia de los puntos de control la sensación \"maqueta\" sigue, pero la causa principal ya no es el kit sino el vidrio casi blanco (G036), toldos lisos (G039), autos cúbicos (G006) y materiales planos (G007). guardian-rendimiento 2026-11-24: RECHAZADO por draw calls, no por ms. Comparado contra main antes de G037 (6ee32c5^1) y G037 sin D007 (6ee32c5), 4 corridas con la máquina cargada por otros 2 agentes. Carga 13,7-17,8 s (antes 11,8-14,9). Media (calidad del presupuesto): todo en presupuesto, 17-20 ms estable, máx 766 calls (antes 727), +35-75k triángulos por punto. Alta: ms sin cambio (17-20 ms al repetir; los picos de 47-70 ms no se repitieron), pero vp_aerea alterna entre dos valores de calls con picos de 926/961/975 (antes 867): supera los 900. Ultra: vp_aerea 913-980 calls en todas las corridas (antes 785-799); vp_pz_m1 da 24-66 ms en 5 corridas (antes 17,6 ms, 1 corrida): probable regresión, a confirmar con la máquina libre. Hay que bajar ~100 calls en Alta/Ultra (agrupar M.signsCut con otro balde o sacarle castShadow a las piezas chicas del kit) y volver a medir."
+  },
+  {
+    "id": "G039",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "orquestador",
+    "title": "Toldo rebatible del kit vidriera (ayudantes.js): el faldón cuelga separado y por debajo del borde del toldo (se leen dos tablas verdes sueltas) y la lona es un color liso sin textura ni caída; se nota en BIGBANG (Constitución) y los toldos verdes de las esquinas",
+    "evidence": [
+      "con_12",
+      "esq_sc"
+    ],
+    "notes": "critico-visual 2026-11-24, vista oblicua desde la vereda en x≈12..18, z≈-54. El faldón tiene que nacer del borde delantero del toldo."
+  },
+  {
+    "id": "G040",
+    "area": "fachadas",
+    "sev": 1,
+    "status": "open",
+    "owner": "veredas-oeste",
+    "title": "Sarmiento: la reja frente a la casa roja con arco son barrotes sueltos sin planchuela superior ni inferior (parecen palos clavados); el jardín vertical de 3 de Febrero 931 es un paño verde liso",
+    "evidence": [
+      "sar_0",
+      "feb_c1"
+    ],
+    "notes": "critico-visual 2026-11-24."
+  },
+  {
+    "id": "G041",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "veredas-oeste",
+    "title": "3 de Febrero entre x≈0 y 10 (mundo): planta baja con paños grises lisos entre pilares, sin vidrio, puerta ni persiana; se lee como una caja ciega",
+    "evidence": [],
+    "notes": "critico-visual 2026-11-24. Sin foto de referencia de ese tramo: a confirmar con capturador-sv antes de modelar."
   }
 ]
