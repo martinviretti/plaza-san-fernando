@@ -115,9 +115,10 @@ function hedgeRun(pts, w = .66, h = .62) {
   const gg = BUCK.get('hedge').at(-1), GP = gg.attributes.position, GC = gg.attributes.color, lo = new THREE.Color('#34501f'), hi = new THREE.Color('#7cab48'), cc = new THREE.Color();
   for (let i = 0; i < GP.count; i++) { const x = GP.getX(i), y = GP.getY(i) - .17, z = GP.getZ(i), t = clamp(y / h, 0, 1.1), m = NZ.fbm(x * .9 + 31, z * .9 + y, 256, 3); cc.copy(lo).lerp(hi, clamp(Math.pow(t, 1.4) * .85 + (m - .5) * .5, 0, 1)); GC.setXYZ(i, cc.r, cc.g, cc.b); }
 }
-// G014: araucaria (A. angustifolia, pz_c3/pz_m1/pz_r1). Fuste recto, pardo grisáceo y pelado hasta ~2/3 de la altura; arriba verticilos de
-// ramas que salen casi horizontales y se curvan hacia arriba (candelabro). El follaje NO va solo en las puntas: cada rama y cada ramita
-// está forrada de punta a punta por "tubos" de aguja (cartas cruzadas con textura de escobilla, alineadas con la rama) que engordan al final.
+// G014: araucaria (A. angustifolia, pz_c3/pz_m1/pz_r1). Fuste recto y grueso (~0,75 m en la base), pardo grisáceo, pelado hasta ~3/5 de la
+// altura; arriba verticilos de ramas finas, largas y peladas que salen casi horizontales y se curvan hacia arriba (candelabro). El follaje va
+// SOLO en las puntas: una borla redonda por rama y otras más chicas en las ramitas del último tercio, muchas pardo-rojizas (secas).
+// La silueta es rala: entre rama y rama se ve el cielo.
 const NEEDLE = [];
 function needleTex() {
   if (T.needle) return T.needle;
@@ -130,40 +131,54 @@ function needleTex() {
   }
   T.needle = tex(c); T.needle.wrapS = T.needle.wrapT = THREE.ClampToEdgeWrapping; return T.needle;
 }
-// forra el tramo a→b con un tubo de aguja de radio r (r1 en la punta)
-function needleTube(a, b, r, r1, cols, center) {
-  const d = new V3().subVectors(b, a), L = d.length(); if (L < .05) return; d.normalize();
-  const q0 = new THREE.Quaternion().setFromUnitVectors(UP, d), n = Math.max(1, Math.round(L / .55));
-  for (let i = 0; i < n; i++) {
-    const t = (i + .5) / n, p = a.clone().lerp(b, t), w = lerp(r, r1, t) * 2, rot = R(0, 1.05);
-    const out = new V3().subVectors(p, center).setY(0).normalize().add(new V3(0, .45, 0)).normalize(), hgt = clamp((p.y - center.y) / 6 + .75, .55, 1.05);
-    for (let k = 0; k < 3; k++) {
-      const q = q0.clone().multiply(new THREE.Quaternion().setFromAxisAngle(UP, rot + k * 1.047));
-      NEEDLE.push({ p: p.clone().addScaledVector(d, R(-.05, .05)), q, sx: w * R(.9, 1.1), sy: L / n * 1.35, col: new THREE.Color(pick(cols)).multiplyScalar(hgt * R(.88, 1.1)), out });
-    }
+// borla de la punta de una rama: estrella de tarjetas de escobilla que salen del punto p hacia arriba y hacia afuera (dir), radio r
+const ARAU_V = ['#2f4a26', '#3a5630', '#2a4222', '#435f36'], ARAU_P = ['#6a4128', '#7a4e2e', '#5a3c24', '#835c36', '#523f28'];
+function tuft(p, dir, r, dry) {
+  const n = Math.max(6, Math.round(r * 30)), axis = dir.clone().multiplyScalar(.55).add(new V3(0, .85, 0)).normalize(), out = dir.clone().setY(0).normalize().add(new V3(0, .55, 0)).normalize();
+  for (let k = 0; k < n; k++) {
+    // dirección dentro de un cono ancho alrededor del eje (las borlas son copas abiertas, no pelotas)
+    const d = new V3(R(-1, 1), R(-.6, 1), R(-1, 1)).normalize().multiplyScalar(1.25).add(axis).normalize();
+    const q = new THREE.Quaternion().setFromUnitVectors(UP, d).multiply(new THREE.Quaternion().setFromAxisAngle(UP, R(0, 3.14)));
+    const pal = dry ? (Math.random() < .8 ? ARAU_P : ARAU_V) : (Math.random() < .15 ? ARAU_P : ARAU_V);
+    NEEDLE.push({ p: p.clone().addScaledVector(d, r * .42), q, sx: r * R(.38, .52), sy: r * R(.85, 1.05), col: new THREE.Color(pick(pal)).multiplyScalar(R(.85, 1.1)), out });
   }
 }
+// corteza propia de la araucaria: pardo grisácea clara con escamas en anillos y grietas oscuras (M.bark es muy oscura para esto, ver LEARNINGS)
+function arauBarkMat() {
+  if (M.arauBark) return;
+  const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 10, y / 256 * 3, 10, 4), ring = Math.abs(Math.sin(y / 256 * Math.PI * 14 + n * 4)), f = Math.random() * 14, k = clamp((ring - .86) * 5, 0, 1) * 55 + clamp((.36 - n) * 3, 0, 1) * 45; return [168 + n * 30 - k + f, 152 + n * 26 - k + f, 136 + n * 22 - k * .9 + f]; });
+  M.arauBark = std({ map: tex(c), normalMap: nrm(c, 2.2), vertexColors: true, roughness: .92 }); UVS.arauBark = 1 / 1.2;
+}
 function tAraucaria(x, z, sc = 1) {
-  const h = R(16, 18) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2c4524', '#34502a', '#273e20', '#3b5730', '#30482a'], BK = '#6a5e52';
-  between('bark', base, top, .42 * sc, .14 * sc, BK, 12);
+  arauBarkMat();
+  const h = R(16, 18) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), BK = '#e6dccd', BR = '#a89884';
+  const onAxis = y => new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h));
+  between('arauBark', base, onAxis(h * .5), .4 * sc, .3 * sc, BK, 14); between('arauBark', onAxis(h * .5), top, .3 * sc, .12 * sc, BK, 12);
+  cyl('arauBark', x, .17, z, .5 * sc, .58 * sc, .35, 14, BK); // cuello de la raíz
   // muñones de ramas viejas en el fuste (pz_m1: se ve pelado pero no liso)
-  for (let k = 0; k < 7; k++) { const y = R(.35, .62) * h, a = R(0, 6.28), at = new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h)); between('bark', at, at.clone().add(new V3(Math.cos(a) * .45, .12, Math.sin(a) * .45)), .07, .04, BK, 5); }
-  const center = new V3(top.x, h * .82, top.z), W = 7;
+  for (let k = 0; k < 8; k++) { const y = R(.3, .58) * h, a = R(0, 6.28), at = onAxis(y); between('arauBark', at, at.clone().add(new V3(Math.cos(a) * .5, .1, Math.sin(a) * .5)), .06, .035, BR, 5); }
+  const W = 7, P = new V3(), Q = new V3();
+  // rama: curva cuadrática de 'at' a la punta, sale casi horizontal (las de abajo caen un poco) y sube al final; fina y pelada
+  const bez = (a, c, e, t, o) => o.set(0, 0, 0).addScaledVector(a, (1 - t) * (1 - t)).addScaledVector(c, 2 * t * (1 - t)).addScaledVector(e, t * t);
   for (let w = 0; w < W; w++) {
-    const t = w / (W - 1), y = lerp(h * .64, h * .97, t), L = lerp(5.4, 1.5, t * t) * sc, n = RI(4, 6), a0 = R(0, 6.28), at = new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h));
+    const t = w / (W - 1), y = lerp(h * .6, h * .96, t), L = lerp(5.2, 1.6, Math.pow(t, 1.4)) * sc, n = RI(4, 6), a0 = R(0, 6.28), at = onAxis(y);
     for (let k = 0; k < n; k++) {
-      const a = a0 + k * 6.283 / n + R(-.25, .25), ca = Math.cos(a), sa = Math.sin(a), droop = (1 - t) * .25;
-      // rama: sale casi horizontal (las de abajo apenas caen), codo y punta que sube
-      const p1 = new V3(at.x + ca * L * .45, y - L * droop * .3, at.z + sa * L * .45), p2 = new V3(at.x + ca * L * .82, y + L * .02, at.z + sa * L * .82), p3 = new V3(at.x + ca * L, y + L * (.22 + t * .25), at.z + sa * L);
-      between('bark', at, p1, .1 * sc, .07 * sc, BK, 5); between('bark', p1, p2, .07 * sc, .05 * sc, BK, 5); between('bark', p2, p3, .05 * sc, .03 * sc, BK, 4);
-      const tr = (.34 + (1 - t) * .12) * sc;
-      needleTube(at.clone().lerp(p1, .35), p1, tr * .7, tr * .85, C, center); needleTube(p1, p2, tr * .85, tr, C, center); needleTube(p2, p3, tr, tr * 1.15, C, center);
-      needleTube(p3, p3.clone().add(new V3(ca * .15, .55 * sc, sa * .15)), tr * 1.2, tr * .7, C, center); // penacho final más gordo
-      // ramitas laterales cortas, también forradas
-      for (const [p, f] of [[p1, .55], [p2, .4]]) for (const s of [-1, 1]) { if (Math.random() < .3) continue; const e = p.clone().add(new V3((ca * .4 - sa * s) * L * f * .5, L * .12, (sa * .4 + ca * s) * L * f * .5)); between('bark', p, e, .035, .02, BK, 4); needleTube(p, e, tr * .7, tr * .9, C, center); }
+      const a = a0 + k * 6.283 / n + R(-.3, .3), hz = new V3(Math.cos(a), 0, Math.sin(a)), droop = (1 - t) * R(.12, .22), up = R(.28, .42) + t * .2;
+      const ctl = at.clone().addScaledVector(hz, L * .62).add(new V3(0, -L * droop, 0)), tip = at.clone().addScaledVector(hz, L).add(new V3(0, L * up, 0));
+      const dry = Math.random() < (t < .4 ? .55 : .35), r0 = (.085 - t * .03) * sc, S = 6;
+      for (let s = 0; s < S; s++) { bez(at, ctl, tip, s / S, P); bez(at, ctl, tip, (s + 1) / S, Q); between('arauBark', P.clone(), Q.clone(), lerp(r0, .022, s / S), lerp(r0, .022, (s + 1) / S), BR, 5); }
+      // ramitas del último tercio, cada una con su borla chica
+      for (const tt of [.62, .76, .88]) for (const sd of [-1, 1]) {
+        if (Math.random() < .4) continue;
+        bez(at, ctl, tip, tt, P); const side = new V3(-hz.z * sd, 0, hz.x * sd), e = P.clone().addScaledVector(side, R(.5, 1.1) * sc).addScaledVector(hz, R(.1, .4) * sc).add(new V3(0, R(.25, .6) * sc, 0));
+        between('arauBark', P.clone(), e, .022, .012, BR, 4); tuft(e, side.clone().add(hz).normalize(), R(.3, .42) * sc, dry && Math.random() < .8);
+      }
+      tuft(tip, hz, R(.55, .72) * sc, dry);
     }
   }
-  needleTube(new V3(top.x, top.y - 1.6, top.z), new V3(top.x, top.y + .5, top.z), .5 * sc, .3 * sc, C, center);
+  // brote de la cima: tres o cuatro ramas cortas y una borla
+  for (let k = 0; k < 4; k++) { const a = R(0, 6.28), hz = new V3(Math.cos(a), 0, Math.sin(a)), e = top.clone().addScaledVector(hz, R(.5, .9)).add(new V3(0, R(.3, .6), 0)); between('arauBark', top, e, .05, .025, BR, 4); tuft(e, hz, R(.45, .55) * sc, Math.random() < .3); }
+  tuft(top.clone().add(new V3(0, .2, 0)), new V3(0, 1, 0), .55 * sc, false);
   TRUNKS.push({ x, z, r: .6 * sc });
 }
 // G014: árbol de copa oscura y densa, redondeada (pz_m1, detrás del banco del sendero norte). Especie supuesta: magnolia (Magnolia grandiflora)
@@ -224,8 +239,9 @@ function buildTrees(root) {
 // tarjetas de follaje instanciadas: la normal de cada tarjeta es la de la copa (aOut), así la copa se ilumina como un volumen
 function foliageIM(root, list, map, wind) {
   if (!list.length) return null;
-  const mat = std({ map, alphaTest: .42, side: THREE.DoubleSide, roughness: .82 });
-  mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute vec3 aOut;\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(aOut);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;'); };
+  const mat = std({ map, alphaTest: .42, side: THREE.DoubleSide, roughness: .9 });
+  // la normal de la copa se inclina hacia la cámara: vista desde abajo (rasante) el Fresnel del cielo las ponía casi blancas
+  mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute vec3 aOut;\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(aOut);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\nvec3 normal = normalize( normalize( vNormal ) + vec3( 0.0, 0.0, 0.9 ) );\nvec3 nonPerturbedNormal = normal;'); };
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .42 });
   if (wind) { windPatch(mat, 'leaf'); windPatch(depth, 'leaf'); }
   const geo = new THREE.PlaneGeometry(1, 1), outArr = new Float32Array(list.length * 3), im = new THREE.InstancedMesh(geo, mat, list.length), mtx = new THREE.Matrix4(), inv = new THREE.Quaternion();
