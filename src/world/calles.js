@@ -8,7 +8,7 @@ function buildGround(root) {
     if (i === 0 && j === 0) continue;
     const cx = i * PITCH, cz = j * PITCH, near = Math.abs(i) <= 1 && Math.abs(j) <= 1;
     box('concrete', cx, 0, cz, 2 * RE, .15, 2 * RE, '#bdb7ac');
-    if (near) plane('granite', cx, .151, cz, 2 * RE, 2 * RE, '#ffffff');
+    if (near) plane('granite', cx, .151, cz, 2 * RE, 2 * RE, '#b4827e'); // G048 (arte): vainillas terracota de las veredas (mad_-24)
   }
   // calles que rodean la plaza, a nivel de vereda (adoquín en Constitución y Sarmiento, asfalto en Madero y 3 de Febrero, según OSM)
   box('concrete', 0, 0, -RC, 2 * RO, .15, 2 * RW, '#9c8f86'); plane('pavers', 0, .152, -RC, 2 * RO, 2 * RW, '#ffffff');

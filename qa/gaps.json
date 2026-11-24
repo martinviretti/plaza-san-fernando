@@ -671,7 +671,7 @@
       "con_0",
       "sar_0"
     ],
-    "notes": "critico 2026-11-24: es la superficie que más ocupa el cuadro en todos los puntos y la que más delata la maqueta. Si el tamaño de la losa sale de la geometría (calles.js / plaza.js), avisar al orquestador / plaza-vida."
+    "notes": "critico 2026-11-24: es la superficie que más ocupa el cuadro en todos los puntos y la que más delata la maqueta. Si el tamaño de la losa sale de la geometría (calles.js / plaza.js), avisar al orquestador / plaza-vida. | arte 2026-11-24: baldosa de vainillas procedural (texturas.js vainillas()): baldosas de 20 cm con 4x4 panes de 5 cm en relieve (normal de un mapa de alturas propio), ranuras más claras (polvo/cal) como en los recortes de pz_m1 y mad_-24, variación por baldosa y por pan, desgaste fbm y manchas a escala de metros (antiTile). 512 px = 0,8 m. M.granite pasa a vertexColors (antes ignoraba el color de vértice): el tono lo da el vértice. Toqué geometría mínima: calles.js veredas '#ffffff' -> '#b4827e' (terracota) y plaza.js PINK '#bea29b' -> '#c4b2b0' (rosado grisáceo; en pz_m1/con_0 de 2017 el piso de la plaza mide #c3bac0, r/b 1,0, no terracota). Calibrado en sombra contra la fachada: piso/pared en mad_-24 foto .79/.65/.66, render .85/.65/.65. Se borra assets/textures/granito (Rock030, ya no se usaba). Supuesto: patrón de 16 panes por baldosa estimado de los recortes; no hay baldosas lisas de borde (sería geometría)."
   },
   {
     "id": "G049",

@@ -6,8 +6,9 @@ const NOCAST = new Set(['grass', 'granite', 'pavers', 'asphalt', 'soil', 'petals
 const UVS = { grass: 1 / 3.2, granite: .5, pavers: .5, asphalt: 1 / 6, concrete: .5, roofFlat: .5, stucco: .4, brick: 1 / 1.6, wood: 1 / 1.2, roof: .5, copper: .5, bark: 1 / 1.4, far: 1 / 12.8, soil: .5, polished: .33 };
 // G036: los baldes con textura PBR real proyectan las UV en metros (addGeo: u,v = coordenada de mundo × UVS) con el tamaño real
 // que cubre cada textura, así una pared de 20 m repite el revoque cada 2,5 m en vez de estirarlo.
-const PBR_KEY = { stucco: 'revoque', brick: 'ladrillo', concrete: 'hormigon', roofFlat: 'hormigon', polished: 'hormigon', wood: 'madera', metal: 'metal-pintado', paint: 'metal-pintado', persiana: 'chapa', granite: 'granito', pavers: 'adoquin', asphalt: 'asfalto' };
+const PBR_KEY = { stucco: 'revoque', brick: 'ladrillo', concrete: 'hormigon', roofFlat: 'hormigon', polished: 'hormigon', wood: 'madera', metal: 'metal-pintado', paint: 'metal-pintado', persiana: 'chapa', pavers: 'adoquin', asphalt: 'asfalto' };
 for (const k in PBR_KEY) UVS[k] = 1 / PBR[PBR_KEY[k]].m;
+UVS.granite = 1 / .8; // G048: la textura de vainillas cubre 0,8 m (4 × 4 baldosas de 20 cm)
 const SHARED = { uTime: { value: 0 } };
 function antiTile(mat, amt = .3, sc = .11) {
   const prev = mat.onBeforeCompile;
@@ -83,8 +84,9 @@ function buildMaterials() {
   const ns = v => new V2(v, v);
   M.grass = std({ map: T.grass, normalMap: T.grassN, normalScale: ns(.9), roughness: .96 }); antiTile(M.grass, .34, .09);
   // G036: los baldes principales pasan a texturas PBR reales (ambientCG, CC0); el tono medio sigue el de la textura procedural anterior.
-  // G036 rechazado en el piso (vetas de mármol violáceo): vuelve el granito procedural hasta G048 (vainillas rojizas)
-  M.granite = std({ map: T.granite, normalMap: T.graniteN, normalScale: ns(.55), roughness: .62 }); antiTile(M.granite, .16, .07);
+  // G048: piso de veredas y plaza = baldosa de vainillas procedural (texturas.js), mate; el tono lo da el color de vértice.
+  // Manchas de desgaste a escala de metros (antiTile) para que la grilla de 0,8 m no se repita a la vista.
+  M.granite = std({ map: T.granite, normalMap: T.graniteN, normalScale: ns(.8), vertexColors: true, roughness: .9 }); antiTile(M.granite, .2, .045);
   M.pavers = pbr(std({}), 'adoquin', { target: [.1333, .0863, .0929], sat: .35, rough: .82, ns: 1, mac: .2, msc: .08 });
   M.asphalt = pbr(std({}), 'asfalto', { target: [.0824, .0844, .0886], sat: .2, rough: .93, ns: .7, mac: .26, msc: .05 });
   M.concrete = pbr(std({ vertexColors: true }), 'hormigon', { target: [.5626, .5499, .5251], rough: .9, ns: .8, wet: .5, dirt: .6 });
