@@ -37,7 +37,10 @@ function triShape(w, h) { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.li
 function torusArc(key, x, y, z, r, tube, color) { const g = new THREE.TorusGeometry(r, tube, 6, 22, Math.PI); _m.makeTranslation(x, y, z); addGeo(key, g, color, _m); g.dispose(); }
 const UP = new V3(0, 1, 0);
 function between(key, a, b, r0, r1, color, seg = 7) { const dir = new V3().subVectors(b, a), len = dir.length(); if (len < 1e-3) return; const g = new THREE.CylinderGeometry(r1, r0, len, seg, 1, false); g.translate(0, len / 2, 0); _q.setFromUnitVectors(UP, dir.normalize()); _m.compose(a, _q, _s.set(1, 1, 1)); addGeo(key, g, color, _m); g.dispose(); }
+// FLUSH_HOLD: mientras es true, flush() no crea mallas y los baldes se siguen juntando (menos draw calls: G037/G035)
+let FLUSH_HOLD = false;
 function flush(parent) {
+  if (FLUSH_HOLD) return;
   for (const [key, list] of BUCK) {
     const geo = mergeGeometries(list, false); list.forEach(g => g.dispose());
     const mesh = new THREE.Mesh(geo, M[key]); mesh.castShadow = !NOCAST.has(key); mesh.receiveShadow = true;

@@ -1,6 +1,8 @@
 let SCENEROOT = null;
 function buildCity(root) {
-  SCENEROOT = root; build3deFebrero(); buildMadero(); buildSarmiento(); buildConstitucion(); buildCorners();
+  SCENEROOT = root;
+  // las 4 veredas de la plaza y las esquinas comparten baldes: una malla por material en vez de una por vereda
+  FLUSH_HOLD = true; build3deFebrero(); buildMadero(); buildSarmiento(); buildConstitucion(); buildCorners(); FLUSH_HOLD = false; flush(root);
   // 1) edificios mapeados en OSM
   for (const b of OSMB) {
     const t = b.t; if (t.building === 'church' || t.amenity === 'townhall') continue;
