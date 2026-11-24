@@ -4,6 +4,7 @@ Las sesiones anotan acá lo que necesita su decisión y **siguen con otra cosa**
 
 ## Abiertas
 - 2026-11-23 · fachadas (G037) · El interior simulado de los locales (addWindow kind 0, shader en `src/core/materiales.js`) se ve casi blanco de día y sin reflejo: las vidrieras reales se ven oscuras con el cielo reflejado. ¿Lo baja el agente de arte (oscurecer kind 0 de día, más fresnel, luz cálida al fondo)? · Mientras tanto el kit de vidrieras deja el vidrio como está y suma marcos, persianas y toldos; probé una lámina transparente delante (railGlass) y lo blanqueaba más, la saqué.
+- 2026-11-23 · plaza-vida · ¿Estación del año de la escena? Las fotos de la plaza son de feb 2017 (verano, árboles con hojas) y las de las veredas de ago 2024 (invierno, plátanos pelados). Mientras tanto: todo con hojas, coherente con la plaza (G030). Si se prefiere invierno, habría que pelar también los plátanos de la plaza.
 
 ## Respondidas
 - 2026-11-23 · personaje del cuidacoches → **cuidacoches propio**; el Mudo es un personaje del barrio y queda como NPC con el que el jugador tiene que poder interactuar dentro del juego (D007).

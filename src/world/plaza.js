@@ -1,7 +1,7 @@
 /* ============================================================
    Plaza (senderos, bancos y monumento según OSM)
    ============================================================ */
-const LAMPS = [], STREETLAMPS = [], BENCHES = [], FENCED_BED = 2, MON_TOP = .212 + 3.63;
+const LAMPS = [], STREETLAMPS = [], BENCHES = [], FENCED_BED = 2, MON_TOP = .212 + 2.75;
 function roundedSquare(h, r) { const s = new THREE.Shape(); s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.quadraticCurveTo(h, -h, h, -h + r); s.lineTo(h, h - r); s.quadraticCurveTo(h, h, h - r, h); s.lineTo(-h + r, h); s.quadraticCurveTo(-h, h, -h, h - r); s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h); return s; }
 function buildPlaza(root) {
   const PINK = '#bea29b'; plane('granite', 0, .152, 0, 2 * RE, 2 * RE, PINK);
@@ -24,9 +24,9 @@ function buildPlaza(root) {
   { const m = OSM.memorial; push(m[0], 0, m[1]); ringH(5.4, [Math.PI * .25]);
     { const g = new THREE.RingGeometry(1.5, 5.15, 40, 1).rotateX(-Math.PI / 2); _m.makeTranslation(0, .222, 0); addGeo('soil', g, '#ffffff', _m); g.dispose(); }
     pop();
-    // G016: dentro del seto, matas sueltas de ~1-1,4 m con algo de flor azul (salvias, pz_m1/pz_c3), no bochas recortadas
+    // G016/G032: dentro del seto, matas tupidas de ~1-1,4 m con algo de flor azul (salvias, pz_m1/pz_c3) que tapan la tierra, no bochas recortadas
     const SALVIA = ['#3f6b2c', '#4a7733', '#557f3a', '#466f30', '#3f6b2c', '#4a7733', '#4e5476'];
-    for (let k = 0; k < 13; k++) { const a = k / 13 * Math.PI * 2 + R(-.15, .15), r = k % 2 ? R(2.4, 3.1) : R(3.6, 4.4); looseShrub(m[0] + Math.cos(a) * r, m[1] + Math.sin(a) * r, R(1, 1.4), R(1.4, 1.9), SALVIA); } }
+    for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2 + R(-.1, .1), r = k % 2 ? R(2.3, 3) : R(3.5, 4.4); looseShrub(m[0] + Math.cos(a) * r, m[1] + Math.sin(a) * r, R(1, 1.4), R(1.3, 1.8), SALVIA, 1.5); } }
   ringH(14.75, [0, Math.PI / 4, Math.PI / 2, Math.PI * .75, Math.PI, Math.PI * 1.25, Math.PI * 1.5, Math.PI * 1.75]);
   for (const s of [-1, 1]) for (const [a, b] of [[-LOOP + 5.5, -2.6], [2.6, LOOP - 5.5]]) { hedge(a, s * (LOOP - 2.15), b, s * (LOOP - 2.15)); hedge(s * (LOOP - 2.15), a, s * (LOOP - 2.15), b); }
   // los 18 bancos de piedra que tiene mapeados OSM, en su posición real
@@ -41,6 +41,7 @@ function buildPlaza(root) {
   for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) farola(sx * (LOOP + 2.6), sz * (LOOP + 2.6));
   for (let k = 0; k < 4; k++) { const a = Math.PI / 8 + k * Math.PI / 2; farola(Math.cos(a) * 15.3, Math.sin(a) * 15.3); }
   for (const [x, z] of [[3, 22], [-3, -22], [22, -3], [-22, 3], [3, LOOP + 2.4], [-LOOP - 2.4, 3]]) { cyl('metal', x, .2, z, .26, .22, .9, 12, '#2f4a3c'); cyl('metal', x, 1.1, z, .28, .28, .06, 12, '#26382f'); }
+  mastiles();
   flush(root);
 }
 // reja baja de hierro (~0,65 m): postes, dos planchuelas y barrotes cada 12 cm; todo va al balde 'metal' (geometría fusionada)
@@ -53,6 +54,26 @@ function lowFence(pts, closed = false, h = .65, color = '#1e3326', y0 = .17) {
     const nb = Math.max(1, Math.round(L / .12)); for (let k = 1; k < nb; k++) { const t = k / nb; box('metal', x0 + dx * t, y0 + .07, z0 + dz * t, .014, h - .09, .014, color); }
   }
   if (!closed) { const [x, z] = pts[pts.length - 1]; box('metal', x, y0, z, .05, h + .04, .05, color); }
+}
+// G029: tres mástiles con banderas del lado de Constitución, cerca de la esquina con Madero (pz_b3: a 18°, 21° y 25° a la derecha del rumbo,
+// base a ~28 m de la cámara → sobre la franja exterior, z ≈ -41). Mástiles de ~10 m sobre un zócalo blanco alargado.
+// Banderas: dos celeste y blanca y una verde azulada (colores tomados de la foto; cuál es la tercera queda a confirmar)
+function mastiles() {
+  if (!M.bandera) {
+    const c = cnv(256, 480), g = c.getContext('2d'), arg = y => { g.fillStyle = '#74acdf'; g.fillRect(0, y, 256, 160); g.fillStyle = '#f4f4f0'; g.fillRect(0, y + 53, 256, 54); g.fillStyle = '#e8b53a'; g.beginPath(); g.arc(128, y + 80, 15, 0, 6.29); g.fill(); };
+    arg(0); arg(160); g.fillStyle = '#2f7a6c'; g.fillRect(0, 320, 256, 160); g.fillStyle = '#eef0ea'; g.fillRect(0, 372, 256, 22); g.fillStyle = '#2d5f9a'; g.fillRect(0, 394, 256, 24);
+    M.bandera = std({ map: tex(c), side: THREE.DoubleSide, vertexColors: true, roughness: .85 }); windPatch(M.bandera, 'frond');
+  }
+  const z = -41, H = 10;
+  box('concrete', 26.1, .17, z, 5, .45, .9, '#e4e1da');
+  [24.3, 26.1, 27.9].forEach((x, k) => {
+    cyl('metal', x, .62, z, .05, .075, H - .45, 10, '#c9ccc9'); { const s = new THREE.SphereGeometry(.09, 10, 8); _m.makeTranslation(x, .17 + H + .05, z); addGeo('metal', s, '#d8c48a', _m); s.dispose(); }
+    // paño de 1,5 x 0,95 m con la onda horneada; u crece desde el mástil, así el viento (windPatch 'frond') mueve más la punta
+    const f = new THREE.PlaneGeometry(1.5, .95, 14, 2), P = f.attributes.position, U = f.attributes.uv;
+    for (let i = 0; i < P.count; i++) { const u = U.getX(i); P.setX(i, u * 1.5); P.setZ(i, Math.sin(u * 5.2 + k) * .1 * u); P.setY(i, P.getY(i) - u * u * .18); U.setY(i, (2 - k + U.getY(i)) / 3); }
+    f.computeVertexNormals(); _m.makeRotationY(.35 + k * .08).setPosition(x, .17 + H - .55, z); addGeo('bandera', f, '#ffffff', _m, true); f.dispose();
+    TRUNKS.push({ x, z, r: .3 }); // que la arboleda no plante un plátano encima
+  });
 }
 function stoneBench(x, z, yaw) {
   push(x, .2, z, yaw); const W = '#ebe8e1';
@@ -75,14 +96,19 @@ function streetLamp(x, z, ax, az) {
   STREETLAMPS.push(new V3(x + ax * 2.4, 7.8, z + az * 2.4));
 }
 function buildMonument() {
-  // G016: pedestal de granito oscuro pardo, semimate (el 'polished' reflejaba el cielo y quedaba gris azulado). Medido en pz_m1 a ~5,9 m:
-  // fuste de ~2,1 m de lado y tope a ~3,8 m (antes 3,4 m y 6 m); zócalo, fuste, cornisa y dado bajo la estatua; placa de bronce y placa clara
-  if (!M.granitoMon) M.granitoMon = std({ map: T.concrete, vertexColors: true, roughness: .5, metalness: 0 });
-  const x0 = OSM.memorial[0], z0 = OSM.memorial[1], y = .212;
+  // G016: pedestal de granito pardo semimate. Re-medido en pz_m1 (ancho 235 px, tope 180 px sobre el horizonte, cámara SV a ~2 m) y pz_c3:
+  // fuste de 1,3 m de lado y 2 m de alto, tope a ~3 m (antes 2,1 m de lado y 3,8 m). Textura propia de granito moteado (no depende de T.concrete)
+  // con albedo medio ~0,27 lineal: en la foto se ve oscuro porque está a la sombra de los plátanos, no porque la piedra sea negra
+  if (!M.granitoMon) {
+    const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 6, y / 256 * 6, 6, 3), f = Math.random(), k = f < .12 ? -38 : f > .93 ? 34 : (f - .5) * 18; return [150 + n * 22 + k, 133 + n * 18 + k * .92, 118 + n * 14 + k * .85]; });
+    M.granitoMon = std({ map: tex(c), vertexColors: true, roughness: .55, metalness: 0 }); UVS.granitoMon = 1;
+  }
+  const x0 = OSM.memorial[0], z0 = OSM.memorial[1], y = .212, F = 1.3, h = 2;
   push(x0, 0, z0, 0);
-  box('granitoMon', 0, y, 0, 2.9, .35, 2.9, '#4a4039'); box('granitoMon', 0, y + .35, 0, 2.1, 2.7, 2.1, '#3a312b');
-  box('granitoMon', 0, y + 3.05, 0, 2.4, .28, 2.4, '#463c35'); box('granitoMon', 0, y + 3.33, 0, 1.6, .3, 1.6, '#4a4039');
-  for (const [dx, dz, r] of [[0, 1, 0], [1, 0, Math.PI / 2], [0, -1, Math.PI], [-1, 0, -Math.PI / 2]]) { box('metal', dx * 1.07, y + 2.05, dz * 1.07, 1.05, .62, .04, '#7a6038', 0, r); if (dz) box('concrete', dx * 1.07, y + 1.05, dz * 1.07, .8, .34, .04, '#d8d3c8', 0, r); }
+  box('granitoMon', 0, y, 0, 1.8, .3, 1.8, '#f2eeea'); box('granitoMon', 0, y + .3, 0, F, h, F, '#fff3e8');
+  box('granitoMon', 0, y + .3 + h, 0, 1.5, .2, 1.5, '#f2eeea'); box('granitoMon', 0, y + .5 + h, 0, 1.05, .25, 1.05, '#f7f3ef');
+  // placa de bronce ("MITRE", tercio superior del fuste) en las 4 caras; placa clara más abajo en dos caras (pz_m1)
+  for (const [dx, dz, r] of [[0, 1, 0], [1, 0, Math.PI / 2], [0, -1, Math.PI], [-1, 0, -Math.PI / 2]]) { box('metal', dx * (F / 2 + .015), y + 1.55, dz * (F / 2 + .015), .62, .34, .03, '#7a6038', 0, r); if (dz) box('concrete', dx * (F / 2 + .015), y + .95, dz * (F / 2 + .015), .36, .18, .03, '#d8d3c8', 0, r); }
   pop();
   COLL.push({ x0: x0 - 5.8, x1: x0 + 5.8, z0: z0 - 5.8, z1: z0 + 5.8 });
 }

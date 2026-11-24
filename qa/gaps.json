@@ -71,7 +71,8 @@
     "evidence": [
       "pz_f1",
       "mad_0"
-    ]
+    ],
+    "notes": "plaza-vida 2026-11-23: carrocería procedural rehecha (no se usó GLB: no encontré con certeza un modelo realista CC0/CC-BY < 2 MB de un auto argentino común, y sin licencia verificada no entra). carGeo arma un loft de 60 secciones por tipo: bajo recogido, costado abombado, línea de cintura marcada, invernadero con tumblehome, techo curvo, puntas redondeadas en planta (superelipse) y pasaruedas recortados con forro negro. Vidrios laterales, parabrisas y luneta apoyados sobre la superficie con burlete negro; parante B negro; moldura cromada de cintura; espejos del color de la carrocería; manijas cromadas; juntas de puertas; limpiaparabrisas; parrilla con barra cromada, toma inferior y logo; ópticas con bisel siguiendo la esquina; faros traseros; llantas de 5 rayos (las izquierdas espejadas) y cubiertas con perfil redondeado. Pintura metalizada con laca (blancos/negros lisos con poco metal). Por auto: 1 malla de carrocería con 4 grupos (pintura, vidrio, negro, cromo) + ópticas + patente + 4 ruedas (+1 draw call por auto respecto de antes). Falta: modelos puntuales (Gol, Cronos, 208, Hilux, Kangoo) y patrulleros municipales; los 5 tipos genéricos (sedán, hatch, SUV, pickup, utilitario) siguen siendo las siluetas de CAR_PROF. Capturas: qa/out/auto_34f.png, auto_34t.png, auto_lado.png, auto_mad1-3.png."
   },
   {
     "id": "G007",
@@ -163,7 +164,7 @@
       "pz_m1",
       "pz_c3"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). RECHAZADO 2026-11-23: la araucaria salió como esqueleto (ramas peladas, \"perchero\"); se revirtió el commit 2eca6d5 (también sacó la copa oscura, que estaba bien ubicada en (5,19) y en tono). Rehacer con follaje en penachos a lo largo de cada rama."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). RECHAZADO 2026-11-23: la araucaria salió como esqueleto (ramas peladas, \"perchero\"); se revirtió el commit 2eca6d5 (también sacó la copa oscura, que estaba bien ubicada en (5,19) y en tono). Rehacer con follaje en penachos a lo largo de cada rama. plaza-vida 2026-11-23 (2do intento): tAraucaria rehecha con follaje en tubos de aguja a lo largo de cada rama y ramita (instancia aparte NEEDLE con textura de escobilla, cartas cruzadas alineadas con la rama, penacho más gordo en la punta), 7 verticilos de 4-6 ramas casi horizontales que suben en la punta, fuste pelado con muñones. Posiciones (15.5,10.8) y (5,-19) como antes; copa oscura restaurada en (5,19). Ver qa/out/arau_ne.png y arau_s.png (vistas de control propias) además de vp_pz_m1/r1/c3 (la copa queda fuera de cuadro en esos puntos). Supuesto: especie A. angustifolia y alturas 16-18 m."
   },
   {
     "id": "G015",
@@ -192,7 +193,7 @@
       "pz_n1",
       "pz_r1"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: pedestal rehecho en granito oscuro pardo semimate (material propio granitoMon; 'polished' reflejaba el cielo): zócalo 2,9 m, fuste 2,1 m de lado, cornisa y dado, tope a 3,84 m (antes 3,4 m de lado y 6 m de alto); estatua bajada a MON_TOP; placa de bronce en las 4 caras y placa clara en 2; bochas del cantero reemplazadas por matas sueltas con algo de flor azul. Sigue viéndose cerca en m1/c3 por el encuadre de los puntos de control (c3 corrido ~17°, ver G014): eso es de viewpoints (orquestador). Farola pegada a cámara en n1/b1: las fotos no la muestran, pero sí hay faroles sobre los senderos en m1; no la saqué por falta de evidencia de dónde están, queda a confirmar. Palmera NE en r1: coincide (12,8° en la foto vs 15,5° en el modelo). RECHAZADO 2026-11-23: el pedestal ocupa ~1,8-2x el ancho angular de la foto en m1 y c3 y renderiza casi negro azulado (foto: pardo [50-75,43-70,45-59]). Bajar el fuste a ~1,2-1,4 m de lado y albedo 0,25-0,3. Se mantiene el commit porque no empeora respecto de antes."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: pedestal rehecho en granito oscuro pardo semimate (material propio granitoMon; 'polished' reflejaba el cielo): zócalo 2,9 m, fuste 2,1 m de lado, cornisa y dado, tope a 3,84 m (antes 3,4 m de lado y 6 m de alto); estatua bajada a MON_TOP; placa de bronce en las 4 caras y placa clara en 2; bochas del cantero reemplazadas por matas sueltas con algo de flor azul. Sigue viéndose cerca en m1/c3 por el encuadre de los puntos de control (c3 corrido ~17°, ver G014): eso es de viewpoints (orquestador). Farola pegada a cámara en n1/b1: las fotos no la muestran, pero sí hay faroles sobre los senderos en m1; no la saqué por falta de evidencia de dónde están, queda a confirmar. Palmera NE en r1: coincide (12,8° en la foto vs 15,5° en el modelo). RECHAZADO 2026-11-23: el pedestal ocupa ~1,8-2x el ancho angular de la foto en m1 y c3 y renderiza casi negro azulado (foto: pardo [50-75,43-70,45-59]). Bajar el fuste a ~1,2-1,4 m de lado y albedo 0,25-0,3. Se mantiene el commit porque no empeora respecto de antes. plaza-vida 2026-11-23 (2do intento): re-medido en pz_m1 (fuste 235 px de ancho, tope 180 px sobre el horizonte; cuadra con cámara SV a ~2 m y cara a ~4,4 m): fuste 1,3 m de lado y 2 m de alto, zócalo 1,8, cornisa 1,5, dado 1,05; tope a ~3 m (MON_TOP .212+2,75, la estatua baja con él). Material granitoMon con textura propia de granito moteado (no depende de T.concrete), albedo medio ~0,28 lineal, tinte pardo. Medido en el render a la sombra de m1: RGB medio [56,53,53] contra la foto [53,48,45] (antes [12,14,17]). Placas a escala (bronce 0,62x0,34 en las 4 caras; clara 0,36x0,18 en dos). La posición (OSM memorial) no cambia: el corrimiento en m1 (~7°) y c3 (~17°) es del encuadre de los viewpoints."
   },
   {
     "id": "G017",
@@ -424,7 +425,7 @@
     "evidence": [
       "pz_b3"
     ],
-    "notes": "Sugerido por critico-visual 2026-11-23."
+    "notes": "Sugerido por critico-visual 2026-11-23. plaza-vida 2026-11-23: tres mástiles de ~10 m en x = 24,3 / 26,1 / 27,9, z = -41 (triangulados en pz_b3: 18°, 21° y 25° a la derecha del rumbo, base a ~28 m), sobre zócalo blanco de 5 x 0,9 x 0,45 m; banderas de 1,5 x 0,95 m con onda horneada y viento (windPatch 'frond', material propio M.bandera con atlas en canvas). Supuestos: dos argentinas y una tercera verde azulada (colores de la foto; cuál es — municipal o provincial — a confirmar); altura del mástil por el ángulo del tope (±1 m). Los mástiles se suman a TRUNKS para que la arboleda no plante encima. Capturas: qa/out/vp_pz_b3.png y qa/out/mastiles.png."
   },
   {
     "id": "G030",
@@ -439,7 +440,7 @@
       "mad_-24",
       "con_36"
     ],
-    "notes": "Sugerido por critico-visual 2026-11-23."
+    "notes": "Sugerido por critico-visual 2026-11-23. plaza-vida 2026-11-23: los árboles de vereda ahora son plátanos (tPlatano con tk=.58: fuste ~3 m y ~0,45 m de diámetro, ramas tortuosas, corteza crema moteada platBark, copa a 10-12 m) en cazuela cuadrada de tierra con cordón (mad_-24); se sacaron frisia, casque y fresno. Nueva fila de plátanos en las dos veredas de Madero al sur de Constitución (x=44,3 y 53,7; z de -62 a -120 cada ~9 m), coincide con con_36. Supuesto/decisión: se dejan CON hojas porque la plaza está modelada en verano (fotos feb 2017, y sar_12 de feb 2017 muestra el plátano de vereda frondoso); las fotos de ago 2024 los muestran pelados. Anotado en docs/PREGUNTAS.md. tPlat queda definida pero sin uso."
   },
   {
     "id": "G031",
@@ -468,7 +469,7 @@
       "pz_r1",
       "pz_m1"
     ],
-    "notes": "Sugerido por critico-visual 2026-11-23."
+    "notes": "Sugerido por critico-visual 2026-11-23. plaza-vida 2026-11-23: las púas oscuras eran la cara de atrás de las hojas de pasto (DoubleSide da vuelta la normal → negras); ahora no se da vuelta, hojas más finas y bajas (5-12 cm), tonos del césped gastado de pz_b3 y repartido en matas con ruido, ralo bajo los árboles. Canteros: franja de arbustos tupidos (looseShrub con dens) de ~1-1,3 m detrás del seto del círculo central, entre senderos, en los 8 sectores (pz_r1 al frente, pz_m1/pz_c3 a la izquierda; supuesto: simétrico en los que no tienen foto). Cantero del monumento con 22 matas tupidas (antes 13 sueltas). Los canteros redondos a 24,5 m siguen como G013 (pasto con 1-3 arbustos sueltos)."
   },
   {
     "id": "G033",

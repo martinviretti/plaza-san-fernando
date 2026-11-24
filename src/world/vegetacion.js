@@ -24,18 +24,18 @@ function platBarkMat() {
   const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 16, y / 256 * 16, 16, 3), m = NZ.fbm(x / 256 * 24 + 7, y / 256 * 24, 24, 3), f = Math.random() * 6; const g = clamp((n - .5) * 5, 0, 1), o = clamp((.42 - m) * 5, 0, 1) * .75; let r = lerp(230, 168, g), gg = lerp(218, 160, g), b = lerp(190, 132, g); r = lerp(r, 150, o); gg = lerp(gg, 136, o); b = lerp(b, 112, o); return [r + f, gg + f, b + f]; });
   M.platBark = std({ map: tex(c), vertexColors: true, roughness: .9 }); UVS.platBark = 1 / 1.6;
 }
-function tPlatano(x, z, sc = 1) {
+function tPlatano(x, z, sc = 1, tk = 1) { // tk: grosor relativo de tronco y ramas (veredas: más finos, G030)
   platBarkMat();
   // G012: tronco recto y más alto (3,4–4,8 m) antes de abrirse; cada árbol con su forma (más erguido o más abierto, 2–4 ramas madre)
   // y ramas tortuosas: cada rama madre es una polilínea de 4 tramos que cambia de rumbo y afina, con ramas secundarias que también se tuercen
   const h = R(3.4, 4.8) * sc, lean = new V3(R(-.3, .3), 0, R(-.3, .3)), base = new V3(x, .17, z), mid = new V3(x + lean.x * .4, .17 + h * .5, z + lean.z * .4), top = new V3(x + lean.x, .17 + h, z + lean.z);
   const tint = pick(['#ddd3bf', '#d8cdb6', '#e2d8c4']), low = '#d0c6b4', knot = (p, r) => { const g = new THREE.SphereGeometry(r, 8, 6); _m.makeTranslation(p.x, p.y, p.z); addGeo('platBark', g, tint, _m); g.dispose(); };
-  between('platBark', base, mid, .46 * sc, .41 * sc, low, 10); between('platBark', mid, top, .41 * sc, .36 * sc, tint, 10); knot(top, .38 * sc);
+  between('platBark', base, mid, .46 * sc * tk, .41 * sc * tk, low, 10); between('platBark', mid, top, .41 * sc * tk, .36 * sc * tk, tint, 10); knot(top, .38 * sc * tk);
   const spread = R(.3, .85), limbs = RI(2, 4), a0 = R(0, 6.28), tips = [], twigs = [];
   const bend = (d, amt) => { d.x += R(-amt, amt); d.z += R(-amt, amt); d.y += R(-amt, amt) * .5 + .08; return d.normalize(); };
   for (let k = 0; k < limbs; k++) {
     const a = a0 + k / limbs * 6.283 + R(-.4, .4), d = new V3(Math.cos(a) * spread, 1, Math.sin(a) * spread).normalize();
-    let p = top.clone(), r = (limbs === 2 ? .3 : .26) * sc;
+    let p = top.clone(), r = (limbs === 2 ? .3 : .26) * sc * tk;
     for (let s = 0; s < 4; s++) {
       const L = R(1.5, 2.5) * sc * (s ? 1 : .8), q = p.clone().addScaledVector(d, L), r1 = r * .78;
       between('platBark', p, q, r, r1, tint, s < 2 ? 8 : 6); knot(q, r1 * 1.02);
@@ -54,15 +54,79 @@ function frondGeo(top, az, el, L, W, droop) { const H = new V3(Math.cos(az), 0, 
 function tPalm(x, z, sc = 1) { const h = R(7.5, 10) * sc, top = new V3(x, .17 + h, z); cyl('bark', x, .17, z, .5 * sc, .58 * sc, h - .8, 12, '#8a7860'); cyl('bark', x, .17 + h - .9, z, .62 * sc, .5 * sc, 1.3, 12, '#6f5f47'); for (let i = 0; i < 38; i++) { const az = i * 2.399 + R(-.1, .1), layer = i / 38, el = lerp(1.05, -.05, layer) + R(-.12, .12), L = R(4.2, 5.4) * sc; const g = frondGeo(new V3(x, top.y + .4, z), az, el, L, R(1.1, 1.4) * sc, R(.06, .1) / sc); addGeo('frond', g, pick(['#6f8d45', '#7a9a4b', '#62803d', '#86a356']), null, true); g.dispose(); } TRUNKS.push({ x, z, r: .7 * sc }); }
 function shrub(x, z, s = 1) { cluster(new V3(x, .75 * s, z), 1.1 * s, 12, COLS.shrub, new V3(x, .5 * s, z), 1.3 * s, [.9 * s, 1.3 * s], .7); }
 // arbusto suelto, ralo, de ramas finas que se ven entre las hojas (pz_b1, pz_b3, pz_n1): h alto y w ancho en metros
-function looseShrub(x, z, h, w, cols = COLS.shrub) {
+function looseShrub(x, z, h, w, cols = COLS.shrub, dens = 1) { // dens > 1: mata tupida (G032), menos ramas a la vista
   const y0 = .17, c = new V3(x, y0 + h * .58, z);
+  if (dens > 1) { cluster(new V3(x, y0 + h * .5, z), w * .55, Math.round((16 + w * h * 13) * dens), cols, new V3(x, y0 + h * .4, z), Math.max(w, h) * .6, [.4, .65], h / w * 1.15); return; }
   for (let k = 0; k < 6; k++) { const a = R(0, 6.28), r = R(.15, .45) * w; between('bark', new V3(x + R(-.08, .08), y0, z + R(-.08, .08)), new V3(x + Math.cos(a) * r, y0 + h * R(.55, .9), z + Math.sin(a) * r), .035, .012, '#5d4d3a', 4); }
   cluster(c, w * .52, Math.round(16 + w * h * 13), cols, new V3(x, y0 + h * .45, z), Math.max(w, h) * .6, [.45, .75], h / w * 1.05);
 }
 // mancha de tierra pelada bajo los árboles y alrededor de los arbustos grandes (pz_n1)
 function soilPatch(x, z, r) { if (!M.tierra) { M.tierra = std({ map: T.soil, vertexColors: true, roughness: 1 }); UVS.tierra = .5; NOCAST.add('tierra'); } const g = new THREE.CircleGeometry(1, 20), P = g.attributes.position; for (let i = 1; i < P.count; i++) { const k = r * R(.8, 1.15); P.setXY(i, P.getX(i) * k, P.getY(i) * k); } g.rotateX(-Math.PI / 2); _m.makeTranslation(x, .18, z); addGeo('tierra', g, '#b9b1a8', _m); g.dispose(); SOILS.push([x, z, r]); }
 const SOILS = [];
+// G014: araucaria (A. angustifolia, pz_c3/pz_m1/pz_r1). Fuste recto, pardo grisáceo y pelado hasta ~2/3 de la altura; arriba verticilos de
+// ramas que salen casi horizontales y se curvan hacia arriba (candelabro). El follaje NO va solo en las puntas: cada rama y cada ramita
+// está forrada de punta a punta por "tubos" de aguja (cartas cruzadas con textura de escobilla, alineadas con la rama) que engordan al final.
+const NEEDLE = [];
+function needleTex() {
+  if (T.needle) return T.needle;
+  const c = cnv(128), g = c.getContext('2d');
+  // escobilla vista de costado: eje al centro y agujas cortas que salen en diagonal hacia arriba
+  for (let i = 0; i < 900; i++) {
+    const y = Math.random() * 128, side = Math.random() < .5 ? -1 : 1, L = 18 + Math.random() * 40, a = .5 + Math.random() * .7, x0 = 64 + side * Math.random() * 6;
+    const sh = 150 + Math.random() * 105 | 0; g.strokeStyle = `rgb(${sh * .88 | 0},${sh},${sh * .78 | 0})`; g.lineWidth = 1.2 + Math.random() * 1.3;
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + side * Math.sin(a) * L, y - Math.cos(a) * L); g.stroke();
+  }
+  T.needle = tex(c); T.needle.wrapS = T.needle.wrapT = THREE.ClampToEdgeWrapping; return T.needle;
+}
+// forra el tramo a→b con un tubo de aguja de radio r (r1 en la punta)
+function needleTube(a, b, r, r1, cols, center) {
+  const d = new V3().subVectors(b, a), L = d.length(); if (L < .05) return; d.normalize();
+  const q0 = new THREE.Quaternion().setFromUnitVectors(UP, d), n = Math.max(1, Math.round(L / .55));
+  for (let i = 0; i < n; i++) {
+    const t = (i + .5) / n, p = a.clone().lerp(b, t), w = lerp(r, r1, t) * 2, rot = R(0, 1.05);
+    const out = new V3().subVectors(p, center).setY(0).normalize().add(new V3(0, .45, 0)).normalize(), hgt = clamp((p.y - center.y) / 6 + .75, .55, 1.05);
+    for (let k = 0; k < 3; k++) {
+      const q = q0.clone().multiply(new THREE.Quaternion().setFromAxisAngle(UP, rot + k * 1.047));
+      NEEDLE.push({ p: p.clone().addScaledVector(d, R(-.05, .05)), q, sx: w * R(.9, 1.1), sy: L / n * 1.35, col: new THREE.Color(pick(cols)).multiplyScalar(hgt * R(.88, 1.1)), out });
+    }
+  }
+}
+function tAraucaria(x, z, sc = 1) {
+  const h = R(16, 18) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2c4524', '#34502a', '#273e20', '#3b5730', '#30482a'], BK = '#6a5e52';
+  between('bark', base, top, .42 * sc, .14 * sc, BK, 12);
+  // muñones de ramas viejas en el fuste (pz_m1: se ve pelado pero no liso)
+  for (let k = 0; k < 7; k++) { const y = R(.35, .62) * h, a = R(0, 6.28), at = new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h)); between('bark', at, at.clone().add(new V3(Math.cos(a) * .45, .12, Math.sin(a) * .45)), .07, .04, BK, 5); }
+  const center = new V3(top.x, h * .82, top.z), W = 7;
+  for (let w = 0; w < W; w++) {
+    const t = w / (W - 1), y = lerp(h * .64, h * .97, t), L = lerp(5.4, 1.5, t * t) * sc, n = RI(4, 6), a0 = R(0, 6.28), at = new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h));
+    for (let k = 0; k < n; k++) {
+      const a = a0 + k * 6.283 / n + R(-.25, .25), ca = Math.cos(a), sa = Math.sin(a), droop = (1 - t) * .25;
+      // rama: sale casi horizontal (las de abajo apenas caen), codo y punta que sube
+      const p1 = new V3(at.x + ca * L * .45, y - L * droop * .3, at.z + sa * L * .45), p2 = new V3(at.x + ca * L * .82, y + L * .02, at.z + sa * L * .82), p3 = new V3(at.x + ca * L, y + L * (.22 + t * .25), at.z + sa * L);
+      between('bark', at, p1, .1 * sc, .07 * sc, BK, 5); between('bark', p1, p2, .07 * sc, .05 * sc, BK, 5); between('bark', p2, p3, .05 * sc, .03 * sc, BK, 4);
+      const tr = (.34 + (1 - t) * .12) * sc;
+      needleTube(at.clone().lerp(p1, .35), p1, tr * .7, tr * .85, C, center); needleTube(p1, p2, tr * .85, tr, C, center); needleTube(p2, p3, tr, tr * 1.15, C, center);
+      needleTube(p3, p3.clone().add(new V3(ca * .15, .55 * sc, sa * .15)), tr * 1.2, tr * .7, C, center); // penacho final más gordo
+      // ramitas laterales cortas, también forradas
+      for (const [p, f] of [[p1, .55], [p2, .4]]) for (const s of [-1, 1]) { if (Math.random() < .3) continue; const e = p.clone().add(new V3((ca * .4 - sa * s) * L * f * .5, L * .12, (sa * .4 + ca * s) * L * f * .5)); between('bark', p, e, .035, .02, BK, 4); needleTube(p, e, tr * .7, tr * .9, C, center); }
+    }
+  }
+  needleTube(new V3(top.x, top.y - 1.6, top.z), new V3(top.x, top.y + .5, top.z), .5 * sc, .3 * sc, C, center);
+  TRUNKS.push({ x, z, r: .6 * sc });
+}
+// G014: árbol de copa oscura y densa, redondeada (pz_m1, detrás del banco del sendero norte). Especie supuesta: magnolia (Magnolia grandiflora)
+function tCopaOscura(x, z, sc = 1) {
+  const h = R(2, 2.6) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2a4620', '#31512a', '#253d1c', '#3a5a2c', '#2f4a24'];
+  between('bark', base, top, .3 * sc, .26 * sc, '#6b6156', 9);
+  const crown = new V3(top.x, top.y + 4.2 * sc, top.z), cr = 4.8 * sc;
+  for (let k = 0; k < 5; k++) { const a = k * 1.256 + R(-.3, .3), e = new V3(top.x + Math.cos(a) * 2 * sc, top.y + R(2.6, 4) * sc, top.z + Math.sin(a) * 2 * sc); between('bark', top, e, .16 * sc, .07 * sc, '#625849', 6); cluster(e, R(2.4, 2.9) * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .8); }
+  cluster(new V3(crown.x, crown.y + 1.6 * sc, crown.z), 2.8 * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .7);
+  cluster(new V3(crown.x, crown.y - 1.2 * sc, crown.z), 3.6 * sc, 26, C, crown, cr, [1.2 * sc, 1.8 * sc], .45);
+  TRUNKS.push({ x, z, r: .45 * sc });
+}
 function buildTrees(root) {
+  // G014: araucarias medidas con pz_m1 + pz_r1 (la del sector NE, que en r1 queda al centro) y con pz_c3 (la del sector sur, delante de la iglesia); copa oscura en pz_m1
+  tAraucaria(15.5, 10.8); tAraucaria(5, -19, R(.92, 1)); tCopaOscura(5, 19);
   // G001: la plaza es casi toda de plátanos grandes. Palmeras solo las que se ven en Street View: una en el cantero NE (pz_r1) y otra al oeste del círculo central (pz_c3)
   tPalm(BEDS[0].x, BEDS[0].y, R(1.02, 1.12)); tPalm(-16.5, 4.6, R(1, 1.1));
   const placed = TRUNKS.map(t => new V2(t.x, t.z)), free = (x, z, d) => !placed.some(p => Math.hypot(p.x - x, p.y - z) < d) && !BENCHES.some(b => Math.hypot(b.x - x, b.z - z) < 2.2) && !LAMPS.some(l => Math.hypot(l.x - x, l.z - z) < 1.6);
@@ -78,14 +142,26 @@ function buildTrees(root) {
   // G002: sin arbustos sueltos sobre el granito del círculo central (Street View pz_m1, pz_c3); los arbustos van dentro del seto del monumento y de los canteros
   // G013: canteros = pasto con 1–3 arbustos sueltos de 1–1,6 m (pz_b1, pz_b3); el de la reja (pz_n1) es pasto y piedra, sin arbustos
   BEDS.forEach((b, i) => { if (i === FENCED_BED) return; const n = i === 0 ? 1 : RI(2, 3), a0 = R(0, 6.28); for (let k = 0; k < n; k++) { const a = a0 + k * 6.283 / n + R(-.4, .4), r = i === 0 ? 2.2 : R(.6, 1.8); looseShrub(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, R(1, 1.6), R(1.2, 1.9)); } });
+  // G032: detrás del seto del círculo central, entre los senderos, canteros llenos de arbustos tupidos de ~1-1,3 m (pz_r1 al frente, pz_m1 y pz_c3
+  // a la izquierda). Se hace en los 8 sectores (supuesto: el diseño es simétrico; las fotos muestran 3). Franja r 15,5-17,6 m sobre tierra
+  for (let a = 0; a < 6.283; a += .062) for (const r of [15.55, 16.6, 17.55]) {
+    const rr = r + R(-.2, .2), aa = a + R(-.02, .02), x = Math.cos(aa) * rr, z = Math.sin(aa) * rr;
+    if (distPaths(x, z) < .75 || TRUNKS.some(t => Math.hypot(t.x - x, t.z - z) < t.r + .5) || LAMPS.some(l => Math.hypot(l.x - x, l.z - z) < .9) || BENCHES.some(b => Math.hypot(b.x - x, b.z - z) < 1.6)) continue;
+    looseShrub(x, z, R(.85, 1.3) * (r > 17 ? .9 : 1), R(1.1, 1.5), COLS.shrub, 1.6);
+  }
   // arbustos medidos en las fotos: el grande sobre tierra pelada de pz_n1, los dos sobre el pasto de pz_b1 y el de pz_b3
   soilPatch(-8.2, 29.4, 3.4); looseShrub(-8.5, 29.6, 2.1, 3.4);
   looseShrub(15.1, -27.4, 1.5, 1.7); looseShrub(15.3, -23.8, 1.3, 1.5); looseShrub(5.2, -33.4, 1.4, 1.8);
   const okStreetTree = (x, z) => !CROSS.some(c => x > c.zone.x0 - 3 && x < c.zone.x1 + 3 && (Math.abs(z - c.zone.z0) < 9 || Math.abs(z - c.zone.z1) < 9)) && !occupied(x, z);
-  let alt = 0;
-  for (let x = -40; x <= 40; x += 8.5) { if (x > -15 && x < 12) continue; const z = -(RO + .9); if (!okStreetTree(x, z)) continue; tPlat(x, z, R(.5, .6), alt++ % 2 ? COLS.casque : COLS.frisia); }
-  for (const s of [-1, 1]) for (let t = -38; t <= 38; t += 11) { if (s === 1 && t > -43 && t < -10) continue; const x = s * (RO + .9); if (okStreetTree(x, t)) tPlat(x, t, R(.5, .62), COLS.fres); }
-  for (let t = -38; t <= 38; t += 11) { const z = RO + .9; if (okStreetTree(t + 3, z)) tPlat(t + 3, z, R(.5, .62), COLS.plat); }
+  // G030: los árboles de vereda son plátanos (feb_c1, feb_c3, mad_-24, con_36 de ago 2024 sin hojas; sar_12 de feb 2017 con hojas): corteza crema
+  // moteada (platBark, la misma de la plaza), fuste de ~3 m podado alto y copa que llega a 10-12 m. Se dejan con hojas, como la plaza (fotos de verano).
+  // Cazuela cuadrada de tierra con cordón de hormigón (mad_-24)
+  const streetPlat = (x, z) => { tPlatano(x, z, R(.72, .86), .58); plane('soil', x, .158, z, .95, .95, '#ffffff'); for (const [dx, dz, w, d] of [[0, .5, 1.08, .08], [0, -.5, 1.08, .08], [.5, 0, .08, 1.08], [-.5, 0, .08, 1.08]]) box('concrete', x + dx, .15, z + dz, w, .06, d, '#c9c3b8'); };
+  for (let x = -40; x <= 40; x += 8.5) { if (x > -15 && x < 12) continue; const z = -(RO + .9); if (okStreetTree(x, z)) streetPlat(x, z); }
+  for (const s of [-1, 1]) for (let t = -38; t <= 38; t += 11) { if (s === 1 && t > -43 && t < -10) continue; const x = s * (RO + .9); if (okStreetTree(x, t)) streetPlat(x, t); }
+  for (let t = -38; t <= 38; t += 11) { const z = RO + .9; if (okStreetTree(t + 3, z)) streetPlat(t + 3, z); }
+  // G030: fila de plátanos de Madero al sur de Constitución, en las dos veredas (con_36); cada ~9 m desde pasada la esquina
+  for (const x of [RE - .9, RO + .9]) for (let z = -62; z >= -120; z -= R(8.5, 9.5)) if (!occupied(x, z)) streetPlat(x + R(-.15, .15), z);
   flush(root);
   const geo = new THREE.PlaneGeometry(1, 1), outArr = new Float32Array(FOL.length * 3);
   const mat = std({ map: T.leaf, alphaTest: .42, side: THREE.DoubleSide, roughness: .82 });
@@ -96,16 +172,28 @@ function buildTrees(root) {
   FOL.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.s, f.s, f.s)); im.setMatrixAt(i, mtx); im.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); outArr.set([lo.x, lo.y, lo.z], i * 3); });
   geo.setAttribute('aOut', new THREE.InstancedBufferAttribute(outArr, 3));
   im.castShadow = true; im.receiveShadow = true; im.customDepthMaterial = depth; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; root.add(im);
+  // G014: tubos de aguja de las araucarias: una instancia aparte con textura de escobilla (cartas alargadas a lo largo de la rama)
+  if (NEEDLE.length) {
+    const nt = needleTex(), nm = mat.clone(); nm.map = nt; nm.onBeforeCompile = mat.onBeforeCompile;
+    const nd = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: nt, alphaTest: .42 }); windPatch(nd, 'leaf');
+    const ng = new THREE.PlaneGeometry(1, 1), na = new Float32Array(NEEDLE.length * 3), ni = new THREE.InstancedMesh(ng, nm, NEEDLE.length);
+    NEEDLE.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.sx, f.sy, 1)); ni.setMatrixAt(i, mtx); ni.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); na.set([lo.x, lo.y, lo.z], i * 3); });
+    ng.setAttribute('aOut', new THREE.InstancedBufferAttribute(na, 3)); ni.castShadow = ni.receiveShadow = true; ni.customDepthMaterial = nd; root.add(ni);
+  }
 }
 let GRASS = null;
 function buildGrass(root) {
   const blades = [], uvs = [];
-  for (let b = 0; b < 6; b++) { const a = R(0, 6.28), r = R(0, .14), x = Math.cos(a) * r, z = Math.sin(a) * r, h = R(.07, .16), o = R(0, 6.28), w = .028, lx = Math.cos(o) * w, lz = Math.sin(o) * w, tx = R(-.05, .05), tz = R(-.05, .05); blades.push(x - lx, 0, z - lz, x + lx, 0, z + lz, x + tx, h, z + tz); uvs.push(0, 0, 1, 0, .5, 1); }
+  for (let b = 0; b < 7; b++) { const a = R(0, 6.28), r = R(0, .16), x = Math.cos(a) * r, z = Math.sin(a) * r, h = R(.05, .12), o = R(0, 6.28), w = .018, lx = Math.cos(o) * w, lz = Math.sin(o) * w, tx = R(-.05, .05), tz = R(-.05, .05); blades.push(x - lx, 0, z - lz, x + lx, 0, z + lz, x + tx, h, z + tz); uvs.push(0, 0, 1, 0, .5, 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(blades, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(blades.length).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
-  const mat = std({ color: '#ffffff', roughness: .9, side: THREE.DoubleSide }); windPatch(mat, 'grass');
+  const mat = std({ color: '#ffffff', roughness: .9, side: THREE.DoubleSide });
+  // G032: la cara de atrás de cada hoja no da vuelta la normal (antes quedaba negra: las "púas oscuras"); se ilumina como el césped de abajo
+  mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;'); };
+  windPatch(mat, 'grass');
   const N = 20000, im = new THREE.InstancedMesh(g, mat, N), mtx = new THREE.Matrix4(), col = new THREE.Color(); let n = 0;
-  const greens = ['#4f7a2c', '#5d8834', '#6a8f3a', '#46702a', '#7b9443', '#577f30'];
-  for (let i = 0; i < N * 3 && n < N; i++) { const x = R(-42.5, 42.5), z = R(-42.5, 42.5); if (distPaths(x, z) < .25 || SOILS.some(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r * .85) || Math.hypot(x, z) < 6 || (Math.abs(x) > 38 && Math.abs(z) > 38 && Math.hypot(Math.abs(x) - 38, Math.abs(z) - 38) > 5)) continue; const s = R(.7, 1.35); _q.setFromEuler(_e.set(0, R(0, 6.28), 0)); mtx.compose(_p.set(x, .17, z), _q, _s.set(s, s * R(.8, 1.3), s)); im.setMatrixAt(n, mtx); im.setColorAt(n, col.set(pick(greens)).multiplyScalar(R(.75, 1.1))); n++; }
+  const greens = ['#6f9440', '#7a9a48', '#86a052', '#6a8c3c', '#93a65a', '#7d9646']; // G032: tonos del césped gastado (pz_b3), no más oscuros que el suelo
+  // G032: en matas (ruido), no parejo; ralo bajo los árboles, donde el césped está gastado
+  for (let i = 0; i < N * 4 && n < N; i++) { const x = R(-42.5, 42.5), z = R(-42.5, 42.5); if (NZ.fbm(x * .09 + 40, z * .09, 9, 3) < R(.36, .56) || TRUNKS.some(t => Math.hypot(t.x - x, t.z - z) < 2.2) && Math.random() < .75 || distPaths(x, z) < .25 || SOILS.some(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r * .85) || Math.hypot(x, z) < 6 || (Math.abs(x) > 38 && Math.abs(z) > 38 && Math.hypot(Math.abs(x) - 38, Math.abs(z) - 38) > 5)) continue; const s = R(.7, 1.35); _q.setFromEuler(_e.set(0, R(0, 6.28), 0)); mtx.compose(_p.set(x, .17, z), _q, _s.set(s, s * R(.8, 1.3), s)); im.setMatrixAt(n, mtx); im.setColorAt(n, col.set(pick(greens)).multiplyScalar(R(.88, 1.08))); n++; }
   im.count = n; im.receiveShadow = true; root.add(im); GRASS = im;
   // G013: sin flores sueltas en los canteros (no se ven en Street View)
 }
