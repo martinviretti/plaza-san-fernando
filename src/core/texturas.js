@@ -61,4 +61,34 @@ function buildTextures() {
   T.pool = new THREE.CanvasTexture(pool); T.pool.colorSpace = THREE.SRGBColorSpace;
   const beam = cnv(64, 128); { const g = beam.getContext('2d'), gr = g.createLinearGradient(0, 128, 0, 0); gr.addColorStop(0, 'rgba(255,245,220,.9)'); gr.addColorStop(1, 'rgba(255,245,220,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(26, 128); g.lineTo(38, 128); g.lineTo(64, 0); g.lineTo(0, 0); g.fill(); }
   T.beam = new THREE.CanvasTexture(beam); T.beam.colorSpace = THREE.SRGBColorSpace;
+  loadPBR();
 }
+/* G036 (D008): texturas PBR reales CC0 de ambientCG en assets/textures/<nombre>/{color,normal,rough}.jpg (ver docs/CREDITS.md).
+   mean = media lineal del color (calculada al recomprimir los jpg): el shader de materiales.js divide por ella para que,
+   vista de lejos, cada superficie conserve exactamente el color calibrado contra las fotos (color de vértice × tono anterior).
+   m = metros que cubre una repetición de la textura (escala real; ver UVS en materiales.js); rough = roughness media del mapa. */
+const PBR = {
+  revoque: { mean: [.5147, .5191, .4957], rough: .515, m: 1.6 },
+  ladrillo: { mean: [.361, .2019, .1312], rough: .584, m: 1.55 },
+  hormigon: { mean: [.4818, .4818, .4818], rough: .516, m: 2.5 },
+  'metal-pintado': { mean: [.9337, .0719, .0712], rough: .154, m: 1.5 },
+  chapa: { mean: [.3223, .3297, .3425], rough: .406, m: 1.5 },
+  adoquin: { mean: [.2755, .2679, .2425], rough: .517, m: 2.3 },
+  asfalto: { mean: [.0531, .0555, .0646], rough: .812, m: 3 },
+  madera: { mean: [.2017, .1271, .0768], rough: .504, m: 1.2 },
+  granito: { mean: [.0721, .0704, .0662], rough: .682, m: 2 }
+};
+const PBR_LOAD = { pend: 0, ok: 0, fail: [] };
+// Cada mapa arranca con una imagen de 1 px neutra (media del color, normal plana, roughness media): el shader se compila una sola vez
+// y, si un archivo no baja, la superficie queda con su color calibrado en vez de negra.
+function pbrMap(name, kind, srgb) {
+  const p = PBR[name], c = cnv(1), g = c.getContext('2d'), L = v => Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055));
+  g.fillStyle = kind === 'color' ? `rgb(${p.mean.map(L).join(',')})` : kind === 'normal' ? 'rgb(128,128,255)' : `rgb(${(p.rough * 255) | 0},${(p.rough * 255) | 0},${(p.rough * 255) | 0})`; g.fillRect(0, 0, 1, 1);
+  const t = new THREE.Texture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  PBR_LOAD.pend++;
+  new THREE.ImageLoader().load(new URL(`assets/textures/${name}/${kind}.jpg`, document.baseURI).href,
+    img => { t.image = img; t.dispose(); t.needsUpdate = true; PBR_LOAD.pend--; PBR_LOAD.ok++; }, undefined,
+    e => { PBR_LOAD.pend--; PBR_LOAD.fail.push(name + '/' + kind); console.warn('Textura PBR no disponible, queda el color plano:', name, kind, e); });
+  return t;
+}
+function loadPBR() { for (const n in PBR) { const k = n.replace(/-(\w)/g, (_, a) => a.toUpperCase()); T[k] = pbrMap(n, 'color', true); T[k + 'N'] = pbrMap(n, 'normal', false); T[k + 'R'] = pbrMap(n, 'rough', false); } }

@@ -641,5 +641,21 @@
       "mad_-36"
     ],
     "notes": "critico-visual 2026-11-24. Bolardos en calles.js; los faroles de vereda, a definir dueño."
+  },
+  {
+    "id": "G036",
+    "area": "arte",
+    "sev": 3,
+    "status": "done",
+    "owner": "arte",
+    "title": "Materiales PBR con texturas reales (D008): edificios y negocios con color plano parecían de Minecraft",
+    "evidence": [
+      "con_0",
+      "sar_0",
+      "mad_-24",
+      "feb_c1",
+      "pz_m1"
+    ],
+    "notes": "arte: 9 texturas CC0 de ambientCG en assets/textures (3,9 MB; color+normal+roughness) con UV en metros reales; pbr() en materiales.js calibra cada textura al tono medio anterior (el color de vértice de las fotos se conserva), humedad al pie de los muros y polvo/chorreado procedural; vidrio oscuro con más reflejo del HDRI; M.persiana (chapa ondulada) disponible para fachadas; vidrieras kind 0 oscuras con fresnel y reflejo falso. Media: 16-18 ms, 143-299 calls; Alta 17-42 ms; carga 20-26 s. Supuestos: escala física de cada textura estimada a ojo. Pendiente de crítico: ver de cerca el granito con vetas de Rock030 y el relieve del revoque."
   }
 ]

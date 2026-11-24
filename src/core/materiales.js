@@ -4,6 +4,10 @@
 const M = {};
 const NOCAST = new Set(['grass', 'granite', 'pavers', 'asphalt', 'soil', 'petals', 'railGlass', 'marking', 'roofFlat']);
 const UVS = { grass: 1 / 3.2, granite: .5, pavers: .5, asphalt: 1 / 6, concrete: .5, roofFlat: .5, stucco: .4, brick: 1 / 1.6, wood: 1 / 1.2, roof: .5, copper: .5, bark: 1 / 1.4, far: 1 / 12.8, soil: .5, polished: .33 };
+// G036: los baldes con textura PBR real proyectan las UV en metros (addGeo: u,v = coordenada de mundo × UVS) con el tamaño real
+// que cubre cada textura, así una pared de 20 m repite el revoque cada 2,5 m en vez de estirarlo.
+const PBR_KEY = { stucco: 'revoque', brick: 'ladrillo', concrete: 'hormigon', roofFlat: 'hormigon', polished: 'hormigon', wood: 'madera', metal: 'metal-pintado', paint: 'metal-pintado', persiana: 'chapa', granite: 'granito', pavers: 'adoquin', asphalt: 'asfalto' };
+for (const k in PBR_KEY) UVS[k] = 1 / PBR[PBR_KEY[k]].m;
 const SHARED = { uTime: { value: 0 } };
 function antiTile(mat, amt = .3, sc = .11) {
   const prev = mat.onBeforeCompile;
@@ -40,23 +44,62 @@ function windPatch(mat, mode) {
   mat.customProgramCacheKey = () => k + 'wind' + mode;
 }
 function std(o) { return new THREE.MeshStandardMaterial(o); }
+/* G036 (D008): textura PBR real como detalle calibrado + desgaste procedural (sin mesh extra).
+   o.target: color medio que tenía la textura procedural anterior (lineal), así el tono de cada fachada sigue igual al de las fotos.
+   o.sat: cuánto color propio de la foto conserva (0 = solo luminancia, el color lo pone el vértice). o.amt: fuerza del detalle.
+   o.mac / o.msc: variación de gran escala anti-repetición (antes antiTile). o.wet: manchas de humedad al pie de los muros (hasta ~1 m,
+   borde irregular), o.dirt: polvo y chorreado vertical. Todo se resuelve en el shader con la textura de ruido T.macro. */
+const LUMA = 'vec3(.2126,.7152,.0722)';
+function pbr(mat, name, o = {}) {
+  const P = PBR[name], k = name.replace(/-(\w)/g, (_, a) => a.toUpperCase()), f = v => (+v).toFixed(4), v3 = a => `vec3(${a.map(f).join(',')})`;
+  const tg = o.target || [1, 1, 1], sat = o.sat ?? 0, amt = o.amt ?? 1, mac = o.mac ?? 0, msc = o.msc ?? .1, wet = o.wet ?? 0, dirt = o.dirt ?? 0;
+  mat.map = T[k]; mat.normalMap = T[k + 'N']; mat.roughnessMap = T[k + 'R'];
+  mat.normalScale = new V2(o.ns ?? 1, o.ns ?? 1); mat.roughness = (o.rough ?? .8) / P.rough; // la roughness media queda en el valor pedido
+  const ml = P.mean[0] * .2126 + P.mean[1] * .7152 + P.mean[2] * .0722;
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uMacro = { value: T.macro };
+    sh.vertexShader = 'varying vec3 vWP; varying vec3 vWN;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);`);
+    sh.fragmentShader = 'uniform sampler2D uMacro; varying vec3 vWP; varying vec3 vWN;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+#ifdef USE_MAP
+  vec4 tx = texture2D( map, vMapUv );
+  vec3 dt = mix( vec3( dot( tx.rgb, ${LUMA} ) / ${f(ml)} ), tx.rgb / ${v3(P.mean)}, ${f(sat)} );
+  dt = mix( vec3( 1.0 ), dt, ${f(amt)} );
+  ${mac ? `float mc = texture2D( uMacro, vMapUv * ${f(msc)} ).r * .65 + texture2D( uMacro, vMapUv * ${f(msc * .29)} + .37 ).r * .35;
+  dt *= mix( ${f(1 - mac)}, ${f(1 + mac * .7)}, smoothstep( .2, .8, mc ) );` : ''}
+  diffuseColor.rgb *= dt * ${v3(tg)};
+#endif
+  ${wet || dirt ? `{ vec2 wq = vec2( vWP.x + vWP.z, vWP.y ); float vert = 1.0 - abs( vWN.y );
+    float n1 = texture2D( uMacro, wq * .11 ).r, n2 = texture2D( uMacro, wq * vec2( .41, .045 ) + .5 ).r, n3 = texture2D( uMacro, vWP.xz * .031 + wq * .013 ).r;
+    float hum = ( 1.0 - smoothstep( .2, .55 + n1 * .9, vWP.y ) ) * vert * ${f(wet)};
+    float drt = ( smoothstep( .5, .9, n2 ) * .7 + smoothstep( .35, .8, n3 ) * .5 ) * ${f(dirt)};
+    diffuseColor.rgb *= ( 1.0 - hum * .34 ) * ( 1.0 - drt * .14 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( .93, .94, .9 ), hum ); }` : ''}`);
+  };
+  mat.customProgramCacheKey = () => 'pbr' + name + [sat, amt, mac, msc, wet, dirt].join();
+  return mat;
+}
 function buildMaterials() {
   const ns = v => new V2(v, v);
   M.grass = std({ map: T.grass, normalMap: T.grassN, normalScale: ns(.9), roughness: .96 }); antiTile(M.grass, .34, .09);
-  M.granite = std({ map: T.granite, normalMap: T.graniteN, normalScale: ns(.55), roughness: .62 }); antiTile(M.granite, .16, .07);
-  M.pavers = std({ map: T.pavers, normalMap: T.paversN, normalScale: ns(.8), roughness: .82 }); antiTile(M.pavers, .2, .08);
-  M.asphalt = std({ map: T.asphalt, normalMap: T.asphaltN, normalScale: ns(.5), roughness: .93 }); antiTile(M.asphalt, .26, .05);
-  M.concrete = std({ map: T.concrete, vertexColors: true, roughness: .9 });
-  M.roofFlat = std({ map: T.concrete, vertexColors: true, roughness: .95 });
-  M.stucco = std({ map: T.stucco, normalMap: T.stuccoN, normalScale: ns(.45), vertexColors: true, roughness: .88 });
-  M.brick = std({ map: T.brick, normalMap: T.brickN, normalScale: ns(.7), vertexColors: true, roughness: .86 });
-  M.wood = std({ map: T.wood, vertexColors: true, roughness: .68 });
+  // G036: los baldes principales pasan a texturas PBR reales (ambientCG, CC0); el tono medio sigue el de la textura procedural anterior.
+  M.granite = pbr(std({}), 'granito', { target: [.1739, .1193, .1269], sat: .25, amt: .6, rough: .62, ns: .8, mac: .16, msc: .07 });
+  M.pavers = pbr(std({}), 'adoquin', { target: [.1333, .0863, .0929], sat: .35, rough: .82, ns: 1, mac: .2, msc: .08 });
+  M.asphalt = pbr(std({}), 'asfalto', { target: [.0824, .0844, .0886], sat: .2, rough: .93, ns: .7, mac: .26, msc: .05 });
+  M.concrete = pbr(std({ vertexColors: true }), 'hormigon', { target: [.5626, .5499, .5251], rough: .9, ns: .8, wet: .5, dirt: .6 });
+  M.roofFlat = pbr(std({ vertexColors: true }), 'hormigon', { target: [.5626, .5499, .5251], rough: .95, ns: .6, mac: .2, dirt: 1 });
+  M.stucco = pbr(std({ vertexColors: true }), 'revoque', { target: [.855, .8429, .8228], rough: .88, ns: .4, mac: .1, msc: .06, wet: .9, dirt: 1 });
+  M.brick = pbr(std({ vertexColors: true }), 'ladrillo', { target: [.352, .1434, .094], sat: 1, rough: .86, ns: 1, wet: .8, dirt: .7 });
+  M.wood = pbr(std({ vertexColors: true }), 'madera', { target: [.4066, .2489, .1439], sat: .8, rough: .68, ns: .6 });
   M.roof = std({ map: T.roof, vertexColors: true, roughness: .8 });
   M.copper = std({ map: T.copper, vertexColors: true, metalness: .55, roughness: .42 });
-  M.metal = std({ vertexColors: true, metalness: .55, roughness: .42 });
-  M.paint = std({ vertexColors: true, roughness: .62 });
+  M.metal = pbr(std({ vertexColors: true, metalness: .55 }), 'metal-pintado', { amt: .18, rough: .42, ns: .35 });
+  // chapa ondulada (persianas de enrollar, portones): disponible como M.persiana para el kit de vidrieras
+  M.persiana = pbr(std({ vertexColors: true, metalness: .45 }), 'chapa', { amt: .5, rough: .5, ns: 1, dirt: .6 });
+  M.paint = pbr(std({ vertexColors: true }), 'metal-pintado', { amt: .12, rough: .62, ns: .25, wet: .4, dirt: .6 });
   M.cloth = std({ vertexColors: true, roughness: .95, side: THREE.DoubleSide });
-  M.glass = std({ vertexColors: true, metalness: .25, roughness: .05, envMapIntensity: 1.6 });
+  // vidrio: base oscura (el interior no se ve de día) y reflejo fuerte del environment (cielo HDRI)
+  M.glass = std({ vertexColors: true, color: '#6c7378', metalness: .5, roughness: .03, envMapIntensity: 2.2 });
   M.glassLit = std({ vertexColors: true, metalness: .3, roughness: .1, emissive: new THREE.Color('#ffc98a'), emissiveIntensity: 0 });
   M.dark = std({ vertexColors: true, roughness: .97 });
   M.far = std({ map: T.far, emissiveMap: T.farE, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0, vertexColors: true, roughness: .85 });
@@ -64,7 +107,7 @@ function buildMaterials() {
   M.bark = std({ map: T.bark, normalMap: T.barkN, normalScale: ns(1), vertexColors: true, roughness: .95 });
   M.signs = std({ emissive: new THREE.Color('#ffffff'), emissiveIntensity: .05, roughness: .45, side: THREE.DoubleSide });
   M.rose = std({ map: T.rose, emissiveMap: T.rose, emissive: new THREE.Color('#ffffff'), emissiveIntensity: .08, roughness: .2, metalness: .1 });
-  M.polished = std({ map: T.concrete, vertexColors: true, roughness: .32, metalness: .05 });
+  M.polished = pbr(std({ vertexColors: true, metalness: .05 }), 'hormigon', { target: [.5626, .5499, .5251], rough: .32, ns: .15 });
   M.soil = std({ map: T.soil, roughness: 1 });
   M.marking = std({ vertexColors: true, roughness: .7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   M.railGlass = std({ color: '#a8c2c6', metalness: .3, roughness: .05, transparent: true, opacity: .32, depthWrite: false });
@@ -118,14 +161,23 @@ void main(){
   }
   col *= mix(1.0, 0.5, clamp(h.z / B.z, 0.0, 1.0));
   float lit = (kind < 0.5 || kind > 1.5) ? 1.0 : step(0.48, hs(sd * 7.7));
-  float k = mix(0.46, lit > 0.5 ? ((kind > 0.5 && kind < 1.5) ? 1.0 : 0.62) : 0.03, uNight);
+  // G036: de día el local (kind 0) se ve oscuro como en las fotos: el interior recibe mucha menos luz que la vereda
+  float k = mix(kind < 0.5 ? 0.028 : 0.46, lit > 0.5 ? ((kind > 0.5 && kind < 1.5) ? 1.0 : 0.62) : 0.03, uNight);
   col *= k * ((kind > 0.5 && kind < 1.5) ? vec3(1.0, .88, .72) : vec3(1.0, .98, .94));
+  // luz cálida tenue al fondo del local (plafones/vitrinas encendidas también de día)
+  if (kind < 0.5) col += vec3(1.0, .7, .4) * (.006 + .012 * hs(sd * 6.1)) * smoothstep(.3, 1.0, h.z / B.z) * (1.0 - uNight) * (t == tz ? 1.5 : .8);
   if (kind > 0.5 && kind < 1.5) { float e = hs(sd*5.3) * .36; float bl = hs(sd*9.1);
     float dimC = mix(0.55, lit > .5 ? 1.0 : 0.05, uNight);
     if (vUv.x < e || vUv.x > 1.0 - e * .7) col = mix(vec3(.78,.72,.62), vec3(.55,.6,.66), hs(sd*2.9)) * dimC;
     if (vUv.y > 1.0 - bl * .45) col = vec3(.7,.68,.64) * mix(.5, .07, uNight); }
-  float fr = 0.07 + 0.55 * pow(1.0 - clamp(d.z, 0.0, 1.0), 4.0);
-  col = mix(col, uSky, fr * (1.0 - uNight * .75));
+  // reflejo: en vidrieras (kind 0) más fresnel y un reflejo falso según hacia dónde rebota el rayo (abajo la vereda y la plaza
+  // de enfrente, oscuras; arriba el cielo), con franjas verticales suaves que imitan árboles y fachadas reflejados
+  float cz = 1.0 - clamp(d.z, 0.0, 1.0);
+  float fr = kind < 0.5 ? 0.22 + 0.65 * pow(cz, 3.0) : 0.07 + 0.55 * pow(cz, 4.0);
+  vec3 refl = uSky;
+  if (kind < 0.5) { float band = hv(vec2(floor((vUv.x * vSize.x + d.x * 3.0) / 1.3), sd)); vec3 street = mix(vec3(.006,.008,.006), vec3(.03,.032,.03), band) + uSky * .015;
+    refl = mix(street, uSky * 1.08, smoothstep(.05, .45, d.y + (vUv.y - .5) * vSize.y * .05)); }
+  col = mix(col, refl, fr * (1.0 - uNight * .75));
   float edge = min(min(vUv.x, 1.0 - vUv.x) * vSize.x, min(vUv.y, 1.0 - vUv.y) * vSize.y);
   col *= mix(.5, 1.0, smoothstep(0.0, 0.05, edge));
   gl_FragColor = vec4(col, 1.0);
