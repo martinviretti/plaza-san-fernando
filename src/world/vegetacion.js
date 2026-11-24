@@ -87,9 +87,9 @@ function hedgeMat() {
 }
 function hedgeRun(pts, w = .66, h = .62) {
   hedgeMat();
-  // remuestreo cada ~12 cm; antes y después, 4 anillos que achican el perfil (extremo en cúpula)
+  // remuestreo cada ~20 cm (el ruido de los bultos es de ~0,6 m, no hace falta más); antes y después, 4 anillos que achican el perfil (extremo en cúpula)
   const S = []; let acc = 0;
-  for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / .12)); for (let k = (i ? 1 : 0); k <= n; k++) { const t = k / n; S.push({ x: lerp(x0, x1, t), z: lerp(z0, z1, t), tx: (x1 - x0) / L, tz: (z1 - z0) / L, sc: 1, u: acc + L * t }); } acc += L; }
+  for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / .2)); for (let k = (i ? 1 : 0); k <= n; k++) { const t = k / n; S.push({ x: lerp(x0, x1, t), z: lerp(z0, z1, t), tx: (x1 - x0) / L, tz: (z1 - z0) / L, sc: 1, u: acc + L * t }); } acc += L; }
   if (S.length < 2) return;
   for (const [e, dir] of [[S[0], -1], [S[S.length - 1], 1]]) { const cap = []; for (let k = 1; k <= 4; k++) { const a = k / 4 * Math.PI / 2, d = Math.sin(a) * w * .42; cap.push({ x: e.x + e.tx * d * dir, z: e.z + e.tz * d * dir, tx: e.tx, tz: e.tz, sc: Math.max(.08, Math.cos(a)), u: e.u + d * dir }); } if (dir < 0) S.unshift(...cap.reverse()); else S.push(...cap); }
   // perfil (s lateral, y): base apenas metida, costados que se abomban, hombros redondos y lomo
@@ -114,7 +114,7 @@ function hedgeRun(pts, w = .66, h = .62) {
   const PA = g.attributes.position, NA = g.attributes.normal, HC = ['#5a8a35', '#679a3e', '#4e7a2e', '#76a446', '#45702a'];
   for (let i = 0; i < S.length; i++) {
     if (S[i].sc < .5) continue;
-    for (let n = 0; n < 3; n++) {
+    for (let n = 0; n < 5; n++) {
       const k = Math.random() < .55 ? RI(4, K - 5) : RI(1, K - 2), j = i * K + k, nv = new V3(NA.getX(j), NA.getY(j), NA.getZ(j)), py = ys[j];
       const p = new V3(PA.getX(j), PA.getY(j), PA.getZ(j)).addScaledVector(nv, R(-.02, .05)).add(new V3(R(-.04, .04), R(-.03, .03), R(-.04, .04)));
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(R(0, 6.28), R(0, 6.28), R(0, 6.28)));
