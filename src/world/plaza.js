@@ -42,7 +42,7 @@ function buildPlaza(root) {
     let yaw;
     if (back) yaw = Math.atan2(-x, -z);
     else { const cands = [[0, z], [x, 0], [(x + z) / 2, (x + z) / 2], [(x - z) / 2, -(x - z) / 2], [x, Math.sign(z) * LOOP], [Math.sign(x) * LOOP, z]]; let best = null, bd = 1e9; for (const [fx, fz] of cands) { const d = Math.hypot(fx - x, fz - z); if (d < bd) { bd = d; best = [fx, fz]; } } yaw = Math.atan2(best[0] - x, best[1] - z); }
-    stoneBench(x, z, yaw);
+    stoneBench(x, z, yaw, !!back);
   });
   for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) for (const d of [20, 30]) { const px = -dz, pz = dx; farola(dx * d + px * 2.9, dz * d + pz * 2.9); farola(dx * d - px * 2.9, dz * d - pz * 2.9); }
   for (const s of [-1, 1]) for (const t of [-28, -14, 14, 28]) { farola(t, s * (LOOP + 2.5)); farola(s * (LOOP + 2.5), t); }
@@ -83,10 +83,28 @@ function mastiles() {
     TRUNKS.push({ x, z, r: .3 }); // que la arboleda no plante un plátano encima
   });
 }
-function stoneBench(x, z, yaw) {
+// G046: los 8 bancos del círculo central (OSM backrest=yes) son de hormigón blanco con respaldo curvo (pz_r1, pz_m1, pz_c3): asiento que se
+// curva hacia arriba en un respaldo inclinado de borde redondeado, y cabeceras macizas con la misma silueta. Los de la ronda exterior siguen
+// sin respaldo (pz_r1, a la izquierda). Perfiles en (z local, y): +z es el frente, el que se sienta mira a +z
+let BENCH_GEO = null;
+function benchGeos() {
+  if (BENCH_GEO) return BENCH_GEO;
+  const ext = (pts, depth, bevel) => { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) { const p = pts[i]; if (p.length === 4) s.quadraticCurveTo(p[0], p[1], p[2], p[3]); else s.lineTo(p[0], p[1]); } s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 6 }); g.translate(0, 0, -depth / 2); g.rotateY(-Math.PI / 2); return g; };
+  const L = 1.75;
+  const seat = ext([[.24, .37], [.24, .44], [.24, .47, .21, .47], [-.1, .47], [-.23, .47, -.26, .6], [-.31, .84], [-.33, .92, -.39, .91], [-.44, .9, -.43, .82], [-.38, .56], [-.34, .38, -.18, .37]], L - .3, .02);
+  const end = ext([[.19, 0], [.23, .42], [.24, .49, .18, .49], [-.1, .49], [-.24, .5, -.28, .62], [-.32, .86], [-.35, .95, -.42, .93], [-.47, .9, -.45, .8], [-.37, .3], [-.33, 0]], .14, .03);
+  BENCH_GEO = { seat, end, L }; return BENCH_GEO;
+}
+function stoneBench(x, z, yaw, back = false) {
   push(x, .2, z, yaw); const W = '#ebe8e1';
-  box('concrete', 0, .36, 0, 1.75, .11, .5, W);
-  for (const sx of [-1, 1]) { const g = new THREE.CylinderGeometry(.24, .24, .5, 14, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(sx > 0 ? 0 : Math.PI); _m.makeTranslation(sx * .74, .24, 0); addGeo('concrete', g, W, _m); g.dispose(); box('concrete', sx * .74, 0, 0, .16, .3, .46, W); }
+  if (back) {
+    const { seat, end, L } = benchGeos();
+    addGeo('concrete', seat, W);
+    for (const sx of [-1, 1]) { _m.makeTranslation(sx * (L / 2 - .1), 0, 0); addGeo('concrete', end, W, _m); }
+  } else {
+    box('concrete', 0, .36, 0, 1.75, .11, .5, W);
+    for (const sx of [-1, 1]) { const g = new THREE.CylinderGeometry(.24, .24, .5, 14, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(sx > 0 ? 0 : Math.PI); _m.makeTranslation(sx * .74, .24, 0); addGeo('concrete', g, W, _m); g.dispose(); box('concrete', sx * .74, 0, 0, .16, .3, .46, W); }
+  }
   pop();
   BENCHES.push({ x, z, yaw, occ: null, seatY: .67 });
 }

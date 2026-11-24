@@ -627,7 +627,7 @@
       "pz_m1",
       "pz_c3"
     ],
-    "notes": "critico-visual 2026-11-24. Confirmar en n1/b1 si conviven con bancos sin respaldo."
+    "notes": "critico-visual 2026-11-24. Confirmar en n1/b1 si conviven con bancos sin respaldo. plaza-vida 2026-11-24: conviven. OSM marca backrest=yes justo en los 8 bancos del círculo central y no en los 10 de la ronda exterior, y pz_r1 muestra los dos tipos (con respaldo al frente, sin respaldo a la izquierda). stoneBench(x, z, yaw, back): con back, asiento extruido que se curva hacia arriba en un respaldo inclinado de borde redondeado (asiento a 0,47 m, respaldo a ~0,92 m) más dos cabeceras macizas con la misma silueta, todo con bisel; geometría compartida (benchGeos) y al balde 'concrete' como antes, sin draw calls nuevas. Vistas: banco_frente, banco_costado (propias) y vp_pz_r1/m1/c3. Supuesto: medidas del perfil estimadas a ojo de r1 y m1 (no hay vista de costado)."
   },
   {
     "id": "G047",
