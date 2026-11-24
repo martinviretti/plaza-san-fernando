@@ -671,7 +671,7 @@
       "con_0",
       "sar_0"
     ],
-    "notes": "critico 2026-11-24: es la superficie que más ocupa el cuadro en todos los puntos y la que más delata la maqueta. Si el tamaño de la losa sale de la geometría (calles.js / plaza.js), avisar al orquestador / plaza-vida."
+    "notes": "critico 2026-11-24: es la superficie que más ocupa el cuadro en todos los puntos y la que más delata la maqueta. Si el tamaño de la losa sale de la geometría (calles.js / plaza.js), avisar al orquestador / plaza-vida. | arte 2026-11-24: baldosa de vainillas procedural (texturas.js vainillas()): baldosas de 20 cm con 4x4 panes de 5 cm en relieve (normal de un mapa de alturas propio), ranuras más claras (polvo/cal) como en los recortes de pz_m1 y mad_-24, variación por baldosa y por pan, desgaste fbm y manchas a escala de metros (antiTile). 512 px = 0,8 m. M.granite pasa a vertexColors (antes ignoraba el color de vértice): el tono lo da el vértice. Toqué geometría mínima: calles.js veredas '#ffffff' -> '#b4827e' (terracota) y plaza.js PINK '#bea29b' -> '#c4b2b0' (rosado grisáceo; en pz_m1/con_0 de 2017 el piso de la plaza mide #c3bac0, r/b 1,0, no terracota). Calibrado en sombra contra la fachada: piso/pared en mad_-24 foto .79/.65/.66, render .85/.65/.65. Se borra assets/textures/granito (Rock030, ya no se usaba). Supuesto: patrón de 16 panes por baldosa estimado de los recortes; no hay baldosas lisas de borde (sería geometría)."
   },
   {
     "id": "G049",
@@ -685,7 +685,7 @@
       "con_0",
       "sar_0"
     ],
-    "notes": "critico 2026-11-24: probablemente ligado al relleno de cielo azul de G031; verificar el color final con el cuentagotas sobre la captura contra la foto."
+    "notes": "critico 2026-11-24: probablemente ligado al relleno de cielo azul de G031; verificar el color final con el cuentagotas sobre la captura contra la foto. | arte 2026-11-24: causa = relleno de cielo (PMREM del domo azul) + hemi celeste; AgX no era. cielo.js: al generar el PMREM el cielo se desatura (es .35 al mediodía, .45 mañana, .55 tarde, 1 noche) y se multiplica por un tinte cálido (et); el domo visible no cambia. Hemi de día pasa a gris cálido. Cuentagotas en mad_-24: pared en sombra r/b .88 -> 1,1 (foto 1,06-1,20); pared al sol 1,03 -> ~1,1. Las sombras del piso dejan de ser violetas."
   },
   {
     "id": "G050",
@@ -697,7 +697,7 @@
     "evidence": [
       "mad_-24"
     ],
-    "notes": "critico 2026-11-24: bajar la escala y la intensidad del normal en los primeros planos y sumar variación de tono a escala de metros (manchas, chorreado bajo cornisas) que sí se vea a 10-20 m."
+    "notes": "critico 2026-11-24: bajar la escala y la intensidad del normal en los primeros planos y sumar variación de tono a escala de metros (manchas, chorreado bajo cornisas) que sí se vea a 10-20 m. | arte 2026-11-24: M.stucco: escala de PaintedPlaster017 1,6 -> 0,9 m por repetición, detalle de color amt 1 -> .5 y normal .4 -> .22 (de cerca, en pedestales y pilastras, queda liso con grano fino; ver captura muni_ped); manchas de tono a escala de 2-4 m (mac .1 -> .25, msc .06 -> .08) con pátina amarillenta/gris (o.pat, nuevo en pbr()) y chorreado algo más marcado (.14 -> .18), visibles a 10-20 m (captura muni_lejos). Buñas: son geometría (municipalidad.js ya tiene buñado en planta baja); no se tocaron."
   },
   {
     "id": "G051",
@@ -709,7 +709,7 @@
     "evidence": [
       "mad_-24"
     ],
-    "notes": "critico 2026-11-24: en la foto el zócalo y los primeros 40-60 cm están más oscuros y sucios de forma pareja; el manchón de la jamba no tiene correlato en la foto."
+    "notes": "critico 2026-11-24: en la foto el zócalo y los primeros 40-60 cm están más oscuros y sucios de forma pareja; el manchón de la jamba no tiene correlato en la foto. | arte 2026-11-24: (1) el manchón vertical serruchado era del GTAO (solo Alta/Ultra), no de la humedad: en el pórtico de la Municipalidad, entre la columna delantera y la de atrás, con thickness 2 el AO dejaba una franja oscura con ruido. renderer.js: thickness 2 -> .5, radio 2 -> 1,2 m, scale 1,6 -> 1,4; en Alta desaparece (captura vp_mad_-24 en Alta antes/después). (2) humedad (pbr() en materiales.js): franja pareja hasta 45-70 cm sobre la vereda con borde irregular que se apaga hacia 0,8-1,3 m (antes se apagaba entre 0,2 y 0,55-1,45 y casi no se notaba) + salpicado más oscuro en los primeros 20 cm. Cuentagotas en vp_mad_-24 (zócalo de la Muni): base ~20 % más oscura que la parte alta del zócalo. Ojo: en la foto el zócalo es de un tono más claro que el que tiene el modelo (#b9ad97, municipalidad.js, de veredas-este)."
   },
   {
     "id": "G052",
@@ -723,6 +723,19 @@
       "con_12",
       "feb_c1"
     ],
-    "notes": "critico 2026-11-24: addWindow está en materiales.js; aplicar el mismo criterio de G036 (interior con poca luz + fresnel) a kind 1 y 2."
+    "notes": "critico 2026-11-24: addWindow está en materiales.js; aplicar el mismo criterio de G036 (interior con poca luz + fresnel) a kind 1 y 2. | arte 2026-11-24: windowMaterial (materiales.js): de día el interior de kind 1 y 2 baja de 0,46 a 0,025-0,06 (penumbra, varía por ventana); cortinas a contraluz 0,10-0,22 (antes 0,55) y persianas 0,13 (antes 0,5); el reflejo falso de G036 (calle oscura abajo, cielo arriba con franjas) ahora vale para todas las ventanas, fresnel 0,08 + 0,7·(1-cos)^3, y en las altas el cielo reflejado se corta con franjas oscuras (copas y fachadas de enfrente). Noche sin cambios. Cuentagotas en con_0: Scout PB 148 -> 60 y PA 93 -> 52 (foto 25-37); feb_c1: 931 planta alta render 93-104 vs foto 83-91; vidrio PB 45 vs foto 49."
+  },
+  {
+    "id": "G053",
+    "area": "arte",
+    "sev": 2,
+    "status": "open",
+    "owner": "arte",
+    "title": "Rendimiento en Alta: con las texturas PBR de G036, vp_aerea pasó de 22 a 39 ms y vp_pz_m1 de 27 a 49 ms (más de 33 ms); la carga subió ~9 s",
+    "evidence": [
+      "vp_aerea",
+      "vp_pz_m1"
+    ],
+    "notes": "arte 2026-11-24: abierto a partir del veredicto de guardian-rendimiento sobre G036. | arte 2026-11-24: mapas PBR a 512 px (antes 1024 en adoquín, asfalto, ladrillo, revoque y color de hormigón; assets/textures 3,9 -> 1,2 MB); asfalto y adoquín sin mapa de roughness (constante) y su normal sin anisotropía; anisotropía 4 (antes 8) en el color de todos los PBR y del piso de vainillas, 2 en normales/roughness; granito/Rock030 ya no se carga (G048). Medición A/B alternada contra una copia exportada de 6b01962, Chrome headless GPU Intel, 90 cuadros, calls = mín-máx de 4 cuadros seguidos; la máquina estaba cargada (otras sesiones con los 2 turnos de Chrome, CPU ~87 %), así que los ms son ruidosos. Alta vp_aerea: base 45,7 / 24,1 / 27,1 ms, HEAD 39,8 / 19,8 / 26,1 ms; Alta vp_pz_m1: base 25,8 / 20,2 / 29,2 ms, HEAD 27,5 / 16,7 / 20,6 ms. Media (4 puntos) 16-24 ms en los dos árboles salvo un pico de 32 ms en base. Calls iguales (aérea 435-742 según paridad de sombra en los dos). Carga: base 29 / 23 / 17 s, HEAD 36 / 22 / 19 s (sin diferencia clara). No pude reproducir los 39/49 ms del guardián en el árbol base en estas corridas: falta repetirlo con la máquina libre para confirmar la mejora."
   }
 ]

@@ -4,7 +4,7 @@
 const LAMPS = [], STREETLAMPS = [], BENCHES = [], FENCED_BED = 2, MON_TOP = .212 + 2.75;
 function roundedSquare(h, r) { const s = new THREE.Shape(); s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.quadraticCurveTo(h, -h, h, -h + r); s.lineTo(h, h - r); s.quadraticCurveTo(h, h, h - r, h); s.lineTo(-h + r, h); s.quadraticCurveTo(-h, h, -h, h - r); s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h); return s; }
 function buildPlaza(root) {
-  const PINK = '#bea29b'; plane('granite', 0, .152, 0, 2 * RE, 2 * RE, PINK);
+  const PINK = '#c4b2b0'; // G048 (arte): rosado grisáceo de las vainillas de la plaza (pz_m1, con_0) plane('granite', 0, .152, 0, 2 * RE, 2 * RE, PINK);
   { const g = new THREE.ShapeGeometry(roundedSquare(PH, 5), 8).rotateX(-Math.PI / 2); _m.makeTranslation(0, .17, 0); addGeo('grass', g, '#ffffff', _m); g.dispose(); }
   for (const s of [-1, 1]) { box('concrete', 0, .15, s * (PH + .1), 2 * PH - 9, .1, .22, '#cfc9be'); box('concrete', s * (PH + .1), .15, 0, .22, .1, 2 * PH - 9, '#cfc9be'); }
   // ronda perimetral interior, ejes y diagonales (como en OSM)

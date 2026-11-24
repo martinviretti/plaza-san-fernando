@@ -6,8 +6,9 @@ const NOCAST = new Set(['grass', 'granite', 'pavers', 'asphalt', 'soil', 'petals
 const UVS = { grass: 1 / 3.2, granite: .5, pavers: .5, asphalt: 1 / 6, concrete: .5, roofFlat: .5, stucco: .4, brick: 1 / 1.6, wood: 1 / 1.2, roof: .5, copper: .5, bark: 1 / 1.4, far: 1 / 12.8, soil: .5, polished: .33 };
 // G036: los baldes con textura PBR real proyectan las UV en metros (addGeo: u,v = coordenada de mundo × UVS) con el tamaño real
 // que cubre cada textura, así una pared de 20 m repite el revoque cada 2,5 m en vez de estirarlo.
-const PBR_KEY = { stucco: 'revoque', brick: 'ladrillo', concrete: 'hormigon', roofFlat: 'hormigon', polished: 'hormigon', wood: 'madera', metal: 'metal-pintado', paint: 'metal-pintado', persiana: 'chapa', granite: 'granito', pavers: 'adoquin', asphalt: 'asfalto' };
+const PBR_KEY = { stucco: 'revoque', brick: 'ladrillo', concrete: 'hormigon', roofFlat: 'hormigon', polished: 'hormigon', wood: 'madera', metal: 'metal-pintado', paint: 'metal-pintado', persiana: 'chapa', pavers: 'adoquin', asphalt: 'asfalto' };
 for (const k in PBR_KEY) UVS[k] = 1 / PBR[PBR_KEY[k]].m;
+UVS.granite = 1 / .8; // G048: la textura de vainillas cubre 0,8 m (4 × 4 baldosas de 20 cm)
 const SHARED = { uTime: { value: 0 } };
 function antiTile(mat, amt = .3, sc = .11) {
   const prev = mat.onBeforeCompile;
@@ -47,14 +48,14 @@ function std(o) { return new THREE.MeshStandardMaterial(o); }
 /* G036 (D008): textura PBR real como detalle calibrado + desgaste procedural (sin mesh extra).
    o.target: color medio que tenía la textura procedural anterior (lineal), así el tono de cada fachada sigue igual al de las fotos.
    o.sat: cuánto color propio de la foto conserva (0 = solo luminancia, el color lo pone el vértice). o.amt: fuerza del detalle.
-   o.mac / o.msc: variación de gran escala anti-repetición (antes antiTile). o.wet: manchas de humedad al pie de los muros (hasta ~1 m,
-   borde irregular), o.dirt: polvo y chorreado vertical. Todo se resuelve en el shader con la textura de ruido T.macro. */
+   o.mac / o.msc: variación de gran escala anti-repetición (antes antiTile); o.pat: pátina (tono amarillento/gris) con esa misma mancha. o.wet: humedad al pie de los muros (franja de 40-60 cm con
+   borde irregular y salpicado; G051), o.dirt: polvo y chorreado vertical. Todo se resuelve en el shader con la textura de ruido T.macro. */
 const LUMA = 'vec3(.2126,.7152,.0722)';
 function pbr(mat, name, o = {}) {
   const P = PBR[name], k = name.replace(/-(\w)/g, (_, a) => a.toUpperCase()), f = v => (+v).toFixed(4), v3 = a => `vec3(${a.map(f).join(',')})`;
-  const tg = o.target || [1, 1, 1], sat = o.sat ?? 0, amt = o.amt ?? 1, mac = o.mac ?? 0, msc = o.msc ?? .1, wet = o.wet ?? 0, dirt = o.dirt ?? 0;
-  mat.map = T[k]; mat.normalMap = T[k + 'N']; mat.roughnessMap = T[k + 'R'];
-  mat.normalScale = new V2(o.ns ?? 1, o.ns ?? 1); mat.roughness = (o.rough ?? .8) / P.rough; // la roughness media queda en el valor pedido
+  const tg = o.target || [1, 1, 1], sat = o.sat ?? 0, amt = o.amt ?? 1, mac = o.mac ?? 0, msc = o.msc ?? .1, wet = o.wet ?? 0, dirt = o.dirt ?? 0, pat = o.pat ?? 0;
+  mat.map = T[k]; mat.normalMap = T[k + 'N']; mat.roughnessMap = T[k + 'R'] || null; // G053: los pisos (asfalto, adoquín) van sin mapa de roughness
+  mat.normalScale = new V2(o.ns ?? 1, o.ns ?? 1); mat.roughness = (o.rough ?? .8) / (T[k + 'R'] ? P.rough : 1); // la roughness media queda en el valor pedido
   const ml = P.mean[0] * .2126 + P.mean[1] * .7152 + P.mean[2] * .0722;
   mat.onBeforeCompile = sh => {
     sh.uniforms.uMacro = { value: T.macro };
@@ -67,29 +68,36 @@ function pbr(mat, name, o = {}) {
   dt = mix( vec3( 1.0 ), dt, ${f(amt)} );
   ${mac ? `float mc = texture2D( uMacro, vMapUv * ${f(msc)} ).r * .65 + texture2D( uMacro, vMapUv * ${f(msc * .29)} + .37 ).r * .35;
   dt *= mix( ${f(1 - mac)}, ${f(1 + mac * .7)}, smoothstep( .2, .8, mc ) );` : ''}
+  ${mac && pat ? `dt *= mix( vec3( 1.0 ), mix( vec3( 1.035, 1.0, .93 ), vec3( .97, .985, 1.0 ), smoothstep( .25, .75, mc ) ), ${f(pat)} ); // G050: pátina` : ''}
   diffuseColor.rgb *= dt * ${v3(tg)};
 #endif
   ${wet || dirt ? `{ vec2 wq = vec2( vWP.x + vWP.z, vWP.y ); float vert = 1.0 - abs( vWN.y );
     float n1 = texture2D( uMacro, wq * .11 ).r, n2 = texture2D( uMacro, wq * vec2( .41, .045 ) + .5 ).r, n3 = texture2D( uMacro, vWP.xz * .031 + wq * .013 ).r;
-    float hum = ( 1.0 - smoothstep( .2, .55 + n1 * .9, vWP.y ) ) * vert * ${f(wet)};
+    // G051: franja de humedad pareja de 40-60 cm sobre la vereda (vWP.y = .15) con borde superior irregular hasta ~1,2 m,
+    // más el salpicado de lluvia en los primeros 20 cm; así se lee a 10-20 m como en mad_-24
+    float hum = ( 1.0 - smoothstep( .45 + n1 * .25, .8 + n1 * .5, vWP.y ) ) * vert * ${f(wet)};
+    float spl = ( 1.0 - smoothstep( .15, .42, vWP.y ) ) * vert * ${f(wet)};
     float drt = ( smoothstep( .5, .9, n2 ) * .7 + smoothstep( .35, .8, n3 ) * .5 ) * ${f(dirt)};
-    diffuseColor.rgb *= ( 1.0 - hum * .34 ) * ( 1.0 - drt * .14 );
-    diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( .93, .94, .9 ), hum ); }` : ''}`);
+    diffuseColor.rgb *= ( 1.0 - hum * .3 ) * ( 1.0 - spl * .16 ) * ( 1.0 - drt * .18 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( .95, .94, .9 ), max( hum, spl ) ); }` : ''}`);
   };
-  mat.customProgramCacheKey = () => 'pbr' + name + [sat, amt, mac, msc, wet, dirt].join();
+  mat.customProgramCacheKey = () => 'pbr' + name + [sat, amt, mac, msc, wet, dirt, pat].join();
   return mat;
 }
 function buildMaterials() {
   const ns = v => new V2(v, v);
   M.grass = std({ map: T.grass, normalMap: T.grassN, normalScale: ns(.9), roughness: .96 }); antiTile(M.grass, .34, .09);
   // G036: los baldes principales pasan a texturas PBR reales (ambientCG, CC0); el tono medio sigue el de la textura procedural anterior.
-  // G036 rechazado en el piso (vetas de mármol violáceo): vuelve el granito procedural hasta G048 (vainillas rojizas)
-  M.granite = std({ map: T.granite, normalMap: T.graniteN, normalScale: ns(.55), roughness: .62 }); antiTile(M.granite, .16, .07);
+  // G048: piso de veredas y plaza = baldosa de vainillas procedural (texturas.js), mate; el tono lo da el color de vértice.
+  // Manchas de desgaste a escala de metros (antiTile) para que la grilla de 0,8 m no se repita a la vista.
+  M.granite = std({ map: T.granite, normalMap: T.graniteN, normalScale: ns(.8), vertexColors: true, roughness: .9 }); antiTile(M.granite, .2, .045);
   M.pavers = pbr(std({}), 'adoquin', { target: [.1333, .0863, .0929], sat: .35, rough: .82, ns: 1, mac: .2, msc: .08 });
   M.asphalt = pbr(std({}), 'asfalto', { target: [.0824, .0844, .0886], sat: .2, rough: .93, ns: .7, mac: .26, msc: .05 });
   M.concrete = pbr(std({ vertexColors: true }), 'hormigon', { target: [.5626, .5499, .5251], rough: .9, ns: .8, wet: .5, dirt: .6 });
   M.roofFlat = pbr(std({ vertexColors: true }), 'hormigon', { target: [.5626, .5499, .5251], rough: .95, ns: .6, mac: .2, dirt: 1 });
-  M.stucco = pbr(std({ vertexColors: true }), 'revoque', { target: [.855, .8429, .8228], rough: .88, ns: .4, mac: .1, msc: .06, wet: .9, dirt: 1 });
+  // G050: el grano de PaintedPlaster017 se leía como salpicado grueso: escala más fina (revoque.m en texturas.js), la mitad de detalle
+  // de color, normal más suave; y manchas de tono y pátina de 2-4 m (mac/msc/pat) que sí se ven a 10-20 m, como en mad_-24.
+  M.stucco = pbr(std({ vertexColors: true }), 'revoque', { target: [.855, .8429, .8228], rough: .88, amt: .5, ns: .22, mac: .25, msc: .08, pat: .7, wet: .9, dirt: 1 });
   M.brick = pbr(std({ vertexColors: true }), 'ladrillo', { target: [.352, .1434, .094], sat: 1, rough: .86, ns: 1, wet: .8, dirt: .7 });
   M.wood = pbr(std({ vertexColors: true }), 'madera', { target: [.4066, .2489, .1439], sat: .8, rough: .68, ns: .6 });
   M.roof = std({ map: T.roof, vertexColors: true, roughness: .8 });
@@ -163,21 +171,25 @@ void main(){
   col *= mix(1.0, 0.5, clamp(h.z / B.z, 0.0, 1.0));
   float lit = (kind < 0.5 || kind > 1.5) ? 1.0 : step(0.48, hs(sd * 7.7));
   // G036: de día el local (kind 0) se ve oscuro como en las fotos: el interior recibe mucha menos luz que la vereda
-  float k = mix(kind < 0.5 ? 0.028 : 0.46, lit > 0.5 ? ((kind > 0.5 && kind < 1.5) ? 1.0 : 0.62) : 0.03, uNight);
+  // G052: de día las viviendas y oficinas (kind 1 y 2) también tienen el interior en penumbra (antes 0,46: cajas crema iluminadas);
+  // algunas habitaciones un poco más claras para que no sean todas iguales
+  float kd = kind < 0.5 ? 0.028 : 0.025 + 0.035 * hs(sd * 8.3);
+  float k = mix(kd, lit > 0.5 ? ((kind > 0.5 && kind < 1.5) ? 1.0 : 0.62) : 0.03, uNight);
   col *= k * ((kind > 0.5 && kind < 1.5) ? vec3(1.0, .88, .72) : vec3(1.0, .98, .94));
   // luz cálida tenue al fondo del local (plafones/vitrinas encendidas también de día)
   if (kind < 0.5) col += vec3(1.0, .7, .4) * (.006 + .012 * hs(sd * 6.1)) * smoothstep(.3, 1.0, h.z / B.z) * (1.0 - uNight) * (t == tz ? 1.5 : .8);
   if (kind > 0.5 && kind < 1.5) { float e = hs(sd*5.3) * .36; float bl = hs(sd*9.1);
-    float dimC = mix(0.55, lit > .5 ? 1.0 : 0.05, uNight);
+    float dimC = mix(0.1 + 0.12 * hs(sd*3.7), lit > .5 ? 1.0 : 0.05, uNight); // G052: cortinas a contraluz, no blancas
     if (vUv.x < e || vUv.x > 1.0 - e * .7) col = mix(vec3(.78,.72,.62), vec3(.55,.6,.66), hs(sd*2.9)) * dimC;
-    if (vUv.y > 1.0 - bl * .45) col = vec3(.7,.68,.64) * mix(.5, .07, uNight); }
-  // reflejo: en vidrieras (kind 0) más fresnel y un reflejo falso según hacia dónde rebota el rayo (abajo la vereda y la plaza
-  // de enfrente, oscuras; arriba el cielo), con franjas verticales suaves que imitan árboles y fachadas reflejados
+    if (vUv.y > 1.0 - bl * .45) col = vec3(.7,.68,.64) * mix(.13, .07, uNight); }
+  // reflejo: fresnel y un reflejo falso según hacia dónde rebota el rayo (abajo la vereda y la plaza de enfrente, oscuras; arriba
+  // el cielo), con franjas verticales suaves que imitan árboles y fachadas reflejados. G036 lo puso en las vidrieras (kind 0) y
+  // G052 lo extiende a viviendas y oficinas; en las ventanas altas el cielo reflejado se corta con copas y fachadas de enfrente.
   float cz = 1.0 - clamp(d.z, 0.0, 1.0);
-  float fr = kind < 0.5 ? 0.22 + 0.65 * pow(cz, 3.0) : 0.07 + 0.55 * pow(cz, 4.0);
+  float fr = kind < 0.5 ? 0.22 + 0.65 * pow(cz, 3.0) : 0.08 + 0.7 * pow(cz, 3.0); // G052: el mismo criterio de vidrio para todas
   vec3 refl = uSky;
-  if (kind < 0.5) { float band = hv(vec2(floor((vUv.x * vSize.x + d.x * 3.0) / 1.3), sd)); vec3 street = mix(vec3(.006,.008,.006), vec3(.03,.032,.03), band) + uSky * .015;
-    refl = mix(street, uSky * 1.08, smoothstep(.05, .45, d.y + (vUv.y - .5) * vSize.y * .05)); }
+  { float band = hv(vec2(floor((vUv.x * vSize.x + d.x * 3.0) / 1.3), sd)); vec3 street = mix(vec3(.006,.008,.006), vec3(.03,.032,.03), band) + uSky * .015;
+    refl = mix(street, uSky * (kind < 0.5 ? 1.08 : mix(.45, 1.08, smoothstep(.25, .75, hv(vec2(floor((vUv.x * vSize.x + d.x * 5.0) / 2.1), sd + 3.0))))), smoothstep(.05, .45, d.y + (vUv.y - .5) * vSize.y * .05)); }
   col = mix(col, refl, fr * (1.0 - uNight * .75));
   float edge = min(min(vUv.x, 1.0 - vUv.x) * vSize.x, min(vUv.y, 1.0 - vUv.y) * vSize.y);
   col *= mix(.5, 1.0, smoothstep(0.0, 0.05, edge));
