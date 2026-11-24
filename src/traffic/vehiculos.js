@@ -32,7 +32,7 @@ function buildRoute(li, startT, maxTurns = 2) {
 const CAR_DIMS = { sedan: { L: 4.5, W: 1.8, Hb: .66, Hc: .6, Lc: 2.55, cOff: -.25, wr: .31, wb: 2.65 }, hatch: { L: 3.95, W: 1.74, Hb: .68, Hc: .64, Lc: 2.35, cOff: -.4, wr: .3, wb: 2.45 }, suv: { L: 4.55, W: 1.88, Hb: .84, Hc: .68, Lc: 2.75, cOff: -.3, wr: .36, wb: 2.7 }, pickup: { L: 5.3, W: 1.9, Hb: .88, Hc: .72, Lc: 2.3, cOff: .55, wr: .37, wb: 3.1 }, van: { L: 4.44, W: 1.83, Hb: .95, Hc: 1.0, Lc: 3.9, cOff: -.45, wr: .33, wb: 3.0 } };
 const CAR_COLORS = ['#f2f2ee', '#f2f2ee', '#efefea', '#b9bdc0', '#a6abaf', '#c9ccce', '#6d7175', '#4c5155', '#1b1d20', '#151719', '#8a1f22', '#1f3b66', '#2d4a3a', '#c8b99a', '#7a2f2f', '#314e6e', '#d0d4d6'];
 const CARG = {};
-const MAT_GLASS = std({ color: '#0c1114', metalness: .3, roughness: .05, envMapIntensity: 1.6, side: THREE.DoubleSide }), MAT_TIRE = std({ color: '#161616', roughness: .88 }), MAT_RIM = std({ color: '#b4b8bb', metalness: .9, roughness: .28 }), MAT_TRIM = std({ color: '#141516', roughness: .45, side: THREE.DoubleSide }), MAT_CHROME = std({ color: '#e2e4e6', metalness: 1, roughness: .12 });
+const MAT_GLASS = std({ color: '#0c1114', metalness: .3, roughness: .05, envMapIntensity: 1.6, side: THREE.DoubleSide }), MAT_TIRE = std({ color: '#161616', roughness: .88 }), MAT_RIM = std({ color: '#b4b8bb', metalness: .9, roughness: .28 }), MAT_WHEEL = std({ vertexColors: true, metalness: .45, roughness: .5 }), MAT_TRIM = std({ color: '#141516', roughness: .45, side: THREE.DoubleSide }), MAT_CHROME = std({ color: '#e2e4e6', metalness: 1, roughness: .12 });
 // G006: pintura metalizada con laca (clearcoat); blancos y negros lisos con poco metal, como los de flota
 const PAINT = new Map(); function paint(c) { if (!PAINT.has(c)) { const l = new THREE.Color(c).getHSL({}).l, solid = l > .85 || l < .09; PAINT.set(c, new THREE.MeshPhysicalMaterial({ color: c, metalness: solid ? .08 : .55, roughness: solid ? .32 : .38, clearcoat: 1, clearcoatRoughness: .06 })); } return PAINT.get(c); }
 const HL_MAT = std({ color: '#c3c8cc', metalness: .75, roughness: .1, emissive: new THREE.Color('#fff4d8'), emissiveIntensity: .2 });
@@ -146,7 +146,9 @@ function carGeo(kind) {
   for (let k = 0; k < 5; k++) { const a0 = k * 1.2566 + .2, a1 = a0 + .82, r0 = wr * .2, r1 = wr * .54, h = new THREE.Path(); h.moveTo(Math.cos(a0) * r0, Math.sin(a0) * r0); h.absarc(0, 0, r1, a0, a1, false); h.lineTo(Math.cos(a1) * r0, Math.sin(a1) * r0); h.absarc(0, 0, r0, a1, a0, true); rimS.holes.push(h); }
   const rimF = new THREE.ExtrudeGeometry(rimS, { depth: .025, bevelEnabled: false, curveSegments: 3 });
   const rim = [NI(rimF.rotateY(Math.PI / 2).translate(.088, 0, 0)), NI(new THREE.CylinderGeometry(wr * .14, wr * .16, .03, 10).rotateZ(Math.PI / 2).translate(.112, 0, 0))]; // solo la cara de afuera: las ruedas izquierdas se espejan (scale.x = -1)
-  const wheel = mergeGeometries([mergeGeometries(tire), mergeGeometries(rim)], true);
+  // un solo material por rueda (color por vértice): 4 draw calls menos por auto (rendimiento G006)
+  const tint = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+  const wheel = mergeGeometries([tint(mergeGeometries(tire), '#161616'), tint(mergeGeometries(rim), '#b4b8bb')]);
   return CARG[kind] = { bodyG, fl, rl, plate, wheel };
 }
 const MAT_PLATE = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 40; const g = c.getContext('2d'); g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 128, 40); g.fillStyle = '#1d3f95'; g.fillRect(0, 0, 128, 9); g.fillStyle = '#111'; g.font = 'bold 22px Arial'; g.textAlign = 'center'; g.fillText('AB 123 CD', 64, 33); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return std({ map: t, roughness: .5 }); })();
@@ -156,7 +158,7 @@ function makeCar(kind, color) {
   add(G.bodyG, [paint(color), MAT_GLASS, MAT_TRIM, MAT_CHROME]); add(G.fl, HL_MAT, false); add(G.plate, MAT_PLATE, false);
   const rm = std({ color: '#7a1010', emissive: new THREE.Color('#ff1a10'), emissiveIntensity: .3, roughness: .3 }); add(G.rl, rm, false);
   const wheels = [];
-  for (const [x, z, front] of [[-d.W / 2 + .2, d.wb / 2, 1], [d.W / 2 - .2, d.wb / 2, 1], [-d.W / 2 + .2, -d.wb / 2, 0], [d.W / 2 - .2, -d.wb / 2, 0]]) { const piv = new THREE.Group(); piv.position.set(x, d.wr, z); root.add(piv); const w = new THREE.Mesh(G.wheel, [MAT_TIRE, MAT_RIM]); w.castShadow = false; if (x < 0) w.scale.x = -1; piv.add(w); wheels.push({ piv, w, front }); }
+  for (const [x, z, front] of [[-d.W / 2 + .2, d.wb / 2, 1], [d.W / 2 - .2, d.wb / 2, 1], [-d.W / 2 + .2, -d.wb / 2, 0], [d.W / 2 - .2, -d.wb / 2, 0]]) { const piv = new THREE.Group(); piv.position.set(x, d.wr, z); root.add(piv); const w = new THREE.Mesh(G.wheel, MAT_WHEEL); w.castShadow = false; if (x < 0) w.scale.x = -1; piv.add(w); wheels.push({ piv, w, front }); }
   const beam = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 9).rotateX(-Math.PI / 2).translate(0, .03, d.L / 2 + 4.6), BEAM_MAT); beam.renderOrder = 3; beam.visible = false; root.add(beam);
   return { root, body, wheels, rm, d, beam };
 }
