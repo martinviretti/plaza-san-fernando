@@ -2,11 +2,12 @@
    Cielo, luces y horarios (el sol respeta el norte real)
    ============================================================ */
 const skyU = { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGround: { value: new THREE.Color() }, uSun: { value: new V3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uTime: SHARED.uTime, uNight: { value: 0 }, uCloud: { value: .4 },
-  tHdr: { value: null }, uHdrMix: { value: 0 }, uHdrGain: { value: 1 }, uHdrClamp: { value: 3 }, uHdrSunAz: { value: 0 }, uHdrTint: { value: new THREE.Color(1, 1, 1) }, uHdrZen: { value: 0 }, uOut: { value: 1 } };
+  tHdr: { value: null }, uHdrMix: { value: 0 }, uHdrGain: { value: 1 }, uHdrClamp: { value: 3 }, uHdrSunAz: { value: 0 }, uHdrTint: { value: new THREE.Color(1, 1, 1) }, uHdrZen: { value: 0 }, uOut: { value: 1 },
+  uEnvSat: { value: 1 }, uEnvTint: { value: new THREE.Color(1, 1, 1) } };
 const skyMat = new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_Position = p.xyww; }`,
-  fragmentShader: `uniform vec3 uTop,uHor,uGround,uSunCol,uSun,uHdrTint; uniform float uHdrZen,uTime,uNight,uCloud,uOut,uHdrMix,uHdrGain,uHdrClamp,uHdrSunAz; uniform sampler2D tHdr; varying vec3 vDir;
+  fragmentShader: `uniform vec3 uTop,uHor,uGround,uSunCol,uSun,uHdrTint; uniform vec3 uEnvTint; uniform float uEnvSat,uHdrZen,uTime,uNight,uCloud,uOut,uHdrMix,uHdrGain,uHdrClamp,uHdrSunAz; uniform sampler2D tHdr; varying vec3 vDir;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
@@ -23,7 +24,10 @@ const skyMat = new THREE.ShaderMaterial({
       hc*=mix(vec3(1.), uTop/max(uTop.b,1e-3), uHdrZen*(.45+.55*smoothstep(.0,.6,y))); // G020: el HDRI es brumoso; se le devuelve azul al cenit
       hc+=uSunCol*(pow(mu,8.)*.1+pow(mu,64.)*.35)+uSunCol*smoothstep(.9994,.9997,mu)*30.;
       col=mix(col, hc, uHdrMix*smoothstep(-.04,.02,y)); }
-    gl_FragColor=vec4(col*uOut,1.);
+    // G049: solo en el PMREM (uEnvSat/uEnvTint valen 1 en el domo visible) el cielo se desatura y entibia: la luz de relleno azul
+    // teñía de lila el revoque beige y la baldosa rojiza en sombra; las fotos (balance de blancos de cámara) los muestran gris cálido.
+    vec3 oc=col*uOut; oc=mix(vec3(dot(oc,vec3(.2126,.7152,.0722))),oc,uEnvSat)*uEnvTint;
+    gl_FragColor=vec4(oc,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`
@@ -32,7 +36,8 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(2000, 32, 16), skyMat); 
 const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMat));
 const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null;
 // uOut escala el cielo solo para el PMREM: de día el relleno del cielo va a la mitad para que las sombras tengan contraste.
-function updateEnv() { skyU.uOut.value = tod.cur ? tod.cur.env : 1; const rt = pmrem.fromScene(envScene, 0, .1, 200); skyU.uOut.value = 1; if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture; }
+function updateEnv() { const c = tod.cur; skyU.uOut.value = c ? c.env : 1; skyU.uEnvSat.value = c ? c.es : 1; if (c) skyU.uEnvTint.value.copy(c.et);
+  const rt = pmrem.fromScene(envScene, 0, .1, 200); skyU.uOut.value = 1; skyU.uEnvSat.value = 1; skyU.uEnvTint.value.setRGB(1, 1, 1); if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture; }
 // Cielo HDRI CC0 de Poly Haven (ver docs/CREDITS.md). Se mezcla con el cielo procedural según la hora (de noche no se usa)
 // y alimenta el environment (PMREM) porque envScene usa el mismo material. Si no baja, queda el cielo procedural.
 const HDR_URL = 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_48d_partly_cloudy_puresky_2k.hdr';
@@ -74,16 +79,16 @@ const SHADOW = { r: 130, center: new V3() };
 const hemi = new THREE.HemisphereLight(0xbcd4ee, 0x6a6450, .7); scene.add(hemi);
 const spots = [];
 const TOD = {
-  manana: { az: 75, el: 24, sun: '#ffdcb4', si: 3.1, hs: '#a9c6e6', hg: '#6e6654', hi: .3, top: '#3f78c0', hor: '#d3e2ec', gnd: '#8a8c86', fog: '#c8d7e1', exp: 1.24, night: 0, cloud: .45, bt: 3.2, bs: .16, hdr: .9, hdrL: .55, ht: '#fff0e0', env: .55, zen: .35 },
-  mediodia: { az: 8, el: 70, sun: '#fff6ea', si: 3.7, hs: '#b9d4f0', hg: '#6a6450', hi: .12, top: '#2c69bd', hor: '#c6dbee', gnd: '#8a8c86', fog: '#b4c9df', exp: 1.2, night: 0, cloud: .35, bt: 3.6, bs: .14, hdr: 1, hdrL: .6, ht: '#ffffff', env: .3, zen: .45 },
-  tarde: { az: 292, el: 7, sun: '#ffa45c', si: 2.85, hs: '#8fa3c6', hg: '#7a5f48', hi: .32, top: '#425f9e', hor: '#e9b48e', gnd: '#7a6a5c', fog: '#c9b2a2', exp: 1.36, night: .1, cloud: .55, bt: 2.4, bs: .28, hdr: .35, hdrL: .45, ht: '#ffc28e', env: .65, zen: .15 },
-  noche: { az: 320, el: 40, sun: '#9eb5ff', si: .45, hs: '#3a4d7e', hg: '#2a2218', hi: 1.0, top: '#02050d', hor: '#1a2844', gnd: '#0c0f14', fog: '#121b2d', exp: 2, night: 1, cloud: .28, bt: 1.5, bs: .45, hdr: 0, hdrL: .05, ht: '#334466', env: 1, zen: 0 }
+  manana: { az: 75, el: 24, sun: '#ffdcb4', si: 3.1, hs: '#c9d3dc', hg: '#7a6e5c', hi: .3, top: '#3f78c0', hor: '#d3e2ec', gnd: '#8a8c86', fog: '#c8d7e1', exp: 1.24, night: 0, cloud: .45, bt: 3.2, bs: .16, hdr: .9, hdrL: .55, ht: '#fff0e0', env: .55, zen: .35, es: .45, et: '#fff4e8' },
+  mediodia: { az: 8, el: 70, sun: '#fff6ea', si: 3.7, hs: '#d2d8de', hg: '#766c58', hi: .12, top: '#2c69bd', hor: '#c6dbee', gnd: '#8a8c86', fog: '#b4c9df', exp: 1.2, night: 0, cloud: .35, bt: 3.6, bs: .14, hdr: 1, hdrL: .6, ht: '#ffffff', env: .3, zen: .45, es: .35, et: '#fff9f0' },
+  tarde: { az: 292, el: 7, sun: '#ffa45c', si: 2.85, hs: '#a8afc2', hg: '#7a5f48', hi: .32, top: '#425f9e', hor: '#e9b48e', gnd: '#7a6a5c', fog: '#c9b2a2', exp: 1.36, night: .1, cloud: .55, bt: 2.4, bs: .28, hdr: .35, hdrL: .45, ht: '#ffc28e', env: .65, zen: .15, es: .55, et: '#ffeedc' },
+  noche: { az: 320, el: 40, sun: '#9eb5ff', si: .45, hs: '#3a4d7e', hg: '#2a2218', hi: 1.0, top: '#02050d', hor: '#1a2844', gnd: '#0c0f14', fog: '#121b2d', exp: 2, night: 1, cloud: .28, bt: 1.5, bs: .45, hdr: 0, hdrL: .05, ht: '#334466', env: 1, zen: 0, es: 1, et: '#ffffff' }
 };
 const tod = { cur: null, from: null, to: null, t: 1, key: 'mediodia' };
 function todSnapshot(k) {
   const p = TOD[k], c = s => new THREE.Color(s), az = p.az * Math.PI / 180, el = p.el * Math.PI / 180;
   const [lx, lz] = w2l(Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el));
-  return { dir: new V3(lx, Math.sin(el), lz).normalize(), sun: c(p.sun), si: p.si, hs: c(p.hs), hg: c(p.hg), hi: p.hi, top: c(p.top), hor: c(p.hor), gnd: c(p.gnd), fog: c(p.fog), exp: p.exp, night: p.night, cloud: p.cloud, bt: p.bt, bs: p.bs, hdr: p.hdr, hdrL: p.hdrL, ht: c(p.ht), env: p.env, zen: p.zen };
+  return { dir: new V3(lx, Math.sin(el), lz).normalize(), sun: c(p.sun), si: p.si, hs: c(p.hs), hg: c(p.hg), hi: p.hi, top: c(p.top), hor: c(p.hor), gnd: c(p.gnd), fog: c(p.fog), exp: p.exp, night: p.night, cloud: p.cloud, bt: p.bt, bs: p.bs, hdr: p.hdr, hdrL: p.hdrL, ht: c(p.ht), env: p.env, zen: p.zen, es: p.es, et: c(p.et) };
 }
 function mixSnap(a, b, k) { const o = {}; for (const key in a) { const va = a[key], vb = b[key]; if (va.isColor) o[key] = va.clone().lerp(vb, k); else if (va.isVector3) o[key] = va.clone().lerp(vb, k).normalize(); else o[key] = lerp(va, vb, k); } return o; }
 let NIGHT = 0;
