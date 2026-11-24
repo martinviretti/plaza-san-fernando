@@ -290,11 +290,16 @@ const WHEEL_GEO = (() => {
   const barrel = inv(new THREE.CylinderGeometry(.635, .635, .74, 14, 1, true).rotateZ(Math.PI / 2).translate(.06, 0, 0));
   const disc = new THREE.CircleGeometry(.52, 12).rotateY(Math.PI / 2).translate(.12, 0, 0);
   const hub = new THREE.CylinderGeometry(.13, .16, .1, 10).rotateZ(Math.PI / 2).translate(.46, 0, 0);
-  return mergeGeometries([tint(tire, '#141414'), tint(rim, '#b7bbbe'), tint(barrel, '#7e8285'), tint(disc, '#4d5052'), tint(hub, '#2b2d2f')]);
+  const hi = mergeGeometries([tint(tire, '#141414'), tint(rim, '#b7bbbe'), tint(barrel, '#7e8285'), tint(disc, '#4d5052'), tint(hub, '#2b2d2f')]);
+  // versión lejana (~70 triángulos): cubierta de 10 lados y la llanta como un disco
+  const lo = mergeGeometries([tint(new THREE.LatheGeometry([[.62, -.46], [1, -.4], [1, .4], [.62, .46]].map(([r, y]) => new V2(r, y)), 10).rotateZ(Math.PI / 2), '#141414'), tint(new THREE.CircleGeometry(.64, 10).rotateY(Math.PI / 2).translate(.44, 0, 0), '#a9adb0')]);
+  return { hi, lo };
 })();
 // --- flota instanciada: por tipo una malla de pintura, una de detalles y una de lentes; las ruedas de todos en una ---
 const FLEET = {}, FLEET_CAP = 96, WHEEL_CAP = 512;
-const WHEELS = new THREE.InstancedMesh(WHEEL_GEO, MAT_WHEEL, WHEEL_CAP); WHEELS.count = 0; WHEELS.frustumCulled = false; WHEELS.castShadow = true; WHEELS.receiveShadow = true; WHEELS.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(WHEELS);
+// las ruedas no proyectan sombra (la de la carrocería las cubre) y las lejanas usan la versión simple
+const wheelsIM = g => { const im = new THREE.InstancedMesh(g, MAT_WHEEL, WHEEL_CAP); im.count = 0; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); return im; };
+const WHEELS = wheelsIM(WHEEL_GEO.hi), WHEELS_LO = wheelsIM(WHEEL_GEO.lo);
 function fleet(kind) {
   if (FLEET[kind]) return FLEET[kind];
   const G = carGeo(kind), cap = FLEET_CAP;
@@ -307,20 +312,27 @@ function fleet(kind) {
 }
 // Copia la posición de cada auto visible a sus instancias. Corre en scene.onBeforeRender: three ya actualizó las matrices del mundo y todavía
 // no armó la lista de dibujo ni el mapa de sombra; así respeta cualquier cambio de root.visible hecho en el cuadro (por ejemplo, el juego).
-function syncFleet() {
+// Como las mallas instanciadas no se recortan solas, se descartan acá los autos fuera de cámara (con margen para que sus sombras largas
+// de la tarde sigan entrando) y los lejanos usan la rueda simple.
+const _fr = new THREE.Frustum(), _fpm = new THREE.Matrix4(), _sph = new THREE.Sphere(), _cp = new V3(), WHEEL_FAR2 = 32 * 32;
+function syncFleet(cam) {
   for (const k in FLEET) FLEET[k].n = 0;
-  let nw = 0;
+  let nw = 0, nl = 0;
+  if (cam) { _fpm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_fpm); _cp.setFromMatrixPosition(cam.matrixWorld); }
   for (const c of ALLCARS) {
     const r = c.rig; if (!r.root.visible) continue;
-    const F = FLEET[c.kind]; if (F.n >= F.cap) continue; const i = F.n++, M = r.body.matrixWorld;
+    const M = r.body.matrixWorld; _sph.center.setFromMatrixPosition(M); _sph.radius = r.d.L / 2 + 12;
+    if (cam && !_fr.intersectsSphere(_sph)) continue;
+    const F = FLEET[c.kind]; if (F.n >= F.cap) continue; const i = F.n++;
     F.paint.setMatrixAt(i, M); F.detail.setMatrixAt(i, M); F.lens.setMatrixAt(i, M); F.paint.setColorAt(i, r.color); F.metal.setX(i, r.metal);
     F.inst.setXYZW(i, r.pu, r.pv, c.brake, c.mode === 'drive' || c.mode === 'man' ? 1 : 0);
-    for (const w of r.wheels) if (nw < WHEEL_CAP) WHEELS.setMatrixAt(nw++, w.w.matrixWorld);
+    const far = cam && _sph.center.distanceToSquared(_cp) > WHEEL_FAR2;
+    for (const w of r.wheels) { if (far) { if (nl < WHEEL_CAP) WHEELS_LO.setMatrixAt(nl++, w.w.matrixWorld); } else if (nw < WHEEL_CAP) WHEELS.setMatrixAt(nw++, w.w.matrixWorld); }
   }
   for (const k in FLEET) { const F = FLEET[k]; for (const im of [F.paint, F.detail, F.lens]) { im.count = F.n; im.visible = F.n > 0; im.instanceMatrix.needsUpdate = true; } F.paint.instanceColor.needsUpdate = F.metal.needsUpdate = F.inst.needsUpdate = true; }
-  WHEELS.count = nw; WHEELS.visible = nw > 0; WHEELS.instanceMatrix.needsUpdate = true;
+  for (const [W, n] of [[WHEELS, nw], [WHEELS_LO, nl]]) { W.count = n; W.visible = n > 0; W.instanceMatrix.needsUpdate = true; }
 }
-{ const prev = scene.onBeforeRender; scene.onBeforeRender = function (...a) { prev.apply(this, a); syncFleet(); }; }
+{ const prev = scene.onBeforeRender; scene.onBeforeRender = function (...a) { prev.apply(this, a); syncFleet(a[2]); }; }
 function makeCar(kind, color) {
   const d = CAR_DIMS[kind], root = new THREE.Group(), body = new THREE.Group(); root.add(body); root.userData.car = true; fleet(kind);
   const l = new THREE.Color(color).getHSL({}).l, wheels = [];
@@ -384,11 +396,20 @@ function spawnCar() { const order = [0, 1, 2, 3].sort(() => Math.random() - .5);
 function drivingCount() { return CARS.filter(c => c.active && c.mode !== 'parked').length; }
 let spawnT = 0;
 function updateTraffic(dt, t) { for (const c of CARS) c.update(dt, t); spawnT -= dt; if (spawnT <= 0) { spawnT = MR(1.2, 3.2); if (drivingCount() < TARGET_CARS) spawnCar(); } }
-function staticParked(x, z, yaw) { const c = new Car(); c.active = false; c.mode = 'static'; CARS.splice(CARS.indexOf(c), 1); c.rig.root.visible = true; c.rig.root.position.set(x, carY(x, z), z); c.rig.root.rotation.y = yaw; return c; }
+function staticParked(x, z, yaw, kind) { const c = new Car(kind); c.active = false; c.mode = 'static'; CARS.splice(CARS.indexOf(c), 1); c.rig.root.visible = true; c.rig.root.position.set(x, carY(x, z), z); c.rig.root.rotation.y = yaw; return c; }
 function initTraffic() {
   for (const x of [-30, -18, -6, 22, 32]) staticParked(x, RC - PARKOFF, Math.PI / 2);
   for (const z of [-8, 6, 20, 32]) staticParked(RC - PARKOFF, z, Math.PI);
   for (const z of [-32, -18, 8, 24]) staticParked(-(RC - PARKOFF), z, 0);
+  // G045: Madero al sur de Constitución (con_36): fila casi continua contra los dos cordones, todos mirando a −z (mano única). La calzada
+  // va de RE a RO (7,6 m) y el carril de circulación está en RC + 1: del lado este solo entran autos de hasta 1,75 m de ancho para no
+  // invadirlo. Hay huecos sueltos (garajes, cocheras) y la fila llega hasta z ≈ −118, lo que se ve desde la esquina.
+  for (const [x, narrow] of [[RE + 1.02, false], [RO - .98, true]]) for (let z = -57.5; z > -118;) {
+    let kind = pickKind(); if (narrow) while (CAR_DIMS[kind].W > 1.75) kind = pickKind();
+    const L = CAR_DIMS[kind].L; z -= L / 2;
+    if (Math.random() > .12) staticParked(x, z, Math.PI, kind);
+    z -= L / 2 + MR(.7, 1.5) + (Math.random() < .1 ? MR(3, 6) : 0);
+  }
   for (const sp of SPOTS) if (Math.random() < .55) { const c = new Car(); c.active = true; c.mode = 'parked'; c.pos.set(sp.x, 0, sp.z); c.hx = CDIR; c.hz = 0; c.yaw = Math.atan2(CDIR, 0); c.rig.root.visible = true; c.render(0); c.spot = sp; sp.car = c; c.leaveAt = MR(20, 120); }
   let n = 0, guard = 0;
   while (n < TARGET_CARS - 3 && guard++ < 200) { const li = Math.floor(Math.random() * 4), L = LANES[li], P = buildRoute(li, -L.dir * EXT), s = MR(200, Math.max(210, P.len - 60)), q = P.at(s); if (CARS.some(c => c.active && c.pos.distanceTo(q) < 14)) continue; const car = new Car(); car.start(P, s, MR(3, 6)); n++; }

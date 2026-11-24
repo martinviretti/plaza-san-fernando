@@ -613,7 +613,7 @@
     "evidence": [
       "con_36"
     ],
-    "notes": "critico-visual 2026-11-24."
+    "notes": "critico-visual 2026-11-24. plaza-vida 2026-11-24: fila de estacionados contra los dos cordones de Madero al sur de Constitución, de z −57,5 a ≈ −118 (lo que se ve desde la esquina en con_36), todos mirando a −z (mano única), separación 0,7-1,5 m y huecos sueltos (12 % de lugares vacíos, 10 % de huecos largos de garaje). Del lado este solo autos de hasta 1,75 m de ancho para no invadir el carril (RC + 1). ~20-22 autos estáticos más; con instancias no suman draw calls. Para compensar los triángulos: los autos fuera de cámara se descartan antes de dibujar (con 12 m de margen para las sombras largas), las ruedas lejanas (> 32 m) usan una versión de ~70 triángulos y las ruedas ya no proyectan sombra. Supuesto: largo de la fila y tasa de huecos estimados de con_36 (no se ve el final de la cuadra)."
   },
   {
     "id": "G046",
