@@ -25,14 +25,15 @@ function setMode(m, silent) {
 function setFollow(who) {
   if (follow === who) { follow = null; markFollow(); return; }
   if (viewMode !== 'orbit') setMode('orbit', true);
-  follow = who; markFollow(); const p = who === 'mudo' ? mudoP : hormP, at = new V3(p.pos.x, 1.4, p.pos.y), off = who === 'mudo' ? new V3(7, 4.2, 9) : new V3(6, 4, 7);
+  follow = who; markFollow(); const p = pedSeguido(who), at = new V3(p.pos.x, 1.4, p.pos.y), off = who === 'mudo' ? new V3(7, 4.2, 9) : new V3(6, 4, 7);
   camAnim = { t: 0, dur: 1.8, p0: camera.position.clone(), t0: controls.target.clone(), p1: at.clone().add(off), t1: at.clone(), follow: true }; lastFollow.copy(at); toast(who === 'mudo' ? 'Siguiendo al Mudo' : 'Siguiendo al Hormiga');
 }
+const pedSeguido = w => w === 'mudo' ? mudoP : w === 'jugador' ? GAME.P : hormP; // JUEGO: 'jugador' = el cuidacoches del rol
 function markFollow() { document.querySelectorAll('[data-follow]').forEach(b => { const on = b.dataset.follow === follow; b.classList.toggle('on', on); b.textContent = on ? 'Dejar' : 'Seguir'; }); }
 function walkBlocked(x, z) { for (const r of COLL) if (x > r.x0 - .35 && x < r.x1 + .35 && z > r.z0 - .35 && z < r.z1 + .35) return true; for (const b of OSMB) { if (x < b.x0 - .5 || x > b.x1 + .5 || z < b.z0 - .5 || z > b.z1 + .5) continue; if (inPoly(x, z, b.p)) return true; } for (const tr of TRUNKS) if (Math.hypot(tr.x - x, tr.z - z) < tr.r + .3) return true; return Math.abs(x) > 180 || Math.abs(z) > 180; }
 function updateCamera(dt) {
-  if (camAnim) { camAnim.t += dt; const k = easeIO(Math.min(1, camAnim.t / camAnim.dur)); if (camAnim.follow && follow) { const p = follow === 'mudo' ? mudoP : hormP; camAnim.t1.set(p.pos.x, 1.4, p.pos.y); } camera.position.lerpVectors(camAnim.p0, camAnim.p1, k); camera.position.y += Math.sin(k * Math.PI) * camAnim.p0.distanceTo(camAnim.p1) * .08; controls.target.lerpVectors(camAnim.t0, camAnim.t1, k); if (k >= 1) { if (camAnim.follow && follow) { const p = follow === 'mudo' ? mudoP : hormP; lastFollow.set(p.pos.x, 1.4, p.pos.y); } camAnim = null; } }
-  else if (follow) { const p = follow === 'mudo' ? mudoP : hormP, at = new V3(p.pos.x, 1.4, p.pos.y), d = at.clone().sub(lastFollow); camera.position.add(d); controls.target.add(d); lastFollow.copy(at); }
+  if (camAnim) { camAnim.t += dt; const k = easeIO(Math.min(1, camAnim.t / camAnim.dur)); if (camAnim.follow && follow) { const p = pedSeguido(follow); camAnim.t1.set(p.pos.x, 1.4, p.pos.y); } camera.position.lerpVectors(camAnim.p0, camAnim.p1, k); camera.position.y += Math.sin(k * Math.PI) * camAnim.p0.distanceTo(camAnim.p1) * .08; controls.target.lerpVectors(camAnim.t0, camAnim.t1, k); if (k >= 1) { if (camAnim.follow && follow) { const p = pedSeguido(follow); lastFollow.set(p.pos.x, 1.4, p.pos.y); } camAnim = null; } }
+  else if (follow) { const p = pedSeguido(follow), at = new V3(p.pos.x, 1.4, p.pos.y), d = at.clone().sub(lastFollow); camera.position.add(d); controls.target.add(d); lastFollow.copy(at); }
   if (viewMode === 'walk') {
     const K = walk.keys, f = (K.w || K.arrowup ? 1 : 0) - (K.s || K.arrowdown ? 1 : 0), st = (K.d || K.arrowright ? 1 : 0) - (K.a || K.arrowleft ? 1 : 0);
     const speed = (K.shift ? 5.5 : 2.4) * dt, fx = Math.sin(walk.yaw), fz = Math.cos(walk.yaw), mx = (fx * f - fz * st) * speed, mz = (fz * f + fx * st) * speed, nx = camera.position.x + mx, nz = camera.position.z + mz;

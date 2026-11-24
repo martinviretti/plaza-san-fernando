@@ -49,7 +49,7 @@ function* mudoArrival(car, spot) {
     yield* walkTo(drv, P.pos.x - CDIR * .95, P.pos.y, 1);
     drv.faceTarget = P.pos.clone(); P.faceTarget = drv.pos.clone(); yield* wait(.5);
     setG(drv, 'give', 1.3); coin(drv, P, () => { MUDO.coins++; }); say(drv, mpick(['Tomá, cuidámelo.', 'Ahí tenés, en un rato vuelvo.', 'Gracias, flaco.']), 2.4, 'npc');
-    yield* wait(1.2); setG(P, 'chest', 2); say(P, mpick(MUDO_THANKS), 2.6, 'gesture');
+    yield* wait(1.2); setG(P, 'chest', 2); yield* wait(1.3); say(P, mpick(MUDO_THANKS), 2.4, 'gesture'); // G026: sin pisar el globo del conductor
     yield* wait(.8); drv.faceTarget = null; drv.busy = false; drv.goto(new V2(drv.pos.x, -EP), () => drv.joinGraph());
   }
   yield* wait(1.2); P.gesture = null; P.faceTarget = null;
@@ -67,7 +67,7 @@ function* mudoDeparture(car) {
   yield* walkTo(P, door.x + CDIR * 1.0, -44.8, 1);
   drv.faceTarget = P.pos.clone(); P.faceTarget = drv.pos.clone(); yield* wait(.4);
   setG(drv, 'give', 1.3); coin(drv, P, () => { MUDO.coins++; }); say(drv, mpick(['Gracias por cuidarlo.', 'Tomá, campeón.', 'Ahí va, gracias.']), 2.4, 'npc');
-  yield* wait(1.2); say(P, mpick(MUDO_THANKS), 2.2, 'gesture'); setG(P, 'chest', 1.8);
+  setG(P, 'chest', 1.8); yield* wait(2.5); say(P, mpick(MUDO_THANKS), 2.2, 'gesture'); // G026
   yield* wait(.9); drv.faceTarget = null; drv.busy = false; drv.state = 'idle'; drv.setVisible(false); HIDDEN.push(drv);
   setStatus('mudo', 'Frena el tránsito para que salga el auto');
   yield* walkTo(P, car.pos.x + CDIR * 3.0, -48.3, 1.3);
@@ -83,17 +83,19 @@ function* mudoDeparture(car) {
 function pullOutClear(car) { for (const c of CARS) { if (c === car || !c.active || c.mode === 'parked') continue; if (Math.abs(c.pos.z - CLANE) > 2) continue; const dx = (c.pos.x - car.pos.x) * CDIR; if (dx > -4 && dx < 12) return false; if (dx > -28 && dx <= -4 && c.v > 1) return false; } return true; }
 function* mudoIdle() {
   const P = mudoP, r = Math.random();
-  if (r < .4) { setStatus('mudo', 'Recorre su cuadra de Constitución'); yield* walkTo(P, MR(-33, 30), -48.25); P.faceTarget = new V2(P.pos.x + (Math.random() < .5 ? -12 : 12), -52); yield* wait(MR(3, 6)); P.faceTarget = null; }
+  if (r < .4) { setStatus('mudo', 'Recorre su cuadra de Constitución'); yield* walkTo(P, GAME.on ? MR(GAME.R.mudo.tramo.x0 + 3, GAME.R.mudo.tramo.x1 - 4) : MR(-33, 30), -48.25); P.faceTarget = new V2(P.pos.x + (Math.random() < .5 ? -12 : 12), -52); yield* wait(MR(3, 6)); P.faceTarget = null; }
   else if (r < .72) {
-    const parked = SPOTS.filter(s => s.car && s.car.mode === 'parked').map(s => s.car); if (!parked.length) { yield* wait(2); return; }
+    const parked = SPOTS.filter(s => s.car && s.car.mode === 'parked' && mudoEsSuyo(s.x)).map(s => s.car); if (!parked.length) { yield* wait(2); return; }
     const car = mpick(parked); setStatus('mudo', 'Le limpia el parabrisas a un auto');
     yield* walkTo(P, car.pos.x + CDIR * 3.0, -48.25); yield* walkTo(P, car.pos.x + CDIR * 3.0, PARKZ); P.faceTarget = new V2(car.pos.x, car.pos.z); setG(P, 'wipe', 6); say(P, MUDO_IDLE[0], 3, 'gesture'); yield* wait(6.2); P.faceTarget = null;
     yield* walkTo(P, P.pos.x, -48.25);
   } else { setStatus('mudo', 'Atento al tránsito'); P.faceTarget = new V2(P.pos.x - CDIR * 30, CLANE); if (Math.random() < .4) say(P, mpick(MUDO_IDLE.slice(1)), 2.6, 'gesture'); yield* wait(MR(4, 7)); P.faceTarget = null; }
 }
+/** Lugares de la cuadra que atiende el Mudo: todos, salvo cuando se juega el rol (D007): entonces solo su tramo. */
+function mudoEsSuyo(x) { return !GAME.on || (x >= GAME.R.mudo.tramo.x0 && x <= GAME.R.mudo.tramo.x1); }
 function mudoUpdate(dt, t) {
-  if (GAME.on) return; // JUEGO: mientras se juega el rol, el cuerpo del Mudo lo maneja el jugador
-  const free = SPOTS.filter(s => !s.car && !s.reserved);
+  // Con el rol cuidacoches en juego (D007) el Mudo sigue su rutina, pero solo en su tramo: el otro es del jugador.
+  const free = SPOTS.filter(s => !s.car && !s.reserved && mudoEsSuyo(s.x));
   if ((!MUDO.script || MUDO.idle) && free.length && t > MUDO.next) {
     MUDO.next = t + 1;
     for (const c of CARS) {
@@ -105,7 +107,7 @@ function mudoUpdate(dt, t) {
     }
   }
   if (MUDO.script) { const r = MUDO.script.next(dt); if (r.done) MUDO.script = null; return; }
-  const due = SPOTS.find(s => s.car && s.car.mode === 'parked' && t > s.car.leaveAt);
+  const due = SPOTS.find(s => s.car && s.car.mode === 'parked' && t > s.car.leaveAt && mudoEsSuyo(s.x));
   if (due && free.length < 4 && Math.random() < .5) { MUDO.script = mudoDeparture(due.car); MUDO.idle = false; return; }
   MUDO.script = mudoIdle(); MUDO.idle = true;
 }
