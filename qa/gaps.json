@@ -71,7 +71,8 @@
     "evidence": [
       "pz_f1",
       "mad_0"
-    ]
+    ],
+    "notes": "plaza-vida 2026-11-23: carrocería procedural rehecha (no se usó GLB: no encontré con certeza un modelo realista CC0/CC-BY < 2 MB de un auto argentino común, y sin licencia verificada no entra). carGeo arma un loft de 60 secciones por tipo: bajo recogido, costado abombado, línea de cintura marcada, invernadero con tumblehome, techo curvo, puntas redondeadas en planta (superelipse) y pasaruedas recortados con forro negro. Vidrios laterales, parabrisas y luneta apoyados sobre la superficie con burlete negro; parante B negro; moldura cromada de cintura; espejos del color de la carrocería; manijas cromadas; juntas de puertas; limpiaparabrisas; parrilla con barra cromada, toma inferior y logo; ópticas con bisel siguiendo la esquina; faros traseros; llantas de 5 rayos (las izquierdas espejadas) y cubiertas con perfil redondeado. Pintura metalizada con laca (blancos/negros lisos con poco metal). Por auto: 1 malla de carrocería con 4 grupos (pintura, vidrio, negro, cromo) + ópticas + patente + 4 ruedas (+1 draw call por auto respecto de antes). Falta: modelos puntuales (Gol, Cronos, 208, Hilux, Kangoo) y patrulleros municipales; los 5 tipos genéricos (sedán, hatch, SUV, pickup, utilitario) siguen siendo las siluetas de CAR_PROF. Capturas: qa/out/auto_34f.png, auto_34t.png, auto_lado.png, auto_mad1-3.png."
   },
   {
     "id": "G007",
@@ -121,7 +122,7 @@
     "owner": "disenador-juego",
     "title": "Definir el sistema de roles (fichas en data/roles) y el primer rol jugable: cuidacoches",
     "evidence": [],
-    "notes": "2026-11-23: loop de 3 min jugable (?rol=cuidacoches o botón Jugar del panel). Ficha en data/roles/cuidacoches.json, diseño en docs/GAME.md, código en el bloque '// ==== JUEGO: roles y cuidacoches ====' de src/main.js (a mudar a src/game/ con G009). Falta: motor genérico en src/game/ y decisiones de Martín en docs/PREGUNTAS.md. Aprobado con observaciones 2026-11-23 (G023-G027). Decisiones de Martín pendientes en docs/PREGUNTAS.md."
+    "notes": "2026-11-23: loop de 3 min jugable (?rol=cuidacoches o botón Jugar del panel). Ficha en data/roles/cuidacoches.json, diseño en docs/GAME.md, código en el bloque '// ==== JUEGO: roles y cuidacoches ====' de src/main.js (a mudar a src/game/ con G009). Falta: motor genérico en src/game/ y decisiones de Martín en docs/PREGUNTAS.md. Aprobado con observaciones 2026-11-23 (G023-G027). Decisiones de Martín pendientes en docs/PREGUNTAS.md. guardian-rendimiento 2026-11-24: APROBADO (D007). Con el rol cuidacoches activo (game.start + simStep, cámara del rol): Media 17,6-20,3 ms y 389-478 calls; Alta 18,5-20,5 ms y 441-537 calls; Ultra 21-36 ms y 440-529 calls; 1,08-1,80 M triángulos; 0 errores de consola. Medido sobre main (24166fe) con G037 incluido."
   },
   {
     "id": "G012",
@@ -163,7 +164,7 @@
       "pz_m1",
       "pz_c3"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). RECHAZADO 2026-11-23: la araucaria salió como esqueleto (ramas peladas, \"perchero\"); se revirtió el commit 2eca6d5 (también sacó la copa oscura, que estaba bien ubicada en (5,19) y en tono). Rehacer con follaje en penachos a lo largo de cada rama."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). RECHAZADO 2026-11-23: la araucaria salió como esqueleto (ramas peladas, \"perchero\"); se revirtió el commit 2eca6d5 (también sacó la copa oscura, que estaba bien ubicada en (5,19) y en tono). Rehacer con follaje en penachos a lo largo de cada rama. plaza-vida 2026-11-23 (2do intento): tAraucaria rehecha con follaje en tubos de aguja a lo largo de cada rama y ramita (instancia aparte NEEDLE con textura de escobilla, cartas cruzadas alineadas con la rama, penacho más gordo en la punta), 7 verticilos de 4-6 ramas casi horizontales que suben en la punta, fuste pelado con muñones. Posiciones (15.5,10.8) y (5,-19) como antes; copa oscura restaurada en (5,19). Ver qa/out/arau_ne.png y arau_s.png (vistas de control propias) además de vp_pz_m1/r1/c3 (la copa queda fuera de cuadro en esos puntos). Supuesto: especie A. angustifolia y alturas 16-18 m."
   },
   {
     "id": "G015",
@@ -192,7 +193,7 @@
       "pz_n1",
       "pz_r1"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: pedestal rehecho en granito oscuro pardo semimate (material propio granitoMon; 'polished' reflejaba el cielo): zócalo 2,9 m, fuste 2,1 m de lado, cornisa y dado, tope a 3,84 m (antes 3,4 m de lado y 6 m de alto); estatua bajada a MON_TOP; placa de bronce en las 4 caras y placa clara en 2; bochas del cantero reemplazadas por matas sueltas con algo de flor azul. Sigue viéndose cerca en m1/c3 por el encuadre de los puntos de control (c3 corrido ~17°, ver G014): eso es de viewpoints (orquestador). Farola pegada a cámara en n1/b1: las fotos no la muestran, pero sí hay faroles sobre los senderos en m1; no la saqué por falta de evidencia de dónde están, queda a confirmar. Palmera NE en r1: coincide (12,8° en la foto vs 15,5° en el modelo). RECHAZADO 2026-11-23: el pedestal ocupa ~1,8-2x el ancho angular de la foto en m1 y c3 y renderiza casi negro azulado (foto: pardo [50-75,43-70,45-59]). Bajar el fuste a ~1,2-1,4 m de lado y albedo 0,25-0,3. Se mantiene el commit porque no empeora respecto de antes."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). plaza-vida 2026-11-23: pedestal rehecho en granito oscuro pardo semimate (material propio granitoMon; 'polished' reflejaba el cielo): zócalo 2,9 m, fuste 2,1 m de lado, cornisa y dado, tope a 3,84 m (antes 3,4 m de lado y 6 m de alto); estatua bajada a MON_TOP; placa de bronce en las 4 caras y placa clara en 2; bochas del cantero reemplazadas por matas sueltas con algo de flor azul. Sigue viéndose cerca en m1/c3 por el encuadre de los puntos de control (c3 corrido ~17°, ver G014): eso es de viewpoints (orquestador). Farola pegada a cámara en n1/b1: las fotos no la muestran, pero sí hay faroles sobre los senderos en m1; no la saqué por falta de evidencia de dónde están, queda a confirmar. Palmera NE en r1: coincide (12,8° en la foto vs 15,5° en el modelo). RECHAZADO 2026-11-23: el pedestal ocupa ~1,8-2x el ancho angular de la foto en m1 y c3 y renderiza casi negro azulado (foto: pardo [50-75,43-70,45-59]). Bajar el fuste a ~1,2-1,4 m de lado y albedo 0,25-0,3. Se mantiene el commit porque no empeora respecto de antes. plaza-vida 2026-11-23 (2do intento): re-medido en pz_m1 (fuste 235 px de ancho, tope 180 px sobre el horizonte; cuadra con cámara SV a ~2 m y cara a ~4,4 m): fuste 1,3 m de lado y 2 m de alto, zócalo 1,8, cornisa 1,5, dado 1,05; tope a ~3 m (MON_TOP .212+2,75, la estatua baja con él). Material granitoMon con textura propia de granito moteado (no depende de T.concrete), albedo medio ~0,28 lineal, tinte pardo. Medido en el render a la sombra de m1: RGB medio [56,53,53] contra la foto [53,48,45] (antes [12,14,17]). Placas a escala (bronce 0,62x0,34 en las 4 caras; clara 0,36x0,18 en dos). La posición (OSM memorial) no cambia: el corrimiento en m1 (~7°) y c3 (~17°) es del encuadre de los viewpoints."
   },
   {
     "id": "G017",
@@ -267,41 +268,41 @@
     "id": "G023",
     "area": "juego",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "disenador-juego",
     "title": "El auto guiado atraviesa al cuidacoches al estacionar: correr al jugador a la cabecera del lugar al hacer señas o frenar el auto si el jugador está en la huella",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho (disenador-juego, 2026-11-23): al hacer señas el jugador se corre a la cabecera del lugar; si se mete en la huella el auto frena; con WASD no se atraviesan autos. Medido: separación mínima 0,96 m, 0 cuadros dentro de la huella."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho (disenador-juego, 2026-11-23): al hacer señas el jugador se corre a la cabecera del lugar; si se mete en la huella el auto frena; con WASD no se atraviesan autos. Medido: separación mínima 0,96 m, 0 cuadros dentro de la huella. critico-visual 2026-11-24: APROBADO. En rol-*-maniobra el jugador queda a un costado del lugar y el auto entra sin tocarlo (no remedí la huella; vale la medición del diseñador)."
   },
   {
     "id": "G024",
     "area": "juego",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "disenador-juego",
     "title": "La tarjeta de fin deja vivos el feed y los carteles sobre los autos (GAME.t se frena y el feed nunca vence)",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: gCerrarTurno() en gameEnd/gameStop. Con auto guiado + salida en curso: 0 carteles, 0 feed y 0 vecinos ocupados tras terminar."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: gCerrarTurno() en gameEnd/gameStop. Con auto guiado + salida en curso: 0 carteles, 0 feed y 0 vecinos ocupados tras terminar. critico-visual 2026-11-24: APROBADO. rol-escritorio/celu-fin: tarjeta limpia, sin carteles sobre autos ni feed vivo detrás."
   },
   {
     "id": "G025",
     "area": "juego",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "disenador-juego",
     "title": "HUD del rol en celular (390 px): objetivo cortado, toasts sobre la barra, pad sobre el minimapa, se muestra la tecla \"E\"",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: layout táctil/≤900 px en index.html (pad izq., acción der., sin minimapa/panel durante el rol, objetivo con salto de línea, toast abajo, sin tecla E). Capturas qa/out/rol-celu-*.png (390x780)."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: layout táctil/≤900 px en index.html (pad izq., acción der., sin minimapa/panel durante el rol, objetivo con salto de línea, toast abajo, sin tecla E). Capturas qa/out/rol-celu-*.png (390x780). critico-visual 2026-11-24: APROBADO. En 390x780: HUD completo, objetivo en dos líneas sin corte, toasts y barra de corte arriba del pad, sin minimapa ni tecla E. Detalle menor: la etiqueta VOS se corta en el borde izquierdo y se ve detrás de la tarjeta de fin."
   },
   {
     "id": "G026",
     "area": "juego",
     "sev": 1,
-    "status": "open",
+    "status": "done",
     "owner": "disenador-juego",
     "title": "Globos y carteles superpuestos (cobro, salida) y \"1 (1 perfectos)\" en la tarjeta de fin",
     "evidence": [],
-    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: globos del jugador y del Mudo secuenciados, cartel del auto oculto si alguien habla al lado, gDecir() no abre globo encima de otro, fin con \"Cortes justos N de M\". Bot: 0 s de globos juntos en 10 de 12 turnos (máx. 1,8 s)."
+    "notes": "Sugerido por la revisión de G011 (2026-11-23). Hecho: globos del jugador y del Mudo secuenciados, cartel del auto oculto si alguien habla al lado, gDecir() no abre globo encima de otro, fin con \"Cortes justos N de M\". Bot: 0 s de globos juntos en 10 de 12 turnos (máx. 1,8 s). critico-visual 2026-11-24: APROBADO. Globos del Mudo y del jugador no se pisan (rol-*-mudo); bot 4+4 turnos: globosJuntosSeg máx 0; fin con \"Cortes justos 0 de 1\". Jugador (saco verde oliva) bien distinto del Mudo (campera naranja), aunque comparten gorra."
   },
   {
     "id": "G027",
@@ -424,7 +425,7 @@
     "evidence": [
       "pz_b3"
     ],
-    "notes": "Sugerido por critico-visual 2026-11-23."
+    "notes": "Sugerido por critico-visual 2026-11-23. plaza-vida 2026-11-23: tres mástiles de ~10 m en x = 24,3 / 26,1 / 27,9, z = -41 (triangulados en pz_b3: 18°, 21° y 25° a la derecha del rumbo, base a ~28 m), sobre zócalo blanco de 5 x 0,9 x 0,45 m; banderas de 1,5 x 0,95 m con onda horneada y viento (windPatch 'frond', material propio M.bandera con atlas en canvas). Supuestos: dos argentinas y una tercera verde azulada (colores de la foto; cuál es — municipal o provincial — a confirmar); altura del mástil por el ángulo del tope (±1 m). Los mástiles se suman a TRUNKS para que la arboleda no plante encima. Capturas: qa/out/vp_pz_b3.png y qa/out/mastiles.png."
   },
   {
     "id": "G030",
@@ -439,7 +440,7 @@
       "mad_-24",
       "con_36"
     ],
-    "notes": "Sugerido por critico-visual 2026-11-23."
+    "notes": "Sugerido por critico-visual 2026-11-23. plaza-vida 2026-11-23: los árboles de vereda ahora son plátanos (tPlatano con tk=.58: fuste ~3 m y ~0,45 m de diámetro, ramas tortuosas, corteza crema moteada platBark, copa a 10-12 m) en cazuela cuadrada de tierra con cordón (mad_-24); se sacaron frisia, casque y fresno. Nueva fila de plátanos en las dos veredas de Madero al sur de Constitución (x=44,3 y 53,7; z de -62 a -120 cada ~9 m), coincide con con_36. Supuesto/decisión: se dejan CON hojas porque la plaza está modelada en verano (fotos feb 2017, y sar_12 de feb 2017 muestra el plátano de vereda frondoso); las fotos de ago 2024 los muestran pelados. Anotado en docs/PREGUNTAS.md. tPlat queda definida pero sin uso."
   },
   {
     "id": "G031",
@@ -468,7 +469,7 @@
       "pz_r1",
       "pz_m1"
     ],
-    "notes": "Sugerido por critico-visual 2026-11-23."
+    "notes": "Sugerido por critico-visual 2026-11-23. plaza-vida 2026-11-23: las púas oscuras eran la cara de atrás de las hojas de pasto (DoubleSide da vuelta la normal → negras); ahora no se da vuelta, hojas más finas y bajas (5-12 cm), tonos del césped gastado de pz_b3 y repartido en matas con ruido, ralo bajo los árboles. Canteros: franja de arbustos tupidos (looseShrub con dens) de ~1-1,3 m detrás del seto del círculo central, entre senderos, en los 8 sectores (pz_r1 al frente, pz_m1/pz_c3 a la izquierda; supuesto: simétrico en los que no tienen foto). Cantero del monumento con 22 matas tupidas (antes 13 sueltas). Los canteros redondos a 24,5 m siguen como G013 (pasto con 1-3 arbustos sueltos)."
   },
   {
     "id": "G033",
@@ -508,26 +509,6 @@
     "notes": "Sugerido por critico-visual 2026-11-23."
   },
   {
-    "id": "G037",
-    "area": "fachadas",
-    "sev": 3,
-    "status": "open",
-    "owner": "fachadas",
-    "title": "Kit de vidrieras realista (D008): los locales de las 4 veredas parecen cajas planas (\"Minecraft\")",
-    "evidence": [
-      "con_-24",
-      "con_12",
-      "con_36",
-      "sar_0",
-      "sar_-12",
-      "mad_24",
-      "mad_0",
-      "feb_c1",
-      "esq_sc"
-    ],
-    "notes": "fachadas: kit vidriera() en ayudantes.js (marco con perfiles, zócalo, puerta con manija, banderola, persiana ondulada con guías y caja, toldo rebatible con faldón y brazos, rejas, umbral, faja, cartel caja de luz o letras corpóreas, cornisa moldurada); shopF lo usa por defecto. Carteles de OSM con canto. fwin con alféizar, goterón, dintel y hojas. Supuestos en el commit."
-  },
-  {
     "id": "G036",
     "area": "arte",
     "sev": 3,
@@ -542,5 +523,61 @@
       "pz_m1"
     ],
     "notes": "arte: 9 texturas CC0 de ambientCG en assets/textures (3,9 MB; color+normal+roughness) con UV en metros reales; pbr() en materiales.js calibra cada textura al tono medio anterior (el color de vértice de las fotos se conserva), humedad al pie de los muros y polvo/chorreado procedural; vidrio oscuro con más reflejo del HDRI; M.persiana (chapa ondulada) disponible para fachadas; vidrieras kind 0 oscuras con fresnel y reflejo falso. Media: 16-18 ms, 143-299 calls; Alta 17-42 ms; carga 20-26 s. Supuestos: escala física de cada textura estimada a ojo. Pendiente de crítico: ver de cerca el granito con vetas de Rock030 y el relieve del revoque."
+  },
+  {
+    "id": "G037",
+    "area": "fachadas",
+    "sev": 3,
+    "status": "done",
+    "owner": "fachadas",
+    "title": "Kit de vidrieras realista (D008): los locales de las 4 veredas parecen cajas planas (\"Minecraft\")",
+    "evidence": [
+      "con_-24",
+      "con_12",
+      "con_36",
+      "sar_0",
+      "sar_-12",
+      "mad_24",
+      "mad_0",
+      "feb_c1",
+      "esq_sc"
+    ],
+    "notes": "fachadas: kit vidriera() en ayudantes.js (marco con perfiles, zócalo, puerta con manija, banderola, persiana ondulada con guías y caja, toldo rebatible con faldón y brazos, rejas, umbral, faja, cartel caja de luz o letras corpóreas, cornisa moldurada); shopF lo usa por defecto. Carteles de OSM con canto. fwin con alféizar, goterón, dintel y hojas. Supuestos en el commit. critico-visual 2026-11-24: APROBADO. De cerca (oblicuas en las 4 veredas y esquinas) mejora clara vs. capturas del 23/11: perfiles y montantes, puerta con manija, zócalo/umbral, persianas con guías (Sarmiento, Leo Resia), letras corpóreas, cornisas y caños; nada flotando ni atravesado salvo el faldón del toldo (G039). A la distancia de los puntos de control la sensación \"maqueta\" sigue, pero la causa principal ya no es el kit sino el vidrio casi blanco (G036), toldos lisos (G039), autos cúbicos (G006) y materiales planos (G007). guardian-rendimiento 2026-11-24: RECHAZADO por draw calls, no por ms. Comparado contra main antes de G037 (6ee32c5^1) y G037 sin D007 (6ee32c5), 4 corridas con la máquina cargada por otros 2 agentes. Carga 13,7-17,8 s (antes 11,8-14,9). Media (calidad del presupuesto): todo en presupuesto, 17-20 ms estable, máx 766 calls (antes 727), +35-75k triángulos por punto. Alta: ms sin cambio (17-20 ms al repetir; los picos de 47-70 ms no se repitieron), pero vp_aerea alterna entre dos valores de calls con picos de 926/961/975 (antes 867): supera los 900. Ultra: vp_aerea 913-980 calls en todas las corridas (antes 785-799); vp_pz_m1 da 24-66 ms en 5 corridas (antes 17,6 ms, 1 corrida): probable regresión, a confirmar con la máquina libre. Hay que bajar ~100 calls en Alta/Ultra (agrupar M.signsCut con otro balde o sacarle castShadow a las piezas chicas del kit) y volver a medir."
+  },
+  {
+    "id": "G039",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "orquestador",
+    "title": "Toldo rebatible del kit vidriera (ayudantes.js): el faldón cuelga separado y por debajo del borde del toldo (se leen dos tablas verdes sueltas) y la lona es un color liso sin textura ni caída; se nota en BIGBANG (Constitución) y los toldos verdes de las esquinas",
+    "evidence": [
+      "con_12",
+      "esq_sc"
+    ],
+    "notes": "critico-visual 2026-11-24, vista oblicua desde la vereda en x≈12..18, z≈-54. El faldón tiene que nacer del borde delantero del toldo."
+  },
+  {
+    "id": "G040",
+    "area": "fachadas",
+    "sev": 1,
+    "status": "open",
+    "owner": "veredas-oeste",
+    "title": "Sarmiento: la reja frente a la casa roja con arco son barrotes sueltos sin planchuela superior ni inferior (parecen palos clavados); el jardín vertical de 3 de Febrero 931 es un paño verde liso",
+    "evidence": [
+      "sar_0",
+      "feb_c1"
+    ],
+    "notes": "critico-visual 2026-11-24."
+  },
+  {
+    "id": "G041",
+    "area": "fachadas",
+    "sev": 2,
+    "status": "open",
+    "owner": "veredas-oeste",
+    "title": "3 de Febrero entre x≈0 y 10 (mundo): planta baja con paños grises lisos entre pilares, sin vidrio, puerta ni persiana; se lee como una caja ciega",
+    "evidence": [],
+    "notes": "critico-visual 2026-11-24. Sin foto de referencia de ese tramo: a confirmar con capturador-sv antes de modelar."
   }
 ]
