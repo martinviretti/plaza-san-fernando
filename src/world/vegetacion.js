@@ -4,11 +4,22 @@
 const FOL = [];
 const COLS = { tipa: ['#6f8f3c', '#7b9a43', '#5f8235', '#86a24a', '#678a3a'], jac: ['#8b72d4', '#9a80e2', '#7b62c4', '#a48be6', '#8569cf', '#5f8a3c'], plat: ['#4e7a31', '#5b8738', '#46702c', '#679340'], palo: ['#4f7a2f', '#5d8a36', '#6b9440'], fres: ['#58842f', '#64903a', '#4b7429'], frisia: ['#c6cf47', '#b9c43d', '#d3d95a', '#aebb3a'], casque: ['#d97aa6', '#c96a97', '#e28bb3', '#6f8f3c', '#5f8235'], shrub: ['#3f6b2c', '#4a7733', '#557f3a'], platano: ['#5f7d32', '#6f8a3a', '#7f9644', '#54722d', '#8a9c4c'] };
 const TRUNKS = [];
-function cluster(c, rad, n, cols, crown, crownR, size, flat = .7) {
-  const tq = new THREE.Quaternion(), te = new THREE.Euler();
+// tw (árboles, G044): {from, key, col, r}. Las tarjetas no se reparten sueltas en toda la esfera (quedaban racimos flotando contra el cielo):
+// se arman 'subs' ramilletes, cada uno en la punta de una ramita que nace de tw.from, y las tarjetas se juntan alrededor de esas puntas
+function cluster(c, rad, n, cols, crown, crownR, size, flat = .7, tw = null) {
+  const tq = new THREE.Quaternion(), te = new THREE.Euler(), subs = [];
+  if (tw) {
+    const ns = Math.max(2, Math.round(n / 5));
+    for (let k = 0; k < ns; k++) {
+      const d = new V3(R(-1, 1), R(-.4, 1), R(-1, 1)).normalize(), s = new V3(c.x + d.x * rad * R(.3, .72), c.y + d.y * rad * flat * R(.3, .72), c.z + d.z * rad * R(.3, .72));
+      const m = tw.from.clone().lerp(s, .5).add(new V3(R(-.15, .15), R(.05, .3), R(-.15, .15))); // ramita con un codo
+      between(tw.key, tw.from, m, tw.r, tw.r * .7, tw.col, 4); between(tw.key, m, s, tw.r * .7, tw.r * .35, tw.col, 3); subs.push(s);
+    }
+  }
   for (let i = 0; i < n; i++) {
     const u = new V3(R(-1, 1), R(-1, 1), R(-1, 1)); if (u.lengthSq() > 1 || u.lengthSq() < .01) { i--; continue; }
-    const p = new V3(c.x + u.x * rad, c.y + u.y * rad * flat, c.z + u.z * rad); te.set(R(-1.3, 1.3), R(0, 6.28), R(-1.3, 1.3)); tq.setFromEuler(te);
+    const o = subs.length ? subs[i % subs.length] : c, rr = subs.length ? rad * .42 : rad;
+    const p = new V3(o.x + u.x * rr, o.y + u.y * rr * flat, o.z + u.z * rr); te.set(R(-1.3, 1.3), R(0, 6.28), R(-1.3, 1.3)); tq.setFromEuler(te);
     const out = new V3().subVectors(p, crown).normalize().multiplyScalar(.75).add(new V3().subVectors(p, c).normalize().multiplyScalar(.55)).add(new V3(0, .35, 0)).normalize();
     const hgt = clamp((p.y - (crown.y - crownR * .7)) / (crownR * 1.4), 0, 1), inner = clamp(p.distanceTo(crown) / crownR, 0, 1), ao = clamp(.42 + hgt * .38 + inner * .32, .38, 1.06);
     FOL.push({ p, q: tq.clone(), s: R(size[0], size[1]), col: new THREE.Color(pick(cols)).multiplyScalar(ao * R(.9, 1.08)), out });
@@ -46,8 +57,8 @@ function tPlatano(x, z, sc = 1, tk = 1) { // tk: grosor relativo de tronco y ram
   }
   const crown = new V3(), all = tips.concat(twigs); all.forEach(t => crown.add(t)); crown.divideScalar(all.length);
   const cr = Math.max(...all.map(t => Math.hypot(t.x - crown.x, t.z - crown.z))) + 2.5 * sc;
-  for (const t of tips) cluster(t.clone().add(new V3(0, .6 * sc, 0)), R(2.4, 3.1) * sc, 16, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .65);
-  for (const t of twigs) cluster(t, R(2, 2.7) * sc, 11, COLS.platano, crown, cr, [1.4 * sc, 2.2 * sc], .62);
+  for (const t of tips) cluster(t.clone().add(new V3(0, .6 * sc, 0)), R(2.4, 3.1) * sc, 16, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .65, { from: t, key: 'platBark', col: tint, r: .055 * sc * tk });
+  for (const t of twigs) cluster(t, R(2, 2.7) * sc, 11, COLS.platano, crown, cr, [1.4 * sc, 2.2 * sc], .62, { from: t, key: 'platBark', col: tint, r: .04 * sc * tk });
   TRUNKS.push({ x, z, r: .55 * sc });
 }
 function frondGeo(top, az, el, L, W, droop) { const H = new V3(Math.cos(az), 0, Math.sin(az)), S = new V3(-Math.sin(az), 0, Math.cos(az)), N = 10, pos = [], uv = []; const P = (t, side) => { const d = L * t, w = W * Math.sin(Math.PI * Math.min(1, t * 1.05 + .04)) * (1 - t * .3) + .02; return new V3().copy(top).addScaledVector(H, d * Math.cos(el)).addScaledVector(UP, d * Math.sin(el) - droop * d * d).addScaledVector(S, side * w / 2).addScaledVector(UP, -Math.abs(side) * w * .2); }; for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N; for (const [sa, sb, va, vb] of [[-1, 0, 0, .5], [0, 1, .5, 1]]) { const a = P(t0, sa), b = P(t1, sa), c = P(t1, sb), d = P(t0, sb); for (const [v, uu, vv] of [[a, t0, va], [b, t1, va], [c, t1, vb], [a, t0, va], [c, t1, vb], [d, t0, vb]]) { pos.push(v.x, v.y, v.z); uv.push(uu, vv); } } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; }
@@ -63,9 +74,62 @@ function looseShrub(x, z, h, w, cols = COLS.shrub, dens = 1) { // dens > 1: mata
 // mancha de tierra pelada bajo los árboles y alrededor de los arbustos grandes (pz_n1)
 function soilPatch(x, z, r) { if (!M.tierra) { M.tierra = std({ map: T.soil, vertexColors: true, roughness: 1 }); UVS.tierra = .5; NOCAST.add('tierra'); } const g = new THREE.CircleGeometry(1, 20), P = g.attributes.position; for (let i = 1; i < P.count; i++) { const k = r * R(.8, 1.15); P.setXY(i, P.getX(i) * k, P.getY(i) * k); } g.rotateX(-Math.PI / 2); _m.makeTranslation(x, .18, z); addGeo('tierra', g, '#b9b1a8', _m); g.dispose(); SOILS.push([x, z, r]); }
 const SOILS = [];
-// G014: araucaria (A. angustifolia, pz_c3/pz_m1/pz_r1). Fuste recto, pardo grisáceo y pelado hasta ~2/3 de la altura; arriba verticilos de
-// ramas que salen casi horizontales y se curvan hacia arriba (candelabro). El follaje NO va solo en las puntas: cada rama y cada ramita
-// está forrada de punta a punta por "tubos" de aguja (cartas cruzadas con textura de escobilla, alineadas con la rama) que engordan al final.
+// G043: setos de ligustrina (pz_r1, pz_m1, pz_c3, pz_b3): ~0,6 m de alto y ~0,65 de ancho, lomo redondeado y ondulado, hoja chica.
+// Un cuerpo barrido a lo largo del recorrido (perfil de esquinas redondeadas con bultos de ruido, base más oscura, extremos en cúpula)
+// más tarjetas de hoja sueltas sobre la superficie (instancia HEDGE, sin viento) que rompen la silueta. Todo el cuerpo va a un solo balde.
+const HEDGE = [];
+function hedgeMat() {
+  if (M.hedge) return;
+  // hojitas de 1-2 cm superpuestas con huecos oscuros; la textura es gris verdosa y el color de vértice pone el tono
+  const c = cnv(256), g = c.getContext('2d'); g.fillStyle = '#1c2614'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const x = Math.random() * 256, y = Math.random() * 256, L = 120 + Math.random() * 135 | 0; g.fillStyle = `rgb(${L * .86 | 0},${L},${L * .7 | 0})`; for (const [ox, oy] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]) { g.save(); g.translate(x + ox, y + oy); g.rotate(Math.random() * 6.3); g.beginPath(); g.ellipse(0, 0, 4 + Math.random() * 4, 2 + Math.random() * 1.6, 0, 0, 7); g.fill(); g.restore(); } }
+  M.hedge = std({ map: tex(c), normalMap: nrm(c, 3), normalScale: new THREE.Vector2(.9, .9), vertexColors: true, roughness: .86 });
+}
+function hedgeRun(pts, w = .66, h = .62) {
+  hedgeMat();
+  // remuestreo cada ~20 cm (el ruido de los bultos es de ~0,6 m, no hace falta más); antes y después, 4 anillos que achican el perfil (extremo en cúpula)
+  const S = []; let acc = 0;
+  for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / .2)); for (let k = (i ? 1 : 0); k <= n; k++) { const t = k / n; S.push({ x: lerp(x0, x1, t), z: lerp(z0, z1, t), tx: (x1 - x0) / L, tz: (z1 - z0) / L, sc: 1, u: acc + L * t }); } acc += L; }
+  if (S.length < 2) return;
+  for (const [e, dir] of [[S[0], -1], [S[S.length - 1], 1]]) { const cap = []; for (let k = 1; k <= 4; k++) { const a = k / 4 * Math.PI / 2, d = Math.sin(a) * w * .42; cap.push({ x: e.x + e.tx * d * dir, z: e.z + e.tz * d * dir, tx: e.tx, tz: e.tz, sc: Math.max(.08, Math.cos(a)), u: e.u + d * dir }); } if (dir < 0) S.unshift(...cap.reverse()); else S.push(...cap); }
+  // perfil (s lateral, y): base apenas metida, costados que se abomban, hombros redondos y lomo
+  const hw = w / 2, rr = .24, P = [[hw * .86, 0], [hw, .14], [hw * 1.02, h * .5], [hw, h - rr]];
+  for (let k = 1; k <= 4; k++) { const a = k / 4 * Math.PI / 2; P.push([hw - rr + Math.cos(a) * rr, h - rr + Math.sin(a) * rr]); }
+  P.push([0, h + .025]); for (let k = P.length - 2; k >= 0; k--) P.push([-P[k][0], P[k][1]]);
+  const K = P.length, pos = [], uv = [], idx = [], ys = [];
+  let vacc = [0]; for (let k = 1; k < K; k++) vacc.push(vacc[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
+  for (const s of S) {
+    const sx = -s.tz, sz = s.tx, hh = h * (1 + (NZ.fbm(s.u * .35 + 11, 3, 256, 2) - .5) * .16);
+    for (let k = 0; k < K; k++) {
+      const [ps, py] = P[k], yy = py / h * hh, lat = ps * s.sc, y = yy * (.35 + .65 * s.sc);
+      // bultos: desplazamiento hacia afuera según ruido 3D barato (dos fbm cruzados), más fuerte arriba
+      const wx = s.x + sx * lat, wz = s.z + sz * lat, bump = ((NZ.fbm(wx * 1.7 + 50, wz * 1.7 + y * 2.1, 256, 3) - .5) * 2 + (NZ.fbm(wx * 4.1, y * 4.3 + wz * .7 + 9, 256, 2) - .5) * .7) * .075 * (.4 + .6 * py / h);
+      const nl = Math.hypot(ps, (py - h * .45) * .9) || 1, ox = ps / nl * bump, oy = (py - h * .45) * .9 / nl * bump;
+      pos.push(wx + sx * ox * s.sc, .17 + Math.max(0, y + oy), wz + sz * ox * s.sc); uv.push(s.u / .5, vacc[k] / .5); ys.push(py / h);
+    }
+  }
+  for (let i = 0; i < S.length - 1; i++) for (let k = 0; k < K - 1; k++) { const a = i * K + k, b = a + K, c = b + 1, d = a + 1; idx.push(a, b, d, d, b, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  // tarjetas de hoja (antes de unir al balde: se usan posiciones y normales de la malla)
+  const PA = g.attributes.position, NA = g.attributes.normal, HC = ['#5a8a35', '#679a3e', '#4e7a2e', '#76a446', '#45702a'];
+  for (let i = 0; i < S.length; i++) {
+    if (S[i].sc < .5) continue;
+    for (let n = 0; n < 5; n++) {
+      const k = Math.random() < .55 ? RI(4, K - 5) : RI(1, K - 2), j = i * K + k, nv = new V3(NA.getX(j), NA.getY(j), NA.getZ(j)), py = ys[j];
+      const p = new V3(PA.getX(j), PA.getY(j), PA.getZ(j)).addScaledVector(nv, R(-.02, .05)).add(new V3(R(-.04, .04), R(-.03, .03), R(-.04, .04)));
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(R(0, 6.28), R(0, 6.28), R(0, 6.28)));
+      HEDGE.push({ p, q, s: R(.2, .32), col: new THREE.Color(pick(HC)).multiplyScalar(lerp(.62, 1.05, py) * R(.88, 1.1)), out: nv.clone().add(new V3(0, .25, 0)).normalize() });
+    }
+  }
+  addGeo('hedge', g, '#ffffff', null, true); g.dispose();
+  // color por vértice: base oscura (sombra propia del seto), lomo más claro, manchas de luz
+  const gg = BUCK.get('hedge').at(-1), GP = gg.attributes.position, GC = gg.attributes.color, lo = new THREE.Color('#34501f'), hi = new THREE.Color('#7cab48'), cc = new THREE.Color();
+  for (let i = 0; i < GP.count; i++) { const x = GP.getX(i), y = GP.getY(i) - .17, z = GP.getZ(i), t = clamp(y / h, 0, 1.1), m = NZ.fbm(x * .9 + 31, z * .9 + y, 256, 3); cc.copy(lo).lerp(hi, clamp(Math.pow(t, 1.4) * .85 + (m - .5) * .5, 0, 1)); GC.setXYZ(i, cc.r, cc.g, cc.b); }
+}
+// G014: araucaria (A. angustifolia, pz_c3/pz_m1/pz_r1). Fuste recto y grueso (~0,75 m en la base), pardo grisáceo, pelado hasta ~3/5 de la
+// altura; arriba verticilos de ramas finas, largas y peladas que salen casi horizontales y se curvan hacia arriba (candelabro). El follaje va
+// SOLO en las puntas: una borla redonda por rama y otras más chicas en las ramitas del último tercio, muchas pardo-rojizas (secas).
+// La silueta es rala: entre rama y rama se ve el cielo.
 const NEEDLE = [];
 function needleTex() {
   if (T.needle) return T.needle;
@@ -78,40 +142,54 @@ function needleTex() {
   }
   T.needle = tex(c); T.needle.wrapS = T.needle.wrapT = THREE.ClampToEdgeWrapping; return T.needle;
 }
-// forra el tramo a→b con un tubo de aguja de radio r (r1 en la punta)
-function needleTube(a, b, r, r1, cols, center) {
-  const d = new V3().subVectors(b, a), L = d.length(); if (L < .05) return; d.normalize();
-  const q0 = new THREE.Quaternion().setFromUnitVectors(UP, d), n = Math.max(1, Math.round(L / .55));
-  for (let i = 0; i < n; i++) {
-    const t = (i + .5) / n, p = a.clone().lerp(b, t), w = lerp(r, r1, t) * 2, rot = R(0, 1.05);
-    const out = new V3().subVectors(p, center).setY(0).normalize().add(new V3(0, .45, 0)).normalize(), hgt = clamp((p.y - center.y) / 6 + .75, .55, 1.05);
-    for (let k = 0; k < 3; k++) {
-      const q = q0.clone().multiply(new THREE.Quaternion().setFromAxisAngle(UP, rot + k * 1.047));
-      NEEDLE.push({ p: p.clone().addScaledVector(d, R(-.05, .05)), q, sx: w * R(.9, 1.1), sy: L / n * 1.35, col: new THREE.Color(pick(cols)).multiplyScalar(hgt * R(.88, 1.1)), out });
-    }
+// borla de la punta de una rama: estrella de tarjetas de escobilla que salen del punto p hacia arriba y hacia afuera (dir), radio r
+const ARAU_V = ['#2f4a26', '#3a5630', '#2a4222', '#435f36'], ARAU_P = ['#6a4128', '#7a4e2e', '#5a3c24', '#835c36', '#523f28'];
+function tuft(p, dir, r, dry) {
+  const n = Math.max(6, Math.round(r * 30)), axis = dir.clone().multiplyScalar(.55).add(new V3(0, .85, 0)).normalize(), out = dir.clone().setY(0).normalize().add(new V3(0, .55, 0)).normalize();
+  for (let k = 0; k < n; k++) {
+    // dirección dentro de un cono ancho alrededor del eje (las borlas son copas abiertas, no pelotas)
+    const d = new V3(R(-1, 1), R(-.6, 1), R(-1, 1)).normalize().multiplyScalar(1.25).add(axis).normalize();
+    const q = new THREE.Quaternion().setFromUnitVectors(UP, d).multiply(new THREE.Quaternion().setFromAxisAngle(UP, R(0, 3.14)));
+    const pal = dry ? (Math.random() < .8 ? ARAU_P : ARAU_V) : (Math.random() < .15 ? ARAU_P : ARAU_V);
+    NEEDLE.push({ p: p.clone().addScaledVector(d, r * .42), q, sx: r * R(.38, .52), sy: r * R(.85, 1.05), col: new THREE.Color(pick(pal)).multiplyScalar(R(.85, 1.1)), out });
   }
 }
+// corteza propia de la araucaria: pardo grisácea clara con escamas en anillos y grietas oscuras (M.bark es muy oscura para esto, ver LEARNINGS)
+function arauBarkMat() {
+  if (M.arauBark) return;
+  const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 10, y / 256 * 3, 10, 4), ring = Math.abs(Math.sin(y / 256 * Math.PI * 14 + n * 4)), f = Math.random() * 14, k = clamp((ring - .86) * 5, 0, 1) * 55 + clamp((.36 - n) * 3, 0, 1) * 45; return [168 + n * 30 - k + f, 152 + n * 26 - k + f, 136 + n * 22 - k * .9 + f]; });
+  M.arauBark = std({ map: tex(c), normalMap: nrm(c, 2.2), vertexColors: true, roughness: .92 }); UVS.arauBark = 1 / 1.2;
+}
 function tAraucaria(x, z, sc = 1) {
-  const h = R(16, 18) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2c4524', '#34502a', '#273e20', '#3b5730', '#30482a'], BK = '#6a5e52';
-  between('bark', base, top, .42 * sc, .14 * sc, BK, 12);
+  arauBarkMat();
+  const h = R(16, 18) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), BK = '#e6dccd', BR = '#a89884';
+  const onAxis = y => new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h));
+  between('arauBark', base, onAxis(h * .5), .4 * sc, .3 * sc, BK, 14); between('arauBark', onAxis(h * .5), top, .3 * sc, .12 * sc, BK, 12);
+  cyl('arauBark', x, .17, z, .5 * sc, .58 * sc, .35, 14, BK); // cuello de la raíz
   // muñones de ramas viejas en el fuste (pz_m1: se ve pelado pero no liso)
-  for (let k = 0; k < 7; k++) { const y = R(.35, .62) * h, a = R(0, 6.28), at = new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h)); between('bark', at, at.clone().add(new V3(Math.cos(a) * .45, .12, Math.sin(a) * .45)), .07, .04, BK, 5); }
-  const center = new V3(top.x, h * .82, top.z), W = 7;
+  for (let k = 0; k < 8; k++) { const y = R(.3, .58) * h, a = R(0, 6.28), at = onAxis(y); between('arauBark', at, at.clone().add(new V3(Math.cos(a) * .5, .1, Math.sin(a) * .5)), .06, .035, BR, 5); }
+  const W = 7, P = new V3(), Q = new V3();
+  // rama: curva cuadrática de 'at' a la punta, sale casi horizontal (las de abajo caen un poco) y sube al final; fina y pelada
+  const bez = (a, c, e, t, o) => o.set(0, 0, 0).addScaledVector(a, (1 - t) * (1 - t)).addScaledVector(c, 2 * t * (1 - t)).addScaledVector(e, t * t);
   for (let w = 0; w < W; w++) {
-    const t = w / (W - 1), y = lerp(h * .64, h * .97, t), L = lerp(5.4, 1.5, t * t) * sc, n = RI(4, 6), a0 = R(0, 6.28), at = new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h));
+    const t = w / (W - 1), y = lerp(h * .6, h * .96, t), L = lerp(5.2, 1.6, Math.pow(t, 1.4)) * sc, n = RI(4, 6), a0 = R(0, 6.28), at = onAxis(y);
     for (let k = 0; k < n; k++) {
-      const a = a0 + k * 6.283 / n + R(-.25, .25), ca = Math.cos(a), sa = Math.sin(a), droop = (1 - t) * .25;
-      // rama: sale casi horizontal (las de abajo apenas caen), codo y punta que sube
-      const p1 = new V3(at.x + ca * L * .45, y - L * droop * .3, at.z + sa * L * .45), p2 = new V3(at.x + ca * L * .82, y + L * .02, at.z + sa * L * .82), p3 = new V3(at.x + ca * L, y + L * (.22 + t * .25), at.z + sa * L);
-      between('bark', at, p1, .1 * sc, .07 * sc, BK, 5); between('bark', p1, p2, .07 * sc, .05 * sc, BK, 5); between('bark', p2, p3, .05 * sc, .03 * sc, BK, 4);
-      const tr = (.34 + (1 - t) * .12) * sc;
-      needleTube(at.clone().lerp(p1, .35), p1, tr * .7, tr * .85, C, center); needleTube(p1, p2, tr * .85, tr, C, center); needleTube(p2, p3, tr, tr * 1.15, C, center);
-      needleTube(p3, p3.clone().add(new V3(ca * .15, .55 * sc, sa * .15)), tr * 1.2, tr * .7, C, center); // penacho final más gordo
-      // ramitas laterales cortas, también forradas
-      for (const [p, f] of [[p1, .55], [p2, .4]]) for (const s of [-1, 1]) { if (Math.random() < .3) continue; const e = p.clone().add(new V3((ca * .4 - sa * s) * L * f * .5, L * .12, (sa * .4 + ca * s) * L * f * .5)); between('bark', p, e, .035, .02, BK, 4); needleTube(p, e, tr * .7, tr * .9, C, center); }
+      const a = a0 + k * 6.283 / n + R(-.3, .3), hz = new V3(Math.cos(a), 0, Math.sin(a)), droop = (1 - t) * R(.12, .22), up = R(.28, .42) + t * .2;
+      const ctl = at.clone().addScaledVector(hz, L * .62).add(new V3(0, -L * droop, 0)), tip = at.clone().addScaledVector(hz, L).add(new V3(0, L * up, 0));
+      const dry = Math.random() < (t < .4 ? .55 : .35), r0 = (.085 - t * .03) * sc, S = 6;
+      for (let s = 0; s < S; s++) { bez(at, ctl, tip, s / S, P); bez(at, ctl, tip, (s + 1) / S, Q); between('arauBark', P.clone(), Q.clone(), lerp(r0, .022, s / S), lerp(r0, .022, (s + 1) / S), BR, 5); }
+      // ramitas del último tercio, cada una con su borla chica
+      for (const tt of [.62, .76, .88]) for (const sd of [-1, 1]) {
+        if (Math.random() < .4) continue;
+        bez(at, ctl, tip, tt, P); const side = new V3(-hz.z * sd, 0, hz.x * sd), e = P.clone().addScaledVector(side, R(.5, 1.1) * sc).addScaledVector(hz, R(.1, .4) * sc).add(new V3(0, R(.25, .6) * sc, 0));
+        between('arauBark', P.clone(), e, .022, .012, BR, 4); tuft(e, side.clone().add(hz).normalize(), R(.3, .42) * sc, dry && Math.random() < .8);
+      }
+      tuft(tip, hz, R(.55, .72) * sc, dry);
     }
   }
-  needleTube(new V3(top.x, top.y - 1.6, top.z), new V3(top.x, top.y + .5, top.z), .5 * sc, .3 * sc, C, center);
+  // brote de la cima: tres o cuatro ramas cortas y una borla
+  for (let k = 0; k < 4; k++) { const a = R(0, 6.28), hz = new V3(Math.cos(a), 0, Math.sin(a)), e = top.clone().addScaledVector(hz, R(.5, .9)).add(new V3(0, R(.3, .6), 0)); between('arauBark', top, e, .05, .025, BR, 4); tuft(e, hz, R(.45, .55) * sc, Math.random() < .3); }
+  tuft(top.clone().add(new V3(0, .2, 0)), new V3(0, 1, 0), .55 * sc, false);
   TRUNKS.push({ x, z, r: .6 * sc });
 }
 // G014: árbol de copa oscura y densa, redondeada (pz_m1, detrás del banco del sendero norte). Especie supuesta: magnolia (Magnolia grandiflora)
@@ -119,7 +197,7 @@ function tCopaOscura(x, z, sc = 1) {
   const h = R(2, 2.6) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2a4620', '#31512a', '#253d1c', '#3a5a2c', '#2f4a24'];
   between('bark', base, top, .3 * sc, .26 * sc, '#6b6156', 9);
   const crown = new V3(top.x, top.y + 4.2 * sc, top.z), cr = 4.8 * sc;
-  for (let k = 0; k < 5; k++) { const a = k * 1.256 + R(-.3, .3), e = new V3(top.x + Math.cos(a) * 2 * sc, top.y + R(2.6, 4) * sc, top.z + Math.sin(a) * 2 * sc); between('bark', top, e, .16 * sc, .07 * sc, '#625849', 6); cluster(e, R(2.4, 2.9) * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .8); }
+  for (let k = 0; k < 5; k++) { const a = k * 1.256 + R(-.3, .3), e = new V3(top.x + Math.cos(a) * 2 * sc, top.y + R(2.6, 4) * sc, top.z + Math.sin(a) * 2 * sc); between('bark', top, e, .16 * sc, .07 * sc, '#625849', 6); cluster(e, R(2.4, 2.9) * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .8, { from: e, key: 'bark', col: '#625849', r: .05 * sc }); }
   cluster(new V3(crown.x, crown.y + 1.6 * sc, crown.z), 2.8 * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .7);
   cluster(new V3(crown.x, crown.y - 1.2 * sc, crown.z), 3.6 * sc, 26, C, crown, cr, [1.2 * sc, 1.8 * sc], .45);
   TRUNKS.push({ x, z, r: .45 * sc });
@@ -156,30 +234,51 @@ function buildTrees(root) {
   // G030: los árboles de vereda son plátanos (feb_c1, feb_c3, mad_-24, con_36 de ago 2024 sin hojas; sar_12 de feb 2017 con hojas): corteza crema
   // moteada (platBark, la misma de la plaza), fuste de ~3 m podado alto y copa que llega a 10-12 m. Se dejan con hojas, como la plaza (fotos de verano).
   // Cazuela cuadrada de tierra con cordón de hormigón (mad_-24)
-  const streetPlat = (x, z) => { tPlatano(x, z, R(.72, .86), .58); plane('soil', x, .158, z, .95, .95, '#ffffff'); for (const [dx, dz, w, d] of [[0, .5, 1.08, .08], [0, -.5, 1.08, .08], [.5, 0, .08, 1.08], [-.5, 0, .08, 1.08]]) box('concrete', x + dx, .15, z + dz, w, .06, d, '#c9c3b8'); };
+  const streetPlat = (x, z, sc = R(.72, .86), tk = .58) => { tPlatano(x, z, sc, tk); plane('soil', x, .158, z, .95, .95, '#ffffff'); for (const [dx, dz, w, d] of [[0, .5, 1.08, .08], [0, -.5, 1.08, .08], [.5, 0, .08, 1.08], [-.5, 0, .08, 1.08]]) box('concrete', x + dx, .15, z + dz, w, .06, d, '#c9c3b8'); };
   for (let x = -40; x <= 40; x += 8.5) { if (x > -15 && x < 12) continue; const z = -(RO + .9); if (okStreetTree(x, z)) streetPlat(x, z); }
   for (const s of [-1, 1]) for (let t = -38; t <= 38; t += 11) { if (s === 1 && t > -43 && t < -10) continue; const x = s * (RO + .9); if (okStreetTree(x, t)) streetPlat(x, t); }
   for (let t = -38; t <= 38; t += 11) { const z = RO + .9; if (okStreetTree(t + 3, z)) streetPlat(t + 3, z); }
-  // G030: fila de plátanos de Madero al sur de Constitución, en las dos veredas (con_36); cada ~9 m desde pasada la esquina
-  for (const x of [RE - .9, RO + .9]) for (let z = -62; z >= -120; z -= R(8.5, 9.5)) if (!occupied(x, z)) streetPlat(x + R(-.15, .15), z);
+  // G030: frente a la Municipalidad la grilla de arriba se saltea, pero hay dos plátanos en cazuela junto al cordón (mad_-24: el tronco queda
+  // ~1,1 m a la izquierda del eje de la cámara a 5,8 m, z ≈ -21; mad_-36: z ≈ -33). Se plantan por evidencia, sin el chequeo de 'occupied'
+  for (const z of [-21.1, -33]) streetPlat(RO + .9, z);
+  // G030: fila de plátanos de Madero al sur de Constitución, en las dos veredas (con_36); cada ~9 m desde pasada la esquina.
+  // En con_36 superan el 3er piso y las copas casi se tocan sobre la calle: más grandes y de tronco más grueso que el resto de las veredas
+  for (const x of [RE - .9, RO + .9]) for (let z = -62; z >= -120; z -= R(8.5, 9.5)) if (!occupied(x, z)) streetPlat(x + R(-.15, .15), z, R(1.05, 1.2), .72);
   flush(root);
-  const geo = new THREE.PlaneGeometry(1, 1), outArr = new Float32Array(FOL.length * 3);
-  const mat = std({ map: T.leaf, alphaTest: .42, side: THREE.DoubleSide, roughness: .82 });
-  mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute vec3 aOut;\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(aOut);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;'); };
-  windPatch(mat, 'leaf');
-  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: T.leaf, alphaTest: .42 }); windPatch(depth, 'leaf');
-  const im = new THREE.InstancedMesh(geo, mat, FOL.length), mtx = new THREE.Matrix4(), inv = new THREE.Quaternion();
-  FOL.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.s, f.s, f.s)); im.setMatrixAt(i, mtx); im.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); outArr.set([lo.x, lo.y, lo.z], i * 3); });
+  foliageIM(root, FOL, T.leaf, true);
+  // G014: tubos de aguja de las araucarias: una instancia aparte con textura de escobilla (cartas alargadas a lo largo de la rama)
+  foliageIM(root, NEEDLE, needleTex(), true);
+  // G043: tarjetas de hoja de los setos (quietos: sin viento)
+  foliageIM(root, HEDGE, T.leaf, false);
+}
+// tarjetas de follaje instanciadas: la normal de cada tarjeta es la de la copa (aOut), así la copa se ilumina como un volumen
+// G044: borde de las tarjetas sin serrucho. (1) El alfa se compensa por nivel de mip (si no, de lejos el promedio baja del corte y las
+// copas se deshilachan en píxeles sueltos); (2) se afila a un ancho de 1 px con fwidth; (3) con MSAA (Alta/Ultra) va alpha-to-coverage, que
+// convierte ese borde en cobertura parcial; sin MSAA (Media) el corte queda en .5 del alfa afilado (= el alphaTest de antes, .42).
+// three 0.160 fuerza alfa 1 en materiales opacos (OPAQUE), así que el alfa se escribe a mano en la salida.
+const FOL_CUT = { value: .5 };
+function foliageIM(root, list, map, wind) {
+  if (!list.length) return null;
+  const mat = std({ map, side: THREE.DoubleSide, roughness: .9 });
+  // la normal de la copa se inclina hacia la cámara: vista desde abajo (rasante) el Fresnel del cielo las ponía casi blancas
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uCut = FOL_CUT;
+    sh.vertexShader = 'attribute vec3 aOut;\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(aOut);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif');
+    sh.fragmentShader = 'uniform float uCut;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\nvec3 normal = normalize( normalize( vNormal ) + vec3( 0.0, 0.0, 0.9 ) );\nvec3 nonPerturbedNormal = normal;')
+      .replace('#include <alphatest_fragment>', `{ vec2 tsz = vec2( textureSize( map, 0 ) ), ddx = dFdx( vMapUv * tsz ), ddy = dFdy( vMapUv * tsz );
+  float mip = max( 0.0, 0.5 * log2( max( dot( ddx, ddx ), dot( ddy, ddy ) ) ) ), a = diffuseColor.a * ( 1.0 + mip * 0.25 );
+  a = clamp( ( a - 0.42 ) / max( fwidth( a ), 1e-4 ) + 0.5, 0.0, 1.0 ); if ( a < uCut ) discard; diffuseColor.a = a; }`)
+      .replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, uCut > 0.25 ? 1.0 : diffuseColor.a );');
+  };
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .42 });
+  if (wind) { windPatch(mat, 'leaf'); windPatch(depth, 'leaf'); }
+  const geo = new THREE.PlaneGeometry(1, 1), outArr = new Float32Array(list.length * 3), im = new THREE.InstancedMesh(geo, mat, list.length), mtx = new THREE.Matrix4(), inv = new THREE.Quaternion();
+  list.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.sx ?? f.s, f.sy ?? f.s, f.sx ? 1 : f.s)); im.setMatrixAt(i, mtx); im.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); outArr.set([lo.x, lo.y, lo.z], i * 3); });
   geo.setAttribute('aOut', new THREE.InstancedBufferAttribute(outArr, 3));
   im.castShadow = true; im.receiveShadow = true; im.customDepthMaterial = depth; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; root.add(im);
-  // G014: tubos de aguja de las araucarias: una instancia aparte con textura de escobilla (cartas alargadas a lo largo de la rama)
-  if (NEEDLE.length) {
-    const nt = needleTex(), nm = mat.clone(); nm.map = nt; nm.onBeforeCompile = mat.onBeforeCompile;
-    const nd = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: nt, alphaTest: .42 }); windPatch(nd, 'leaf');
-    const ng = new THREE.PlaneGeometry(1, 1), na = new Float32Array(NEEDLE.length * 3), ni = new THREE.InstancedMesh(ng, nm, NEEDLE.length);
-    NEEDLE.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.sx, f.sy, 1)); ni.setMatrixAt(i, mtx); ni.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); na.set([lo.x, lo.y, lo.z], i * 3); });
-    ng.setAttribute('aOut', new THREE.InstancedBufferAttribute(na, 3)); ni.castShadow = ni.receiveShadow = true; ni.customDepthMaterial = nd; root.add(ni);
-  }
+  // alpha-to-coverage solo si el destino tiene MSAA (la calidad lo cambia en caliente): es estado de GL, no recompila
+  im.onBeforeRender = r => { const rt = r.getRenderTarget(), a2c = !!(rt && rt.samples > 0); mat.alphaToCoverage = a2c; FOL_CUT.value = a2c ? .02 : .5; };
+  return im;
 }
 let GRASS = null;
 function buildGrass(root) {
