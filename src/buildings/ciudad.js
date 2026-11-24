@@ -43,7 +43,10 @@ function buildCity(root) {
   }
   flush(root);
   // luminarias de calle
-  for (const t of [-34, -12, 12, 34]) { streetLamp(t, -(RO + .6), 0, 1); streetLamp(t, RO + .6, 0, -1); streetLamp(RO + .6, t, -1, 0); streetLamp(-(RO + .6), t, 1, 0); }
+  // G047: frente a la Municipalidad no hay columna alta (mad_-36): ahí van los faroles de vereda
+  for (const t of [-34, -12, 12, 34]) { streetLamp(t, -(RO + .6), 0, 1); streetLamp(t, RO + .6, 0, -1); if (t !== -34) streetLamp(RO + .6, t, -1, 0); streetLamp(-(RO + .6), t, 1, 0); }
+  const mu = OSMB.find(b => b.t.amenity === 'townhall'), mz = mu ? (mu.z0 + mu.z1) / 2 : -26.6;
+  for (const dz of [-8.2, -3.4, 3.4, 8.2]) farolVereda(RO + .45, mz + dz);
   flush(root);
 }
 function fillFrontInPoly(b, len, opt) {
@@ -76,6 +79,7 @@ function placeSigns(root) {
   const seen = new Set(), PLACED = [];
   for (const poi of list) {
     const key = poi.n.toLowerCase(); if (seen.has(key)) continue; seen.add(key);
+    if (XSIGNS.some(x => x.text.toUpperCase() === signText(poi))) continue; // G034: ya tiene cartel propio en la fachada (p. ej. Farmacia Traynor): no se duplica
     const pv = new V3(), cands = [];
     for (const f of FACADES) { pv.set(poi.p[0], 0, poi.p[1]).applyMatrix4(f.inv); if (pv.x < f.x0 - 6 || pv.x > f.x1 + 6 || pv.z > 10 || pv.z < -18) continue; const outside = Math.max(0, f.x0 - pv.x, pv.x - f.x1); cands.push({ f, x: pv.x, sc: Math.abs(pv.z) + outside * 1.5 + (f.shop ? 0 : 3) }); }
     cands.sort((a, b) => a.sc - b.sc);
@@ -112,3 +116,13 @@ function placeSigns(root) {
   SIGN_LIST = PLACED.map(s => s.poi.n);
 }
 let SIGN_LIST = [];
+// G047 (mad_-24, mad_-36): farol de vereda sobre el cordón, frente a la Municipalidad. Columna fina gris oscuro con base
+// y collarín, y cabeza tipo farol: copa de vidrio que se abre hacia arriba, aro superior oscuro y remate. Alto ~4 m
+// (medido con la base y el tope contra el horizonte de la cámara de Street View, ~2,5 m). Todo en los baldes metal/lamp.
+function farolVereda(x, z, col = '#596163') {
+  cyl('metal', x, .15, z, .085, .12, .5, 10, col); cyl('metal', x, .65, z, .07, .085, .1, 10, col);
+  cyl('metal', x, .75, z, .045, .055, 2.6, 8, col); cyl('metal', x, 3.35, z, .08, .05, .12, 10, col);
+  cyl('metal', x, 3.47, z, .05, .05, .06, 8, col); cyl('lamp', x, 3.53, z, .24, .07, .46, 12, '#ffffff', true);
+  cyl('metal', x, 3.55, z, .035, .06, .2, 8, '#2c3133'); // portalámparas visto a través del vidrio
+  cyl('metal', x, 3.99, z, .26, .26, .05, 14, col, true); cyl('metal', x, 4.04, z, .03, .26, .03, 14, col); cyl('metal', x, 4.07, z, 0, .03, .14, 6, col);
+}

@@ -53,13 +53,26 @@ function persiana(cx, w, yTop, f, z = .13, col = '#9ea29f') {
   box('metal', cx, yTop - hh - .02, z + .02, w, .07, .06, '#5d615f'); // zócalo de la persiana
   if (f > .9) for (const s of [-1, 1]) box('metal', cx + s * w * .3, .12, z + .06, .08, .05, .05, '#3c3f3e'); // candados/manijas
 }
+// G039: lona continua en una sola malla por paño: nace en el caño de enrollado, cae con una panza leve entre el caño y la barra,
+// dobla sobre la barra de carga y sigue en el faldón sin corte. Ondulado suave a lo largo (pliegues) que se apaga en los bordes
+// y faldón con el canto inferior festoneado apenas. Normales suaves para que la curvatura se lea con la luz.
+function lonaGeo(w, yTop, proj, ye, caida, ph = 0) {
+  const nx = Math.max(4, Math.round(w / .11)), prof = [], NS = 7;
+  for (let i = 0; i <= NS; i++) { const t = i / NS; prof.push([yTop - (yTop - ye) * t - .07 * Math.sin(Math.PI * t), .03 + (proj - .03) * t, Math.sin(Math.PI * t)]); } // pendiente con panza
+  for (let i = 1; i <= 3; i++) { const a = i / 3 * Math.PI / 2; prof.push([ye + .035 - .035 * Math.sin(a) - .005, proj + .035 * Math.sin(a), 0]); } // vuelta sobre la barra
+  for (let i = 1; i <= 3; i++) { const t = i / 3; prof.push([ye - caida * t, proj + .035 + .012 * t, -t]); } // faldón
+  const P = [], I = [], nr = prof.length;
+  for (let j = 0; j <= nx; j++) { const u = j / nx, x = -w / 2 + w * u, wav = Math.sin(u * nx * Math.PI / 2 + ph), edge = Math.sin(Math.PI * u) ** .3;
+    for (const [y, z, k] of prof) { const yy = k > 0 ? y + .016 * wav * k * edge : k < 0 ? y + (k <= -1 ? .022 * Math.abs(Math.sin(u * nx * Math.PI / 4)) : 0) : y; P.push(x, yy, z + (k < 0 ? .01 * wav * -k : 0)); } }
+  for (let j = 0; j < nx; j++) for (let i = 0; i < nr - 1; i++) { const a = j * nr + i, b = a + nr; I.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
 function toldo(x0, w, yTop, col, proj = 1.15, caida = .28) {
-  const cs = Array.isArray(col) ? col : [col], n = cs.length > 1 ? Math.max(3, Math.round(w / .42)) : 1, a = .36, L = proj / Math.cos(a), ye = yTop - L * Math.sin(a);
+  const cs = Array.isArray(col) ? col : [col], n = cs.length > 1 ? Math.max(3, Math.round(w / .42)) : 1, a = .36, ye = yTop - proj * Math.tan(a);
   for (let k = 0; k < n; k++) { const c = cs[k % cs.length], sw = w / n, x = x0 + (k + .5) * sw;
-    box('cloth', x, yTop - L * Math.sin(a) / 2 - .02, proj / 2 + .03, sw, .04, L, c, -a);
-    box('cloth', x, ye - caida, proj + .05, sw, caida, .025, c); } // faldón
+    const g = lonaGeo(sw, yTop, proj, ye, caida, k * 1.3); _m.makeTranslation(x, 0, 0); addGeo('cloth', g, c, _m); g.dispose(); }
   box('metal', x0 + w / 2, yTop - .05, .06, w + .04, .09, .09, '#3b3e3d'); // caño de enrollado
-  box('metal', x0 + w / 2, ye - .03, proj + .03, w, .05, .05, '#3b3e3d'); // barra de carga
+  box('metal', x0 + w / 2, ye - .02, proj, w, .05, .05, '#3b3e3d'); // barra de carga (queda envuelta por la lona)
   for (const x of [x0 + .15, x0 + w - .15]) between('metal', new V3(x, yTop - .8, .03), new V3(x, ye, proj), .016, .016, '#3b3e3d', 5); // brazos
 }
 function moldura(key, cx, y, w, col, z = 0, s = 1) {

@@ -8,6 +8,13 @@ function buildMadero() {
     box('stucco', cx, 4.05, .12, w + .1, .25, .35, '#d6cfc0');
     for (let k = 0; k < 5; k++) { const ax = x0 + 2.6 + k * 4.5; arch('dark', ax, .55, .13, 3.6, 3.45, .02, '#1b1817'); if (k > 0 && k !== 2) addWindow(ax, .55 + 1.25, .14, 2.4, 2.5, 0, 300 + k); }
     arch('paint', x0 + 11.6, .55, .15, 3.3, 3.25, .02, '#2f5d9a'); // vinilo de ruleta
+    // G034 (mad_-24): en el primer arco, junto a la Municipalidad, puerta blanca de dos hojas con tableros vidriados y banderola
+    { const ax = x0 + 2.6, K = '#f1efe9', dw = 1.9, dh = 2.95, z = .27;
+      box('paint', ax, 0, z, dw + .24, .1, .06, K); for (const s of [-1, 1]) box('paint', ax + s * (dw / 2 + .06), 0, z, .12, dh + .1, .06, K); box('paint', ax, dh, z, dw + .24, .12, .06, K); // marco
+      for (const s of [-1, 1]) { const hx = ax + s * dw / 4; box('paint', hx, .02, z - .01, dw / 2 - .02, dh - .04, .05, K);
+        box('dark', hx, 1.05, z + .02, dw / 2 - .3, 1.7, .01, '#2a2f33'); box('paint', hx, 1.85, z + .025, dw / 2 - .3, .05, .01, K); box('paint', hx, .25, z + .02, dw / 2 - .3, .6, .015, '#e6e3dc'); } // tableros: vidrio arriba, ciego abajo
+      box('metal', ax - .08, 1.15, z + .05, .03, .22, .03, '#b8a66a'); box('metal', ax + .08, 1.15, z + .05, .03, .22, .03, '#b8a66a'); // manijas
+      box('paint', ax, dh + .12, z - .02, 3.6, .07, .05, K); const sw = 1.8 - dw / 2 - .12; for (const s of [-1, 1]) box('stucco', ax + s * (1.8 - sw / 2), .55, .16, sw, dh + .12 - .55, .03, '#efece5'); } // derrames blancos a los lados de la puerta // travesaño bajo la banderola (el arco oscuro hace de vidrio)
     for (let k = 0; k < 3; k++) box('metal', x0 + 4 + k * 6, H, -4 - k * 3, 1.4, 1.0, .9, '#cfd2d0'); // equipos de aire
     box('metal', x0 + 8, 5.51, .2, 11.1, 1.98, .22, '#d8d6d0'); xsign('Bingo King', '#eeece7', '#c42029', x0 + 8, 6.5, 11, 1.9, .32); // caja de luz con canto
     regF(x0, x0 + w); worldRect(x0, -28, x0 + w, .2); }

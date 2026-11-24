@@ -34,10 +34,16 @@ function buildMuni(root) {
   box('polished', 0, 0, 3.6, 7.0, .03, 3.2, '#a9a397');
   arch('stucco', 0, 0, 2.06, 4.0, 5.5, .06, C.trim); arch('dark', 0, 0, 2.08, 3.4, 5.2, .02, '#1a1714'); arch('wood', 0, 0, 2.1, 2.8, 4.8, .02, '#4a2f1d');
   for (const x of [-4.9, 4.9]) archWin(x, 2.0);
-  for (const x of [-3.2, 0, 3.2]) { box('stucco', x, 8.4, 2.02, 1.7, 3.6, .1, C.trim); box('glassLit', x, 8.6, 2.08, 1.2, 3.2, .04, C.win); box('stucco', x, 12.15, 2.05, 2.1, .25, .4, C.trim); }
+  // G034 (mad_-24): carpintería blanca de las ventanas del primer piso: marco, dos hojas con parteluz, banderola y dos travesaños
+  // por hoja (tres vidrios). El marco escala x por ≈0,6: los anchos en x van compensados.
+  const carp = (x, y0, z, w, h) => { const K = '#eeece6', bx = .11, by = .065;
+    for (const s of [-1, 1]) box('paint', x + s * (w / 2 - bx / 2), y0, z, bx, h, .05, K); box('paint', x, y0, z, w, by, .05, K); box('paint', x, y0 + h - by, z, w, by, .05, K);
+    box('paint', x, y0, z + .01, bx * .8, h * .8, .05, K); const yb = y0 + h * .8; box('paint', x, yb, z, w, by, .05, K);
+    for (const f of [1 / 3, 2 / 3]) box('paint', x, y0 + h * .8 * f, z, w, by * .6, .04, K); };
+  for (const x of [-3.2, 0, 3.2]) { box('stucco', x, 8.4, 2.02, 1.7, 3.6, .1, C.trim); box('glassLit', x, 8.6, 2.08, 1.2, 3.2, .04, C.win); carp(x, 8.6, 2.12, 1.2, 3.2); box('stucco', x, 12.15, 2.05, 2.1, .25, .4, C.trim); }
   for (const x of [-19.5, -15.5, -11.5, 11.5, 15.5, 19.5]) {
     archWin(x, .02);
-    box('stucco', x, 8.0, .05, 1.9, 3.7, .2, C.trim); box('glassLit', x, 8.2, .16, 1.35, 3.2, .05, C.win); box('stucco', x, 11.9, .12, 2.3, .26, .45, C.trim);
+    box('stucco', x, 8.0, .05, 1.9, 3.7, .2, C.trim); box('glassLit', x, 8.2, .16, 1.35, 3.2, .05, C.win); carp(x, 8.2, .21, 1.35, 3.2); box('stucco', x, 11.9, .12, 2.3, .26, .45, C.trim);
     for (const s of [-1, 1]) box('paint', x + s * 1.55, 8.15, .2, 1.1, 3.25, .05, '#ecebe6'); // persianas abiertas contra la pared
     for (let b = -1.25; b <= 1.26; b += .36) { box('stucco', x + b, 7.89, .95, .2, .14, .2, C.trim); cyl('stucco', x + b, 8.03, .95, .07, .11, .48, 8, C.trim); }
   }

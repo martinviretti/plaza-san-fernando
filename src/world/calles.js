@@ -29,9 +29,12 @@ function buildGround(root) {
   for (const sp of SPOTS) { plane('marking', sp.x - 3, .157, sp.z, .1, 2.1, '#e8e3d8'); plane('marking', sp.x + 3, .157, sp.z, .1, 2.1, '#e8e3d8'); }
   plane('marking', -1.5, .157, PARKZ - 1.05, 69, .1, '#e8e3d8');
   const crossNear = (x, z) => CROSS.some(c => x > c.zone.x0 - 1.1 && x < c.zone.x1 + 1.1 && z > c.zone.z0 - 1.1 && z < c.zone.z1 + 1.1);
+  // G047 (mad_-24, mad_-36, con_12): bolardos de fundición gris oscuro, cilindro recto de ~0,25 m de diámetro y ~0,7 m de alto con tope en cúpula baja
+  const domo = new THREE.SphereGeometry(.12, 10, 3, 0, Math.PI * 2, 0, Math.PI / 2); domo.scale(1, .45, 1);
   for (let t = -41; t <= 41; t += 2.4) for (const s of [-1, 1]) for (const e of [RE - .2, RO + .2]) for (const [x, z] of [[t, s * e], [s * e, t]]) {
-    if (crossNear(x, z)) continue; cyl('metal', x, .15, z, .065, .08, .78, 8, '#1f2623'); cyl('metal', x, .93, z, .015, .065, .08, 8, '#1f2623');
+    if (crossNear(x, z)) continue; cyl('metal', x, .15, z, .12, .125, .62, 10, '#7f8789', true); _m.makeTranslation(x, .77, z); addGeo('metal', domo, '#7f8789', _m);
   }
+  domo.dispose();
   for (const s of [-1, 1]) for (let t = RO + 6; t < 400; t += 6) {
     plane('marking', s * t, .012, -RC, 3, .12, '#d9d5c8'); plane('marking', s * t, .012, RC, 3, .12, '#d9d5c8');
     plane('marking', -RC, .012, s * t, .12, 3, '#d9d5c8'); plane('marking', RC, .012, s * t, .12, 3, '#d9d5c8');

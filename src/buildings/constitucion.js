@@ -31,10 +31,11 @@ function buildConstitucion() {
   // Gervasio Ipuche: dos plantas con balcón
   { const x0 = 70.8, w = 5.2, cx = x0 + w / 2; box('stucco', cx, 0, -8, w, 8, 16, '#e8e3d8'); shopF(x0 + .2, w - .4, '#1f3448', null, { marco: 'negro', persiana: 0, puerta: 'izq', alero: '#f1eee6' }); fwin(cx, 4.4, 1.4, 2.3, 1); aire(x0 + w - .7, 4.6); ironBal(cx, 4.25, 2.2); regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
   // Farmacia Traynor: esquina con Madero, blanca, planta baja oscura
-  // (Street View ago 2024, con_36): esquina con ochava, dos plantas; faja de vidrio espejado oscuro sobre la ochava y el lado de Madero (sobre Constitución queda el cartel de OSM), con las letras blancas; planta baja gris clara con ventanas enrejadas sobre Madero
+  // (Street View ago 2024, con_36): esquina con ochava, dos plantas; faja de vidrio espejado oscuro sobre la ochava y el lado de Madero (G034: también sobre Constitución, sin cartel: el de OSM duplicaba el propio), con las letras blancas; planta baja gris clara con ventanas enrejadas sobre Madero
   { const x0 = 76, w = 5.52, xe = x0 + w, o = 1.8, H = 7.4, W = '#dcd6cf', PB = '#e4e2dd', V = '#1e2428';
     box('stucco', (x0 + xe - o) / 2, 0, -8, w - o, H, 16, W); box('stucco', xe - o / 2, 0, -8.9, o, H, 14.2, W); box('stucco', xe - o, 0, -o, o * Math.SQRT2, H, o * Math.SQRT2, W, 0, Math.PI / 4);
-    box('stucco', (x0 + xe - o) / 2, 0, .04, w - o, 3.3, .1, PB); shopF(x0 + .3, w - o - .5, '#2b2a26', null, { marco: 'alu', persiana: 0, puerta: 'der', zcol: '#8c8a85', z: .09 });
+    box('stucco', (x0 + xe - o) / 2, 0, .04, w - o, 3.3, .1, PB); shopF(x0 + .3, w - o - .5, null, null, { marco: 'alu', persiana: 0, puerta: 'der', zcol: '#8c8a85', z: .09 });
+    box('glass', (x0 + xe - o) / 2, 3.3, .2, w - o, 1.05, .4, V); // G034 (con_36): la faja espejada sigue sobre Constitución, sin cartel
     box('stucco', (x0 + xe - o) / 2, H - .35, .12, w - o + .1, .35, .35, '#ebe7e1');
     push(xe - o / 2, 0, -o / 2, Math.PI / 4); { const d = o * Math.SQRT2; box('stucco', 0, 0, .04, d, 3.3, .1, PB); box('dark', 0, 0, .1, 1.3, 2.6, .02, '#2b2d2d'); box('glass', 0, 3.3, .2, d, 1.05, .4, V); box('stucco', 0, H - .35, .12, d + .1, .35, .35, '#ebe7e1'); } pop();
     push(xe, 0, -o, Math.PI / 2); // lado de Madero: x local crece alejándose de la plaza
