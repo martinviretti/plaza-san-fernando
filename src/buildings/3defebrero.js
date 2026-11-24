@@ -26,7 +26,12 @@ function build3deFebrero() {
   // 981: base de paneles verde oliva, planta baja retirada sobre columnas y torre con balcones
   { const x0 = 22.4, w = 16.2, cx = x0 + w / 2, OL = '#a9a47e';
     box('stucco', cx, 0, -12, w, 3.4, 20, '#d9d2c2'); // planta baja retirada (fondo)
-    addWindow(x0 + 4.5, 1.6, -2.95, 3, 2.6, 2, 21);
+    // G041: planta baja retirada vidriada (antes, un addWindow escondido detrás del muro y paños ciegos). SUPUESTO, sin foto de este
+    // tramo (x mundo ≈ 2..18): local vidriado, frente del hall detrás de los canteros (paños fijos) y acceso al edificio con portero.
+    vidriera(x0 + .2, 6.0, { h: 2.8, fascia: '#2e3031', fh: .45, marco: 'negro', puerta: 'der', pw: 1.0, seed: 21, z: -2, umbral: true });
+    vidriera(x0 + 6.4, 6.6, { h: 2.8, fascia: null, marco: 'alu', puerta: null, panos: 4, kind: 2, trav: 2.3, zocalo: .2, seed: 22, z: -2, umbral: false });
+    vidriera(x0 + 13.0, 3.0, { h: 2.8, fascia: null, marco: 'alu', puerta: 'der', pw: 1.2, kind: 2, trav: 2.3, zocalo: .2, seed: 23, z: -2 });
+    numero(981, x0 + 14.2, 2.95, '#1d3b6b', '#f3f1ea', -1.97); box('metal', x0 + 14.9, 1.25, -1.96, .16, .24, .04, '#a9adab'); // chapa y portero eléctrico
     for (const xx of [x0 + 2.6, x0 + 6.4, x0 + 10.2, x0 + 13.8]) box('polished', xx, 0, -.6, .8, 3.4, .8, '#e6dccb');
     box('concrete', cx, 0, -1.2, 3.2, .45, 1.4, '#cfc6b4'); box('concrete', cx + 3.4, 0, -1.2, 2.4, .45, 1.4, '#cfc6b4');
     box('stucco', cx, 3.4, -9, w, 4.3, 18, OL);
