@@ -1,0 +1,220 @@
+{
+ "date": "2026-11-24T15:33:13.414Z",
+ "commit": "a692669",
+ "quality": "media",
+ "method": "guardian-rendimiento: Chrome headless con GPU Intel (ANGLE D3D11), rAF real 90 cuadros, calls = máx de 6 cuadros (3 muestras x 2 por la paridad del mapa de sombra)",
+ "loadSec": 31.1,
+ "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007D45) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "memory": {
+  "geometries": 155,
+  "textures": 252,
+  "programs": 106
+ },
+ "budget": {
+  "_nota": "Presupuesto medido con tools/qa/shots.mjs en la notebook de referencia (Intel integrado, calidad Media). Una mejora que lo supere se rechaza o se compensa.",
+  "maxAvgMs": 33,
+  "maxDrawCalls": 900,
+  "maxLoadSec": 70
+ },
+ "perf": {
+  "vp_feb_c1": {
+   "avgMs": 16.4,
+   "p95Ms": 30.9,
+   "calls": 168,
+   "tris": 1094355
+  },
+  "vp_feb_c2": {
+   "avgMs": 16.3,
+   "p95Ms": 29.9,
+   "calls": 157,
+   "tris": 1072029
+  },
+  "vp_feb_c3": {
+   "avgMs": 16.3,
+   "p95Ms": 28.6,
+   "calls": 146,
+   "tris": 1065129
+  },
+  "vp_torre_2": {
+   "avgMs": 16.3,
+   "p95Ms": 31.8,
+   "calls": 167,
+   "tris": 1138364
+  },
+  "vp_con_-24": {
+   "avgMs": 16.5,
+   "p95Ms": 33.9,
+   "calls": 173,
+   "tris": 1135005
+  },
+  "vp_con_0": {
+   "avgMs": 16.3,
+   "p95Ms": 31.7,
+   "calls": 200,
+   "tris": 1189969
+  },
+  "vp_con_12": {
+   "avgMs": 16.3,
+   "p95Ms": 34.1,
+   "calls": 208,
+   "tris": 1181923
+  },
+  "vp_con_24": {
+   "avgMs": 16.3,
+   "p95Ms": 33,
+   "calls": 208,
+   "tris": 1179726
+  },
+  "vp_con_36": {
+   "avgMs": 16.4,
+   "p95Ms": 29.7,
+   "calls": 151,
+   "tris": 1077389
+  },
+  "vp_mad_-24": {
+   "avgMs": 16.4,
+   "p95Ms": 29.8,
+   "calls": 167,
+   "tris": 1117099
+  },
+  "vp_mad_-36": {
+   "avgMs": 16.3,
+   "p95Ms": 29.4,
+   "calls": 171,
+   "tris": 1117227
+  },
+  "vp_mad_12": {
+   "avgMs": 16.3,
+   "p95Ms": 31.2,
+   "calls": 148,
+   "tris": 1091121
+  },
+  "vp_mad_24": {
+   "avgMs": 16.6,
+   "p95Ms": 32,
+   "calls": 164,
+   "tris": 1113358
+  },
+  "vp_mad_36": {
+   "avgMs": 16.3,
+   "p95Ms": 28.5,
+   "calls": 111,
+   "tris": 1012115
+  },
+  "vp_sar_-12": {
+   "avgMs": 16.2,
+   "p95Ms": 32.4,
+   "calls": 154,
+   "tris": 1091083
+  },
+  "vp_sar_-24": {
+   "avgMs": 16.3,
+   "p95Ms": 33.9,
+   "calls": 152,
+   "tris": 1094596
+  },
+  "vp_sar_-36": {
+   "avgMs": 16.4,
+   "p95Ms": 32.3,
+   "calls": 161,
+   "tris": 1092465
+  },
+  "vp_sar_0": {
+   "avgMs": 16.6,
+   "p95Ms": 37.1,
+   "calls": 153,
+   "tris": 1090285
+  },
+  "vp_sar_12": {
+   "avgMs": 16.4,
+   "p95Ms": 35,
+   "calls": 155,
+   "tris": 1080209
+  },
+  "vp_sar_24": {
+   "avgMs": 16.3,
+   "p95Ms": 29.4,
+   "calls": 151,
+   "tris": 1075901
+  },
+  "vp_sar_36": {
+   "avgMs": 16.4,
+   "p95Ms": 28.4,
+   "calls": 134,
+   "tris": 1017561
+  },
+  "vp_pz_c2": {
+   "avgMs": 16.6,
+   "p95Ms": 37.5,
+   "calls": 315,
+   "tris": 1367360
+  },
+  "vp_pz_b1": {
+   "avgMs": 16.5,
+   "p95Ms": 35.4,
+   "calls": 297,
+   "tris": 1266271
+  },
+  "vp_pz_n1": {
+   "avgMs": 16.3,
+   "p95Ms": 35.3,
+   "calls": 219,
+   "tris": 1197934
+  },
+  "vp_pz_f1": {
+   "avgMs": 16.4,
+   "p95Ms": 31.6,
+   "calls": 198,
+   "tris": 1147895
+  },
+  "vp_pz_c3": {
+   "avgMs": 16.4,
+   "p95Ms": 32.6,
+   "calls": 283,
+   "tris": 1346184
+  },
+  "vp_esq_sc": {
+   "avgMs": 16.2,
+   "p95Ms": 33.8,
+   "calls": 124,
+   "tris": 1037555
+  },
+  "vp_pz_m1": {
+   "avgMs": 16.3,
+   "p95Ms": 34.3,
+   "calls": 281,
+   "tris": 1303964
+  },
+  "vp_pz_b3": {
+   "avgMs": 16.5,
+   "p95Ms": 36.6,
+   "calls": 305,
+   "tris": 1372315
+  },
+  "vp_pz_r1": {
+   "avgMs": 16.5,
+   "p95Ms": 35.2,
+   "calls": 276,
+   "tris": 1263897
+  },
+  "vp_mad_0": {
+   "avgMs": 16.5,
+   "p95Ms": 31.4,
+   "calls": 152,
+   "tris": 1097035
+  },
+  "vp_aerea": {
+   "avgMs": 16.6,
+   "p95Ms": 40.9,
+   "calls": 637,
+   "tris": 1947511
+  },
+  "vp_iglesia": {
+   "avgMs": 16.4,
+   "p95Ms": 35.8,
+   "calls": 233,
+   "tris": 1192670
+  }
+ },
+ "errors": []
+}
