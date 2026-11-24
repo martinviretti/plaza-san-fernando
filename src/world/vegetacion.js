@@ -4,11 +4,22 @@
 const FOL = [];
 const COLS = { tipa: ['#6f8f3c', '#7b9a43', '#5f8235', '#86a24a', '#678a3a'], jac: ['#8b72d4', '#9a80e2', '#7b62c4', '#a48be6', '#8569cf', '#5f8a3c'], plat: ['#4e7a31', '#5b8738', '#46702c', '#679340'], palo: ['#4f7a2f', '#5d8a36', '#6b9440'], fres: ['#58842f', '#64903a', '#4b7429'], frisia: ['#c6cf47', '#b9c43d', '#d3d95a', '#aebb3a'], casque: ['#d97aa6', '#c96a97', '#e28bb3', '#6f8f3c', '#5f8235'], shrub: ['#3f6b2c', '#4a7733', '#557f3a'], platano: ['#5f7d32', '#6f8a3a', '#7f9644', '#54722d', '#8a9c4c'] };
 const TRUNKS = [];
-function cluster(c, rad, n, cols, crown, crownR, size, flat = .7) {
-  const tq = new THREE.Quaternion(), te = new THREE.Euler();
+// tw (árboles, G044): {from, key, col, r}. Las tarjetas no se reparten sueltas en toda la esfera (quedaban racimos flotando contra el cielo):
+// se arman 'subs' ramilletes, cada uno en la punta de una ramita que nace de tw.from, y las tarjetas se juntan alrededor de esas puntas
+function cluster(c, rad, n, cols, crown, crownR, size, flat = .7, tw = null) {
+  const tq = new THREE.Quaternion(), te = new THREE.Euler(), subs = [];
+  if (tw) {
+    const ns = Math.max(2, Math.round(n / 5));
+    for (let k = 0; k < ns; k++) {
+      const d = new V3(R(-1, 1), R(-.4, 1), R(-1, 1)).normalize(), s = new V3(c.x + d.x * rad * R(.3, .72), c.y + d.y * rad * flat * R(.3, .72), c.z + d.z * rad * R(.3, .72));
+      const m = tw.from.clone().lerp(s, .5).add(new V3(R(-.15, .15), R(.05, .3), R(-.15, .15))); // ramita con un codo
+      between(tw.key, tw.from, m, tw.r, tw.r * .7, tw.col, 4); between(tw.key, m, s, tw.r * .7, tw.r * .35, tw.col, 3); subs.push(s);
+    }
+  }
   for (let i = 0; i < n; i++) {
     const u = new V3(R(-1, 1), R(-1, 1), R(-1, 1)); if (u.lengthSq() > 1 || u.lengthSq() < .01) { i--; continue; }
-    const p = new V3(c.x + u.x * rad, c.y + u.y * rad * flat, c.z + u.z * rad); te.set(R(-1.3, 1.3), R(0, 6.28), R(-1.3, 1.3)); tq.setFromEuler(te);
+    const o = subs.length ? subs[i % subs.length] : c, rr = subs.length ? rad * .42 : rad;
+    const p = new V3(o.x + u.x * rr, o.y + u.y * rr * flat, o.z + u.z * rr); te.set(R(-1.3, 1.3), R(0, 6.28), R(-1.3, 1.3)); tq.setFromEuler(te);
     const out = new V3().subVectors(p, crown).normalize().multiplyScalar(.75).add(new V3().subVectors(p, c).normalize().multiplyScalar(.55)).add(new V3(0, .35, 0)).normalize();
     const hgt = clamp((p.y - (crown.y - crownR * .7)) / (crownR * 1.4), 0, 1), inner = clamp(p.distanceTo(crown) / crownR, 0, 1), ao = clamp(.42 + hgt * .38 + inner * .32, .38, 1.06);
     FOL.push({ p, q: tq.clone(), s: R(size[0], size[1]), col: new THREE.Color(pick(cols)).multiplyScalar(ao * R(.9, 1.08)), out });
@@ -46,8 +57,8 @@ function tPlatano(x, z, sc = 1, tk = 1) { // tk: grosor relativo de tronco y ram
   }
   const crown = new V3(), all = tips.concat(twigs); all.forEach(t => crown.add(t)); crown.divideScalar(all.length);
   const cr = Math.max(...all.map(t => Math.hypot(t.x - crown.x, t.z - crown.z))) + 2.5 * sc;
-  for (const t of tips) cluster(t.clone().add(new V3(0, .6 * sc, 0)), R(2.4, 3.1) * sc, 16, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .65);
-  for (const t of twigs) cluster(t, R(2, 2.7) * sc, 11, COLS.platano, crown, cr, [1.4 * sc, 2.2 * sc], .62);
+  for (const t of tips) cluster(t.clone().add(new V3(0, .6 * sc, 0)), R(2.4, 3.1) * sc, 16, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .65, { from: t, key: 'platBark', col: tint, r: .055 * sc * tk });
+  for (const t of twigs) cluster(t, R(2, 2.7) * sc, 11, COLS.platano, crown, cr, [1.4 * sc, 2.2 * sc], .62, { from: t, key: 'platBark', col: tint, r: .04 * sc * tk });
   TRUNKS.push({ x, z, r: .55 * sc });
 }
 function frondGeo(top, az, el, L, W, droop) { const H = new V3(Math.cos(az), 0, Math.sin(az)), S = new V3(-Math.sin(az), 0, Math.cos(az)), N = 10, pos = [], uv = []; const P = (t, side) => { const d = L * t, w = W * Math.sin(Math.PI * Math.min(1, t * 1.05 + .04)) * (1 - t * .3) + .02; return new V3().copy(top).addScaledVector(H, d * Math.cos(el)).addScaledVector(UP, d * Math.sin(el) - droop * d * d).addScaledVector(S, side * w / 2).addScaledVector(UP, -Math.abs(side) * w * .2); }; for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N; for (const [sa, sb, va, vb] of [[-1, 0, 0, .5], [0, 1, .5, 1]]) { const a = P(t0, sa), b = P(t1, sa), c = P(t1, sb), d = P(t0, sb); for (const [v, uu, vv] of [[a, t0, va], [b, t1, va], [c, t1, vb], [a, t0, va], [c, t1, vb], [d, t0, vb]]) { pos.push(v.x, v.y, v.z); uv.push(uu, vv); } } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; }
@@ -186,7 +197,7 @@ function tCopaOscura(x, z, sc = 1) {
   const h = R(2, 2.6) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), C = ['#2a4620', '#31512a', '#253d1c', '#3a5a2c', '#2f4a24'];
   between('bark', base, top, .3 * sc, .26 * sc, '#6b6156', 9);
   const crown = new V3(top.x, top.y + 4.2 * sc, top.z), cr = 4.8 * sc;
-  for (let k = 0; k < 5; k++) { const a = k * 1.256 + R(-.3, .3), e = new V3(top.x + Math.cos(a) * 2 * sc, top.y + R(2.6, 4) * sc, top.z + Math.sin(a) * 2 * sc); between('bark', top, e, .16 * sc, .07 * sc, '#625849', 6); cluster(e, R(2.4, 2.9) * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .8); }
+  for (let k = 0; k < 5; k++) { const a = k * 1.256 + R(-.3, .3), e = new V3(top.x + Math.cos(a) * 2 * sc, top.y + R(2.6, 4) * sc, top.z + Math.sin(a) * 2 * sc); between('bark', top, e, .16 * sc, .07 * sc, '#625849', 6); cluster(e, R(2.4, 2.9) * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .8, { from: e, key: 'bark', col: '#625849', r: .05 * sc }); }
   cluster(new V3(crown.x, crown.y + 1.6 * sc, crown.z), 2.8 * sc, 30, C, crown, cr, [1.2 * sc, 1.8 * sc], .7);
   cluster(new V3(crown.x, crown.y - 1.2 * sc, crown.z), 3.6 * sc, 26, C, crown, cr, [1.2 * sc, 1.8 * sc], .45);
   TRUNKS.push({ x, z, r: .45 * sc });
@@ -237,17 +248,32 @@ function buildTrees(root) {
   foliageIM(root, HEDGE, T.leaf, false);
 }
 // tarjetas de follaje instanciadas: la normal de cada tarjeta es la de la copa (aOut), así la copa se ilumina como un volumen
+// G044: borde de las tarjetas sin serrucho. (1) El alfa se compensa por nivel de mip (si no, de lejos el promedio baja del corte y las
+// copas se deshilachan en píxeles sueltos); (2) se afila a un ancho de 1 px con fwidth; (3) con MSAA (Alta/Ultra) va alpha-to-coverage, que
+// convierte ese borde en cobertura parcial; sin MSAA (Media) el corte queda en .5 del alfa afilado (= el alphaTest de antes, .42).
+// three 0.160 fuerza alfa 1 en materiales opacos (OPAQUE), así que el alfa se escribe a mano en la salida.
+const FOL_CUT = { value: .5 };
 function foliageIM(root, list, map, wind) {
   if (!list.length) return null;
-  const mat = std({ map, alphaTest: .42, side: THREE.DoubleSide, roughness: .9 });
+  const mat = std({ map, side: THREE.DoubleSide, roughness: .9 });
   // la normal de la copa se inclina hacia la cámara: vista desde abajo (rasante) el Fresnel del cielo las ponía casi blancas
-  mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute vec3 aOut;\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(aOut);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif'); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\nvec3 normal = normalize( normalize( vNormal ) + vec3( 0.0, 0.0, 0.9 ) );\nvec3 nonPerturbedNormal = normal;'); };
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uCut = FOL_CUT;
+    sh.vertexShader = 'attribute vec3 aOut;\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(aOut);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif');
+    sh.fragmentShader = 'uniform float uCut;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\nvec3 normal = normalize( normalize( vNormal ) + vec3( 0.0, 0.0, 0.9 ) );\nvec3 nonPerturbedNormal = normal;')
+      .replace('#include <alphatest_fragment>', `{ vec2 tsz = vec2( textureSize( map, 0 ) ), ddx = dFdx( vMapUv * tsz ), ddy = dFdy( vMapUv * tsz );
+  float mip = max( 0.0, 0.5 * log2( max( dot( ddx, ddx ), dot( ddy, ddy ) ) ) ), a = diffuseColor.a * ( 1.0 + mip * 0.25 );
+  a = clamp( ( a - 0.42 ) / max( fwidth( a ), 1e-4 ) + 0.5, 0.0, 1.0 ); if ( a < uCut ) discard; diffuseColor.a = a; }`)
+      .replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, uCut > 0.25 ? 1.0 : diffuseColor.a );');
+  };
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .42 });
   if (wind) { windPatch(mat, 'leaf'); windPatch(depth, 'leaf'); }
   const geo = new THREE.PlaneGeometry(1, 1), outArr = new Float32Array(list.length * 3), im = new THREE.InstancedMesh(geo, mat, list.length), mtx = new THREE.Matrix4(), inv = new THREE.Quaternion();
   list.forEach((f, i) => { mtx.compose(f.p, f.q, _s.set(f.sx ?? f.s, f.sy ?? f.s, f.sx ? 1 : f.s)); im.setMatrixAt(i, mtx); im.setColorAt(i, f.col); inv.copy(f.q).invert(); const lo = f.out.clone().applyQuaternion(inv); outArr.set([lo.x, lo.y, lo.z], i * 3); });
   geo.setAttribute('aOut', new THREE.InstancedBufferAttribute(outArr, 3));
   im.castShadow = true; im.receiveShadow = true; im.customDepthMaterial = depth; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; root.add(im);
+  // alpha-to-coverage solo si el destino tiene MSAA (la calidad lo cambia en caliente): es estado de GL, no recompila
+  im.onBeforeRender = r => { const rt = r.getRenderTarget(), a2c = !!(rt && rt.samples > 0); mat.alphaToCoverage = a2c; FOL_CUT.value = a2c ? .02 : .5; };
   return im;
 }
 let GRASS = null;

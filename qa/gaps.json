@@ -601,7 +601,7 @@
       "pz_c3",
       "pz_m1"
     ],
-    "notes": "critico-visual 2026-11-24. Se ve en vp_con_36 (manchas sobre las copas de Madero), vp_pz_c3 y mastiles.png. Revisar que cada carta de FOL nazca de una ramita y probar alphaToCoverage o un alpha más suave en el borde (material de hojas en vegetacion.js; si hace falta tocar el renderer, avisar a arte)."
+    "notes": "critico-visual 2026-11-24. Se ve en vp_con_36 (manchas sobre las copas de Madero), vp_pz_c3 y mastiles.png. Revisar que cada carta de FOL nazca de una ramita y probar alphaToCoverage o un alpha más suave en el borde (material de hojas en vegetacion.js; si hace falta tocar el renderer, avisar a arte). plaza-vida 2026-11-24: (1) racimos flotando: cluster() en plátanos y copa oscura ya no reparte tarjetas sueltas en toda la esfera; arma ramilletes en la punta de ramitas (2 tramos con codo, platBark/bark) que nacen de la punta de la rama, y las tarjetas se juntan alrededor de esas puntas. (2) bordes: el alfa se compensa por nivel de mip (de lejos ya no se deshilacha), se afila a 1 px con fwidth y con MSAA (Alta/Ultra) va alpha-to-coverage; en Media (sin MSAA) el corte equivale al alphaTest .42 de antes. three 0.160 fuerza alfa 1 en opacos (OPAQUE), así que la salida escribe el alfa a mano; el A2C se prende en onBeforeRender según el render target (sin tocar renderer.js). Sombras: sin cambios (depth con alphaTest .42). Vistas: vp_con_36, vp_pz_c3, vp_pz_m1 y copa_cielo (propia), en Alta y Media."
   },
   {
     "id": "G045",
