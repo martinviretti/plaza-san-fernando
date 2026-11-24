@@ -26,8 +26,10 @@ const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerW
 composer.addPass(new RenderPass(scene, camera));
 // Oclusión ambiental (GTAO) + sombras de contacto: solo en Alta (a media resolución) y Ultra (completa).
 // Radio en metros: chico para que oscurezca rincones, zócalos, bancos y pies sin ensuciar fachadas enteras.
+// G051: thickness 2 -> .5 y radio 2 -> 1,2: con el grosor alto, una columna delante de otra (pórtico de la Municipalidad) dejaba
+// en el fondo una franja vertical oscura y serruchada que no está en la foto.
 const gtao = new GTAOPass(scene, camera, innerWidth, innerHeight, undefined,
-  { radius: 2, distanceExponent: 1.2, thickness: 2, scale: 1.6, samples: 12, distanceFallOff: 1, screenSpaceRadius: false },
+  { radius: 1.2, distanceExponent: 1.2, thickness: .5, scale: 1.4, samples: 12, distanceFallOff: 1, screenSpaceRadius: false },
   { lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
 gtao.blendIntensity = 1; gtao.enabled = false; let AO_RES = .5;
 { const setSz = gtao.setSize.bind(gtao); gtao.setSize = (w, h) => setSz(Math.max(1, Math.round(w * AO_RES)), Math.max(1, Math.round(h * AO_RES))); }

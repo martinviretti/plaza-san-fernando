@@ -48,8 +48,8 @@ function std(o) { return new THREE.MeshStandardMaterial(o); }
 /* G036 (D008): textura PBR real como detalle calibrado + desgaste procedural (sin mesh extra).
    o.target: color medio que tenía la textura procedural anterior (lineal), así el tono de cada fachada sigue igual al de las fotos.
    o.sat: cuánto color propio de la foto conserva (0 = solo luminancia, el color lo pone el vértice). o.amt: fuerza del detalle.
-   o.mac / o.msc: variación de gran escala anti-repetición (antes antiTile). o.wet: manchas de humedad al pie de los muros (hasta ~1 m,
-   borde irregular), o.dirt: polvo y chorreado vertical. Todo se resuelve en el shader con la textura de ruido T.macro. */
+   o.mac / o.msc: variación de gran escala anti-repetición (antes antiTile). o.wet: humedad al pie de los muros (franja de 40-60 cm con
+   borde irregular y salpicado; G051), o.dirt: polvo y chorreado vertical. Todo se resuelve en el shader con la textura de ruido T.macro. */
 const LUMA = 'vec3(.2126,.7152,.0722)';
 function pbr(mat, name, o = {}) {
   const P = PBR[name], k = name.replace(/-(\w)/g, (_, a) => a.toUpperCase()), f = v => (+v).toFixed(4), v3 = a => `vec3(${a.map(f).join(',')})`;
@@ -72,10 +72,13 @@ function pbr(mat, name, o = {}) {
 #endif
   ${wet || dirt ? `{ vec2 wq = vec2( vWP.x + vWP.z, vWP.y ); float vert = 1.0 - abs( vWN.y );
     float n1 = texture2D( uMacro, wq * .11 ).r, n2 = texture2D( uMacro, wq * vec2( .41, .045 ) + .5 ).r, n3 = texture2D( uMacro, vWP.xz * .031 + wq * .013 ).r;
-    float hum = ( 1.0 - smoothstep( .2, .55 + n1 * .9, vWP.y ) ) * vert * ${f(wet)};
+    // G051: franja de humedad pareja de 40-60 cm sobre la vereda (vWP.y = .15) con borde superior irregular hasta ~1,2 m,
+    // más el salpicado de lluvia en los primeros 20 cm; así se lee a 10-20 m como en mad_-24
+    float hum = ( 1.0 - smoothstep( .45 + n1 * .25, .8 + n1 * .5, vWP.y ) ) * vert * ${f(wet)};
+    float spl = ( 1.0 - smoothstep( .15, .42, vWP.y ) ) * vert * ${f(wet)};
     float drt = ( smoothstep( .5, .9, n2 ) * .7 + smoothstep( .35, .8, n3 ) * .5 ) * ${f(dirt)};
-    diffuseColor.rgb *= ( 1.0 - hum * .34 ) * ( 1.0 - drt * .14 );
-    diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( .93, .94, .9 ), hum ); }` : ''}`);
+    diffuseColor.rgb *= ( 1.0 - hum * .3 ) * ( 1.0 - spl * .16 ) * ( 1.0 - drt * .14 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( .95, .94, .9 ), max( hum, spl ) ); }` : ''}`);
   };
   mat.customProgramCacheKey = () => 'pbr' + name + [sat, amt, mac, msc, wet, dirt].join();
   return mat;
