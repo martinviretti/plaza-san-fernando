@@ -723,6 +723,6 @@
       "con_12",
       "feb_c1"
     ],
-    "notes": "critico 2026-11-24: addWindow está en materiales.js; aplicar el mismo criterio de G036 (interior con poca luz + fresnel) a kind 1 y 2."
+    "notes": "critico 2026-11-24: addWindow está en materiales.js; aplicar el mismo criterio de G036 (interior con poca luz + fresnel) a kind 1 y 2. | arte 2026-11-24: windowMaterial (materiales.js): de día el interior de kind 1 y 2 baja de 0,46 a 0,025-0,06 (penumbra, varía por ventana); cortinas a contraluz 0,10-0,22 (antes 0,55) y persianas 0,13 (antes 0,5); el reflejo falso de G036 (calle oscura abajo, cielo arriba con franjas) ahora vale para todas las ventanas, fresnel 0,08 + 0,7·(1-cos)^3, y en las altas el cielo reflejado se corta con franjas oscuras (copas y fachadas de enfrente). Noche sin cambios. Cuentagotas en con_0: Scout PB 148 -> 60 y PA 93 -> 52 (foto 25-37); feb_c1: 931 planta alta render 93-104 vs foto 83-91; vidrio PB 45 vs foto 49."
   }
 ]

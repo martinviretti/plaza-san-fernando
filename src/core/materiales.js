@@ -165,21 +165,25 @@ void main(){
   col *= mix(1.0, 0.5, clamp(h.z / B.z, 0.0, 1.0));
   float lit = (kind < 0.5 || kind > 1.5) ? 1.0 : step(0.48, hs(sd * 7.7));
   // G036: de día el local (kind 0) se ve oscuro como en las fotos: el interior recibe mucha menos luz que la vereda
-  float k = mix(kind < 0.5 ? 0.028 : 0.46, lit > 0.5 ? ((kind > 0.5 && kind < 1.5) ? 1.0 : 0.62) : 0.03, uNight);
+  // G052: de día las viviendas y oficinas (kind 1 y 2) también tienen el interior en penumbra (antes 0,46: cajas crema iluminadas);
+  // algunas habitaciones un poco más claras para que no sean todas iguales
+  float kd = kind < 0.5 ? 0.028 : 0.025 + 0.035 * hs(sd * 8.3);
+  float k = mix(kd, lit > 0.5 ? ((kind > 0.5 && kind < 1.5) ? 1.0 : 0.62) : 0.03, uNight);
   col *= k * ((kind > 0.5 && kind < 1.5) ? vec3(1.0, .88, .72) : vec3(1.0, .98, .94));
   // luz cálida tenue al fondo del local (plafones/vitrinas encendidas también de día)
   if (kind < 0.5) col += vec3(1.0, .7, .4) * (.006 + .012 * hs(sd * 6.1)) * smoothstep(.3, 1.0, h.z / B.z) * (1.0 - uNight) * (t == tz ? 1.5 : .8);
   if (kind > 0.5 && kind < 1.5) { float e = hs(sd*5.3) * .36; float bl = hs(sd*9.1);
-    float dimC = mix(0.55, lit > .5 ? 1.0 : 0.05, uNight);
+    float dimC = mix(0.1 + 0.12 * hs(sd*3.7), lit > .5 ? 1.0 : 0.05, uNight); // G052: cortinas a contraluz, no blancas
     if (vUv.x < e || vUv.x > 1.0 - e * .7) col = mix(vec3(.78,.72,.62), vec3(.55,.6,.66), hs(sd*2.9)) * dimC;
-    if (vUv.y > 1.0 - bl * .45) col = vec3(.7,.68,.64) * mix(.5, .07, uNight); }
-  // reflejo: en vidrieras (kind 0) más fresnel y un reflejo falso según hacia dónde rebota el rayo (abajo la vereda y la plaza
-  // de enfrente, oscuras; arriba el cielo), con franjas verticales suaves que imitan árboles y fachadas reflejados
+    if (vUv.y > 1.0 - bl * .45) col = vec3(.7,.68,.64) * mix(.13, .07, uNight); }
+  // reflejo: fresnel y un reflejo falso según hacia dónde rebota el rayo (abajo la vereda y la plaza de enfrente, oscuras; arriba
+  // el cielo), con franjas verticales suaves que imitan árboles y fachadas reflejados. G036 lo puso en las vidrieras (kind 0) y
+  // G052 lo extiende a viviendas y oficinas; en las ventanas altas el cielo reflejado se corta con copas y fachadas de enfrente.
   float cz = 1.0 - clamp(d.z, 0.0, 1.0);
-  float fr = kind < 0.5 ? 0.22 + 0.65 * pow(cz, 3.0) : 0.07 + 0.55 * pow(cz, 4.0);
+  float fr = kind < 0.5 ? 0.22 + 0.65 * pow(cz, 3.0) : 0.08 + 0.7 * pow(cz, 3.0); // G052: el mismo criterio de vidrio para todas
   vec3 refl = uSky;
-  if (kind < 0.5) { float band = hv(vec2(floor((vUv.x * vSize.x + d.x * 3.0) / 1.3), sd)); vec3 street = mix(vec3(.006,.008,.006), vec3(.03,.032,.03), band) + uSky * .015;
-    refl = mix(street, uSky * 1.08, smoothstep(.05, .45, d.y + (vUv.y - .5) * vSize.y * .05)); }
+  { float band = hv(vec2(floor((vUv.x * vSize.x + d.x * 3.0) / 1.3), sd)); vec3 street = mix(vec3(.006,.008,.006), vec3(.03,.032,.03), band) + uSky * .015;
+    refl = mix(street, uSky * (kind < 0.5 ? 1.08 : mix(.45, 1.08, smoothstep(.25, .75, hv(vec2(floor((vUv.x * vSize.x + d.x * 5.0) / 2.1), sd + 3.0))))), smoothstep(.05, .45, d.y + (vUv.y - .5) * vSize.y * .05)); }
   col = mix(col, refl, fr * (1.0 - uNight * .75));
   float edge = min(min(vUv.x, 1.0 - vUv.x) * vSize.x, min(vUv.y, 1.0 - vUv.y) * vSize.y);
   col *= mix(.5, 1.0, smoothstep(0.0, 0.05, edge));
