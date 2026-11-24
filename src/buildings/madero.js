@@ -9,14 +9,16 @@ function buildMadero() {
     for (let k = 0; k < 5; k++) { const ax = x0 + 2.6 + k * 4.5; arch('dark', ax, .55, .13, 3.6, 3.45, .02, '#1b1817'); if (k > 0 && k !== 2) addWindow(ax, .55 + 1.25, .14, 2.4, 2.5, 0, 300 + k); }
     arch('paint', x0 + 11.6, .55, .15, 3.3, 3.25, .02, '#2f5d9a'); // vinilo de ruleta
     for (let k = 0; k < 3; k++) box('metal', x0 + 4 + k * 6, H, -4 - k * 3, 1.4, 1.0, .9, '#cfd2d0'); // equipos de aire
-    xsign('Bingo King', '#eeece7', '#c42029', x0 + 8, 6.5, 11, 1.9, .32);
+    box('metal', x0 + 8, 5.51, .2, 11.1, 1.98, .22, '#d8d6d0'); xsign('Bingo King', '#eeece7', '#c42029', x0 + 8, 6.5, 11, 1.9, .32); // caja de luz con canto
     regF(x0, x0 + w); worldRect(x0, -28, x0 + w, .2); }
   // Leo Resia & Cía: planta baja en travertino, faja negra con letras y balaustrada
   { const x0 = 50.8, w = 11, cx = x0 + w / 2;
     box('stucco', cx, 0, -12, w, 5.4, 24, '#e9e5dc'); box('polished', cx, 0, .06, w, 3.3, .12, '#d8ccb4');
-    addWindow(x0 + 2.2, 1.75, .14, 2.6, 2.3, 0, 81); addWindow(x0 + 6.1, 1.75, .14, 2.4, 2.3, 0, 82);
-    box('dark', x0 + 4.15, .3, .13, 1.0, 2.8, .02, '#2a2a28'); box('dark', x0 + 9.4, 0, .13, 2.5, 3.1, .02, '#141312');
-    box('paint', cx, 3.25, .2, w, 1.0, .35, '#151514'); xsign('LEO RESIA & CIA', '#151514', '#e8e4da', cx, 3.75, 9.6, .78, .42);
+    // G037: dos paños fijos de perfil negro a los lados de la puerta vidriada y el portón con persiana cerrada (mad_0, mad_12)
+    const vo = { z: .12, h: 3.2, fascia: null, marco: 'negro', umbral: false, zocalo: .45, zcol: '#cbbfa6' };
+    vidriera(x0 + .9, 2.6, { ...vo, puerta: null, seed: 81 }); vidriera(x0 + 3.6, 1.1, { ...vo, puerta: 'centro', pw: 1.0, seed: 83 }); vidriera(x0 + 4.85, 2.5, { ...vo, puerta: null, seed: 82 });
+    vidriera(x0 + 8.15, 2.5, { ...vo, puerta: null, persiana: 1, pcol: '#3a3b3a' });
+    box('paint', cx, 3.25, .2, w, 1.0, .35, '#151514'); moldura('paint', cx, 4.2, w, '#151514', .05, .6); letras('LEO RESIA & CIA', '#151514', '#e8e4da', cx, 3.75, 9.6, .78, .38);
     box('stucco', cx, 4.3, .1, w, 1.1, .2, '#efece5'); box('stucco', cx, 5.25, .2, w + .2, .2, .5, '#f3f1ec');
     balus(x0, x0 + w, 5.45, '#f3f1ec');
     regF(x0, x0 + w); worldRect(x0, -24, x0 + w, .2); }
@@ -27,18 +29,21 @@ function buildMadero() {
     arch('stucco', x0 + 1.5, 0, .14, 2.0, 3.1, .14, T); arch('paint', x0 + 1.5, .05, .16, 1.3, 2.6, .02, '#f1eee6'); box('dark', x0 + 1.5, .9, .17, .9, 1.3, .02, '#2a2b2b');
     box('stucco', x0 + 3.7, 1.55, .15, 1.0, 1.0, .12, T, 0, 0, Math.PI / 4); box('dark', x0 + 3.7, 1.72, .22, .55, .55, .02, '#222', 0, 0, Math.PI / 4);
     fwin(x0 + 5.3, 1.1, 1.3, 1.7, 1, T); for (let b = -.6; b <= .61; b += .2) box('metal', x0 + 5.3 + b, 1.0, .2, .03, 1.9, .03, '#202222');
-    box('paint', x0 + 7.75, 2.75, .16, 2.3, .65, .2, '#6d4529'); addWindow(x0 + 7.75, 1.4, .12, 2.0, 2.6, 0, 91); // kiosco 24/7
+    // kiosco 24/7 (mad_24): frente abierto de perfil negro, faja de tablas de madera y persiana subida
+    vidriera(x0 + 6.6, 2.3, { h: 2.75, fascia: null, marco: 'negro', puerta: 'izq', pw: .9, persiana: 0, seed: 91 });
+    for (let k = 0; k < 5; k++) box('wood', x0 + 7.75, 2.76 + k * .14, .2 - k * .01, 2.45, .12, .07, k % 2 ? '#7a5132' : '#6d4529');
+    numero(1274, x0 + 1.5, 3.3, '#f6f3ea', '#2b2b2b', .17); medidor(x0 + 6.25, .4); // numeración sobre la puerta (mad_24)
     fwin(x0 + 1.7, 4.4, 1.0, 1.6, 1, T); for (let b = -.4; b <= .41; b += .2) box('metal', x0 + 1.7 + b, 4.3, .2, .03, 1.8, .03, '#202222');
     for (const xx of [x0 + 4.6, x0 + 7.2]) { fwin(xx, 4.1, 1.2, 2.5, 1, T); box('stucco', xx, 6.75, .2, 1.7, .25, .4, T); }
     ironBal(x0 + 5.9, 3.9, 4.6);
     regF(x0, x0 + w); worldRect(x0, -16, x0 + w, .2); }
   // Madero Remises + Tase Venda: planta baja vidriada, caja de vidrio de dos pisos y torre de viviendas retirada
   { const x0 = 70.8, w = 10.72, cx = x0 + w / 2;
-    box('stucco', cx, 0, -10, w, 3.6, 20, '#d5d3ce'); addWindow(cx - 1, 1.7, .1, w - 3, 3.0, 0, 101); box('metal', x0 + w - 1.2, 0, .05, 2.2, 3.4, .1, '#2b2e2f');
+    box('stucco', cx, 0, -10, w, 3.6, 20, '#d5d3ce'); vidriera(x0 + .2, w - 2.6, { h: 3.4, fascia: null, marco: 'alu', puerta: 'centro', pw: 1.6, kind: 2, seed: 101 }); box('metal', x0 + w - 1.2, 0, .05, 2.2, 3.4, .1, '#2b2e2f');
     box('paint', x0 + 3.6, 3.5, .9, 7, .55, 1.8, '#1e1f21');
     { const g = new THREE.CylinderGeometry(1.75, 1.75, .2, 28).rotateX(Math.PI / 2); _m.makeTranslation(x0 + 3.6, 4.55, 1.85).multiply(new THREE.Matrix4().makeScale(1, .5, 1)); addGeo('paint', g, '#ececea', _m); g.dispose(); }
     xsign('MADERO', '#ececea', '#1d3b8a', x0 + 3.6, 4.6, 2.5, .5, 1.97);
-    xsign('TASE VENDA', '#1a1c1e', '#f1f1ee', x0 + 8.6, 3.2, 3.6, .55, .2);
+    box('metal', x0 + 8.6, 2.88, .1, 3.7, .64, .18, '#121314'); xsign('TASE VENDA', '#1a1c1e', '#f1f1ee', x0 + 8.6, 3.2, 3.6, .55, .2);
     box('stucco', cx, 3.6, -10, w, 6.4, 20, '#e7e5e0'); addWindow(cx, 6.8, .06, w - .6, 6.0, 2, 102);
     for (let k = 0; k <= 9; k++) box('metal', x0 + .3 + k * (w - .6) / 9, 3.8, .1, .07, 6.0, .06, '#c9ccca');
     for (let f = 0; f < 9; f++) { const y = 10 + f * 2.9; box('stucco', cx, y, -9, w - .6, 2.9, 14, '#d9cbb4'); box('concrete', cx, y - .05, -1.3, w - .4, .16, 1.4, '#e7e2d8'); box('metal', cx, y + .95, -.62, w - .5, .05, .05, '#2b2d2c'); for (let b = 0; b < 26; b++) box('metal', x0 + .5 + b * (w - 1) / 25, y + .11, -.62, .025, .84, .025, '#2b2d2c'); addWindow(cx, y + 1.25, -1.95, w - 2.4, 2.1, 1, 110 + f); }

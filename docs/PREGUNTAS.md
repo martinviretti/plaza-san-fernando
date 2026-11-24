@@ -3,7 +3,7 @@
 Las sesiones anotan acá lo que necesita su decisión y **siguen con otra cosa** en vez de frenarse. Formato: fecha · quién pregunta · pregunta · qué se hizo mientras tanto.
 
 ## Abiertas
-(ninguna)
+- 2026-11-23 · fachadas (G037) · El interior simulado de los locales (addWindow kind 0, shader en `src/core/materiales.js`) se ve casi blanco de día y sin reflejo: las vidrieras reales se ven oscuras con el cielo reflejado. ¿Lo baja el agente de arte (oscurecer kind 0 de día, más fresnel, luz cálida al fondo)? · Mientras tanto el kit de vidrieras deja el vidrio como está y suma marcos, persianas y toldos; probé una lámina transparente delante (railGlass) y lo blanqueaba más, la saqué.
 
 ## Respondidas
 - 2026-11-23 · personaje del cuidacoches → **cuidacoches propio**; el Mudo es un personaje del barrio y queda como NPC con el que el jugador tiene que poder interactuar dentro del juego (D007).

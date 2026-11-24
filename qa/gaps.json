@@ -506,5 +506,25 @@
     "title": "En Alta, vp_mad_-36 da rAF 27 ms / p95 67 ms con CPU normal y los draw calls oscilan (214-456; también vp_con_0 452-652): sospecha de la sombra que sigue a la cámara. Ultra: 87 ms en la aérea",
     "evidence": [],
     "notes": "Sugerido por critico-visual 2026-11-23."
+  },
+  {
+    "id": "G037",
+    "area": "fachadas",
+    "sev": 3,
+    "status": "open",
+    "owner": "fachadas",
+    "title": "Kit de vidrieras realista (D008): los locales de las 4 veredas parecen cajas planas (\"Minecraft\")",
+    "evidence": [
+      "con_-24",
+      "con_12",
+      "con_36",
+      "sar_0",
+      "sar_-12",
+      "mad_24",
+      "mad_0",
+      "feb_c1",
+      "esq_sc"
+    ],
+    "notes": "fachadas: kit vidriera() en ayudantes.js (marco con perfiles, zócalo, puerta con manija, banderola, persiana ondulada con guías y caja, toldo rebatible con faldón y brazos, rejas, umbral, faja, cartel caja de luz o letras corpóreas, cornisa moldurada); shopF lo usa por defecto. Carteles de OSM con canto. fwin con alféizar, goterón, dintel y hojas. Supuestos en el commit."
   }
 ]
