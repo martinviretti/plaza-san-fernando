@@ -685,7 +685,7 @@
       "con_0",
       "sar_0"
     ],
-    "notes": "critico 2026-11-24: probablemente ligado al relleno de cielo azul de G031; verificar el color final con el cuentagotas sobre la captura contra la foto."
+    "notes": "critico 2026-11-24: probablemente ligado al relleno de cielo azul de G031; verificar el color final con el cuentagotas sobre la captura contra la foto. | arte 2026-11-24: causa = relleno de cielo (PMREM del domo azul) + hemi celeste; AgX no era. cielo.js: al generar el PMREM el cielo se desatura (es .35 al mediodía, .45 mañana, .55 tarde, 1 noche) y se multiplica por un tinte cálido (et); el domo visible no cambia. Hemi de día pasa a gris cálido. Cuentagotas en mad_-24: pared en sombra r/b .88 -> 1,1 (foto 1,06-1,20); pared al sol 1,03 -> ~1,1. Las sombras del piso dejan de ser violetas."
   },
   {
     "id": "G050",
