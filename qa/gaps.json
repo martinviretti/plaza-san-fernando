@@ -425,7 +425,7 @@
     "evidence": [
       "pz_b3"
     ],
-    "notes": "Sugerido por critico-visual 2026-11-23."
+    "notes": "Sugerido por critico-visual 2026-11-23. plaza-vida 2026-11-23: tres mástiles de ~10 m en x = 24,3 / 26,1 / 27,9, z = -41 (triangulados en pz_b3: 18°, 21° y 25° a la derecha del rumbo, base a ~28 m), sobre zócalo blanco de 5 x 0,9 x 0,45 m; banderas de 1,5 x 0,95 m con onda horneada y viento (windPatch 'frond', material propio M.bandera con atlas en canvas). Supuestos: dos argentinas y una tercera verde azulada (colores de la foto; cuál es — municipal o provincial — a confirmar); altura del mástil por el ángulo del tope (±1 m). Los mástiles se suman a TRUNKS para que la arboleda no plante encima. Capturas: qa/out/vp_pz_b3.png y qa/out/mastiles.png."
   },
   {
     "id": "G030",

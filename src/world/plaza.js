@@ -41,6 +41,7 @@ function buildPlaza(root) {
   for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) farola(sx * (LOOP + 2.6), sz * (LOOP + 2.6));
   for (let k = 0; k < 4; k++) { const a = Math.PI / 8 + k * Math.PI / 2; farola(Math.cos(a) * 15.3, Math.sin(a) * 15.3); }
   for (const [x, z] of [[3, 22], [-3, -22], [22, -3], [-22, 3], [3, LOOP + 2.4], [-LOOP - 2.4, 3]]) { cyl('metal', x, .2, z, .26, .22, .9, 12, '#2f4a3c'); cyl('metal', x, 1.1, z, .28, .28, .06, 12, '#26382f'); }
+  mastiles();
   flush(root);
 }
 // reja baja de hierro (~0,65 m): postes, dos planchuelas y barrotes cada 12 cm; todo va al balde 'metal' (geometría fusionada)
@@ -53,6 +54,26 @@ function lowFence(pts, closed = false, h = .65, color = '#1e3326', y0 = .17) {
     const nb = Math.max(1, Math.round(L / .12)); for (let k = 1; k < nb; k++) { const t = k / nb; box('metal', x0 + dx * t, y0 + .07, z0 + dz * t, .014, h - .09, .014, color); }
   }
   if (!closed) { const [x, z] = pts[pts.length - 1]; box('metal', x, y0, z, .05, h + .04, .05, color); }
+}
+// G029: tres mástiles con banderas del lado de Constitución, cerca de la esquina con Madero (pz_b3: a 18°, 21° y 25° a la derecha del rumbo,
+// base a ~28 m de la cámara → sobre la franja exterior, z ≈ -41). Mástiles de ~10 m sobre un zócalo blanco alargado.
+// Banderas: dos celeste y blanca y una verde azulada (colores tomados de la foto; cuál es la tercera queda a confirmar)
+function mastiles() {
+  if (!M.bandera) {
+    const c = cnv(256, 480), g = c.getContext('2d'), arg = y => { g.fillStyle = '#74acdf'; g.fillRect(0, y, 256, 160); g.fillStyle = '#f4f4f0'; g.fillRect(0, y + 53, 256, 54); g.fillStyle = '#e8b53a'; g.beginPath(); g.arc(128, y + 80, 15, 0, 6.29); g.fill(); };
+    arg(0); arg(160); g.fillStyle = '#2f7a6c'; g.fillRect(0, 320, 256, 160); g.fillStyle = '#eef0ea'; g.fillRect(0, 372, 256, 22); g.fillStyle = '#2d5f9a'; g.fillRect(0, 394, 256, 24);
+    M.bandera = std({ map: tex(c), side: THREE.DoubleSide, vertexColors: true, roughness: .85 }); windPatch(M.bandera, 'frond');
+  }
+  const z = -41, H = 10;
+  box('concrete', 26.1, .17, z, 5, .45, .9, '#e4e1da');
+  [24.3, 26.1, 27.9].forEach((x, k) => {
+    cyl('metal', x, .62, z, .05, .075, H - .45, 10, '#c9ccc9'); { const s = new THREE.SphereGeometry(.09, 10, 8); _m.makeTranslation(x, .17 + H + .05, z); addGeo('metal', s, '#d8c48a', _m); s.dispose(); }
+    // paño de 1,5 x 0,95 m con la onda horneada; u crece desde el mástil, así el viento (windPatch 'frond') mueve más la punta
+    const f = new THREE.PlaneGeometry(1.5, .95, 14, 2), P = f.attributes.position, U = f.attributes.uv;
+    for (let i = 0; i < P.count; i++) { const u = U.getX(i); P.setX(i, u * 1.5); P.setZ(i, Math.sin(u * 5.2 + k) * .1 * u); P.setY(i, P.getY(i) - u * u * .18); U.setY(i, (2 - k + U.getY(i)) / 3); }
+    f.computeVertexNormals(); _m.makeRotationY(.35 + k * .08).setPosition(x, .17 + H - .55, z); addGeo('bandera', f, '#ffffff', _m, true); f.dispose();
+    TRUNKS.push({ x, z, r: .3 }); // que la arboleda no plante un plátano encima
+  });
 }
 function stoneBench(x, z, yaw) {
   push(x, .2, z, yaw); const W = '#ebe8e1';
