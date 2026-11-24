@@ -97,7 +97,17 @@ function drawPlate(i, txt, merc) {
   }
   g.restore();
 }
-drawPlate(0, 'AB 123 CD', true);
+// G042: 24 patentes distintas en el atlas (cada auto elige una con un corrimiento de uv por instancia, sin textura por auto). Dos de cada
+// tres son Mercosur (desde 2016: AA 000 AA; hoy se emiten de AA a AH) y el resto del formato anterior (1995-2016: ABC 123, de AAA a PZZ).
+{
+  let sd = 20261124; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, L = s => s[Math.floor(rnd() * s.length)];
+  const AZ = 'ABCDEFGHIJKLMNOPRSTUVWXYZ', D = () => Math.floor(rnd() * 10), seen = new Set();
+  for (let i = 0; i < PLATE_N; i++) {
+    let txt, merc;
+    do { merc = i % 3 !== 2; txt = merc ? `A${L('ABCDEEFFGGH')} ${D()}${D()}${D()} ${L(AZ)}${L(AZ)}` : `${L('ABCDEFGHIJKLMNOP')}${L(AZ)}${L(AZ)} ${D()}${D()}${D()}`; } while (seen.has(txt));
+    seen.add(txt); drawPlate(i, txt, merc);
+  }
+}
 // reflejo de calle para la pintura y los vidrios: equirectangular con cielo, una franja de fachadas, vereda y asfalto. El environment de la
 // escena es solo cielo y en los costados de un auto (que reflejan el horizonte) no dejaba ver nada: la pintura salía mate (G006).
 const CAR_ENV = (() => {
@@ -316,7 +326,8 @@ function makeCar(kind, color) {
   const l = new THREE.Color(color).getHSL({}).l, wheels = [];
   for (const [sx, z, front] of [[-1, d.wo + d.wb / 2, 1], [1, d.wo + d.wb / 2, 1], [-1, d.wo - d.wb / 2, 0], [1, d.wo - d.wb / 2, 0]]) { const piv = new THREE.Object3D(); piv.position.set(sx * (d.W / 2 - d.tw / 2 - .03), d.wr, z); root.add(piv); const w = new THREE.Object3D(); w.scale.set(d.tw, d.wr, d.wr); if (sx < 0) w.rotation.y = Math.PI; piv.add(w); wheels.push({ piv, w, front }); }
   const beam = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 9).rotateX(-Math.PI / 2).translate(0, .03, d.L / 2 + 4.6), BEAM_MAT); beam.renderOrder = 3; beam.visible = false; root.add(beam);
-  return { root, body, wheels, d, beam, color: new THREE.Color(color), metal: l > .85 || l < .09 ? .15 : 1, pu: 0, pv: 0 };
+  const pl = Math.floor(Math.random() * PLATE_N);
+  return { root, body, wheels, d, beam, color: new THREE.Color(color), metal: l > .85 || l < .09 ? .15 : 1, pu: (pl % 4) * PLATE_W / 512, pv: -Math.floor(pl / 4) * PLATE_H / 512 };
 }
 // luces según la hora (n = noche 0..1): compartidas por todos los autos; el reflejo de la calle se apaga de noche
 function carLights(n) { CAR_U.uHead.value = .2 + n * 6; CAR_U.uTail.value = .3 + n * 1.6; BEAM_MAT.opacity = n * .28; const env = lerp(1, .12, n); MAT_PAINT.envMapIntensity = 1.1 * env; MAT_DETAIL.envMapIntensity = 1.2 * env; MAT_LENS.envMapIntensity = 2.4 * env; MAT_WHEEL.envMapIntensity = env; }

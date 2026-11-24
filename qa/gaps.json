@@ -572,7 +572,7 @@
     "owner": "plaza-vida",
     "title": "Autos: patente trasera del monovolumen apoyada sobre la luneta; luz roja suelta a la altura del techo en la cola (auto_lado); faros traseros como rectángulos naranjas planos; todas las patentes dicen \"AB 123 CD\"",
     "evidence": [],
-    "notes": "critico-visual 2026-11-24. Visto en las capturas propias de G006 (auto_lado.png, auto_34t.png, auto_mad2.png del worktree de plaza-vida). Patente en el portón bajo la luneta; luz de stop alta chica o ninguna; faros traseros con lente roja translúcida y algo de volumen; patentes variadas formato AB 123 CD / ABC 123."
+    "notes": "critico-visual 2026-11-24. Visto en las capturas propias de G006 (auto_lado.png, auto_34t.png, auto_mad2.png del worktree de plaza-vida). Patente en el portón bajo la luneta; luz de stop alta chica o ninguna; faros traseros con lente roja translúcida y algo de volumen; patentes variadas formato AB 123 CD / ABC 123. plaza-vida 2026-11-24: patentes variadas con un atlas de 24 (canvas 512×512 compartido con los detalles; cada auto elige una con un corrimiento de uv por instancia): 2 de cada 3 Mercosur (AA 000 AA, de AA a AH) y el resto del formato anterior negro con letras blancas (ABC 123). Los otros tres puntos quedaron resueltos con la carrocería nueva de G006: patente trasera del utilitario en el portón bajo los vidrios traseros (y en el portón bajo los faros en hatch/suv, en el paragolpes en la pickup), sin luz de stop alta y faros traseros con lente roja translúcida, facetas y volumen hundido. Capturas en qa/out/autos_*.png."
   },
   {
     "id": "G043",
