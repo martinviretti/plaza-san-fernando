@@ -24,9 +24,9 @@ function buildPlaza(root) {
   { const m = OSM.memorial; push(m[0], 0, m[1]); ringH(5.4, [Math.PI * .25]);
     { const g = new THREE.RingGeometry(1.5, 5.15, 40, 1).rotateX(-Math.PI / 2); _m.makeTranslation(0, .222, 0); addGeo('soil', g, '#ffffff', _m); g.dispose(); }
     pop();
-    // G016: dentro del seto, matas sueltas de ~1-1,4 m con algo de flor azul (salvias, pz_m1/pz_c3), no bochas recortadas
+    // G016/G032: dentro del seto, matas tupidas de ~1-1,4 m con algo de flor azul (salvias, pz_m1/pz_c3) que tapan la tierra, no bochas recortadas
     const SALVIA = ['#3f6b2c', '#4a7733', '#557f3a', '#466f30', '#3f6b2c', '#4a7733', '#4e5476'];
-    for (let k = 0; k < 13; k++) { const a = k / 13 * Math.PI * 2 + R(-.15, .15), r = k % 2 ? R(2.4, 3.1) : R(3.6, 4.4); looseShrub(m[0] + Math.cos(a) * r, m[1] + Math.sin(a) * r, R(1, 1.4), R(1.4, 1.9), SALVIA); } }
+    for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2 + R(-.1, .1), r = k % 2 ? R(2.3, 3) : R(3.5, 4.4); looseShrub(m[0] + Math.cos(a) * r, m[1] + Math.sin(a) * r, R(1, 1.4), R(1.3, 1.8), SALVIA, 1.5); } }
   ringH(14.75, [0, Math.PI / 4, Math.PI / 2, Math.PI * .75, Math.PI, Math.PI * 1.25, Math.PI * 1.5, Math.PI * 1.75]);
   for (const s of [-1, 1]) for (const [a, b] of [[-LOOP + 5.5, -2.6], [2.6, LOOP - 5.5]]) { hedge(a, s * (LOOP - 2.15), b, s * (LOOP - 2.15)); hedge(s * (LOOP - 2.15), a, s * (LOOP - 2.15), b); }
   // los 18 bancos de piedra que tiene mapeados OSM, en su posición real

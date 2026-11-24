@@ -54,8 +54,9 @@ function frondGeo(top, az, el, L, W, droop) { const H = new V3(Math.cos(az), 0, 
 function tPalm(x, z, sc = 1) { const h = R(7.5, 10) * sc, top = new V3(x, .17 + h, z); cyl('bark', x, .17, z, .5 * sc, .58 * sc, h - .8, 12, '#8a7860'); cyl('bark', x, .17 + h - .9, z, .62 * sc, .5 * sc, 1.3, 12, '#6f5f47'); for (let i = 0; i < 38; i++) { const az = i * 2.399 + R(-.1, .1), layer = i / 38, el = lerp(1.05, -.05, layer) + R(-.12, .12), L = R(4.2, 5.4) * sc; const g = frondGeo(new V3(x, top.y + .4, z), az, el, L, R(1.1, 1.4) * sc, R(.06, .1) / sc); addGeo('frond', g, pick(['#6f8d45', '#7a9a4b', '#62803d', '#86a356']), null, true); g.dispose(); } TRUNKS.push({ x, z, r: .7 * sc }); }
 function shrub(x, z, s = 1) { cluster(new V3(x, .75 * s, z), 1.1 * s, 12, COLS.shrub, new V3(x, .5 * s, z), 1.3 * s, [.9 * s, 1.3 * s], .7); }
 // arbusto suelto, ralo, de ramas finas que se ven entre las hojas (pz_b1, pz_b3, pz_n1): h alto y w ancho en metros
-function looseShrub(x, z, h, w, cols = COLS.shrub) {
+function looseShrub(x, z, h, w, cols = COLS.shrub, dens = 1) { // dens > 1: mata tupida (G032), menos ramas a la vista
   const y0 = .17, c = new V3(x, y0 + h * .58, z);
+  if (dens > 1) { cluster(new V3(x, y0 + h * .5, z), w * .55, Math.round((16 + w * h * 13) * dens), cols, new V3(x, y0 + h * .4, z), Math.max(w, h) * .6, [.4, .65], h / w * 1.15); return; }
   for (let k = 0; k < 6; k++) { const a = R(0, 6.28), r = R(.15, .45) * w; between('bark', new V3(x + R(-.08, .08), y0, z + R(-.08, .08)), new V3(x + Math.cos(a) * r, y0 + h * R(.55, .9), z + Math.sin(a) * r), .035, .012, '#5d4d3a', 4); }
   cluster(c, w * .52, Math.round(16 + w * h * 13), cols, new V3(x, y0 + h * .45, z), Math.max(w, h) * .6, [.45, .75], h / w * 1.05);
 }
@@ -141,6 +142,13 @@ function buildTrees(root) {
   // G002: sin arbustos sueltos sobre el granito del círculo central (Street View pz_m1, pz_c3); los arbustos van dentro del seto del monumento y de los canteros
   // G013: canteros = pasto con 1–3 arbustos sueltos de 1–1,6 m (pz_b1, pz_b3); el de la reja (pz_n1) es pasto y piedra, sin arbustos
   BEDS.forEach((b, i) => { if (i === FENCED_BED) return; const n = i === 0 ? 1 : RI(2, 3), a0 = R(0, 6.28); for (let k = 0; k < n; k++) { const a = a0 + k * 6.283 / n + R(-.4, .4), r = i === 0 ? 2.2 : R(.6, 1.8); looseShrub(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, R(1, 1.6), R(1.2, 1.9)); } });
+  // G032: detrás del seto del círculo central, entre los senderos, canteros llenos de arbustos tupidos de ~1-1,3 m (pz_r1 al frente, pz_m1 y pz_c3
+  // a la izquierda). Se hace en los 8 sectores (supuesto: el diseño es simétrico; las fotos muestran 3). Franja r 15,5-17,6 m sobre tierra
+  for (let a = 0; a < 6.283; a += .062) for (const r of [15.55, 16.6, 17.55]) {
+    const rr = r + R(-.2, .2), aa = a + R(-.02, .02), x = Math.cos(aa) * rr, z = Math.sin(aa) * rr;
+    if (distPaths(x, z) < .75 || TRUNKS.some(t => Math.hypot(t.x - x, t.z - z) < t.r + .5) || LAMPS.some(l => Math.hypot(l.x - x, l.z - z) < .9) || BENCHES.some(b => Math.hypot(b.x - x, b.z - z) < 1.6)) continue;
+    looseShrub(x, z, R(.85, 1.3) * (r > 17 ? .9 : 1), R(1.1, 1.5), COLS.shrub, 1.6);
+  }
   // arbustos medidos en las fotos: el grande sobre tierra pelada de pz_n1, los dos sobre el pasto de pz_b1 y el de pz_b3
   soilPatch(-8.2, 29.4, 3.4); looseShrub(-8.5, 29.6, 2.1, 3.4);
   looseShrub(15.1, -27.4, 1.5, 1.7); looseShrub(15.3, -23.8, 1.3, 1.5); looseShrub(5.2, -33.4, 1.4, 1.8);
@@ -176,12 +184,16 @@ function buildTrees(root) {
 let GRASS = null;
 function buildGrass(root) {
   const blades = [], uvs = [];
-  for (let b = 0; b < 6; b++) { const a = R(0, 6.28), r = R(0, .14), x = Math.cos(a) * r, z = Math.sin(a) * r, h = R(.07, .16), o = R(0, 6.28), w = .028, lx = Math.cos(o) * w, lz = Math.sin(o) * w, tx = R(-.05, .05), tz = R(-.05, .05); blades.push(x - lx, 0, z - lz, x + lx, 0, z + lz, x + tx, h, z + tz); uvs.push(0, 0, 1, 0, .5, 1); }
+  for (let b = 0; b < 7; b++) { const a = R(0, 6.28), r = R(0, .16), x = Math.cos(a) * r, z = Math.sin(a) * r, h = R(.05, .12), o = R(0, 6.28), w = .018, lx = Math.cos(o) * w, lz = Math.sin(o) * w, tx = R(-.05, .05), tz = R(-.05, .05); blades.push(x - lx, 0, z - lz, x + lx, 0, z + lz, x + tx, h, z + tz); uvs.push(0, 0, 1, 0, .5, 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(blades, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(blades.length).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
-  const mat = std({ color: '#ffffff', roughness: .9, side: THREE.DoubleSide }); windPatch(mat, 'grass');
+  const mat = std({ color: '#ffffff', roughness: .9, side: THREE.DoubleSide });
+  // G032: la cara de atrás de cada hoja no da vuelta la normal (antes quedaba negra: las "púas oscuras"); se ilumina como el césped de abajo
+  mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;'); };
+  windPatch(mat, 'grass');
   const N = 20000, im = new THREE.InstancedMesh(g, mat, N), mtx = new THREE.Matrix4(), col = new THREE.Color(); let n = 0;
-  const greens = ['#4f7a2c', '#5d8834', '#6a8f3a', '#46702a', '#7b9443', '#577f30'];
-  for (let i = 0; i < N * 3 && n < N; i++) { const x = R(-42.5, 42.5), z = R(-42.5, 42.5); if (distPaths(x, z) < .25 || SOILS.some(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r * .85) || Math.hypot(x, z) < 6 || (Math.abs(x) > 38 && Math.abs(z) > 38 && Math.hypot(Math.abs(x) - 38, Math.abs(z) - 38) > 5)) continue; const s = R(.7, 1.35); _q.setFromEuler(_e.set(0, R(0, 6.28), 0)); mtx.compose(_p.set(x, .17, z), _q, _s.set(s, s * R(.8, 1.3), s)); im.setMatrixAt(n, mtx); im.setColorAt(n, col.set(pick(greens)).multiplyScalar(R(.75, 1.1))); n++; }
+  const greens = ['#6f9440', '#7a9a48', '#86a052', '#6a8c3c', '#93a65a', '#7d9646']; // G032: tonos del césped gastado (pz_b3), no más oscuros que el suelo
+  // G032: en matas (ruido), no parejo; ralo bajo los árboles, donde el césped está gastado
+  for (let i = 0; i < N * 4 && n < N; i++) { const x = R(-42.5, 42.5), z = R(-42.5, 42.5); if (NZ.fbm(x * .09 + 40, z * .09, 9, 3) < R(.36, .56) || TRUNKS.some(t => Math.hypot(t.x - x, t.z - z) < 2.2) && Math.random() < .75 || distPaths(x, z) < .25 || SOILS.some(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r * .85) || Math.hypot(x, z) < 6 || (Math.abs(x) > 38 && Math.abs(z) > 38 && Math.hypot(Math.abs(x) - 38, Math.abs(z) - 38) > 5)) continue; const s = R(.7, 1.35); _q.setFromEuler(_e.set(0, R(0, 6.28), 0)); mtx.compose(_p.set(x, .17, z), _q, _s.set(s, s * R(.8, 1.3), s)); im.setMatrixAt(n, mtx); im.setColorAt(n, col.set(pick(greens)).multiplyScalar(R(.88, 1.08))); n++; }
   im.count = n; im.receiveShadow = true; root.add(im); GRASS = im;
   // G013: sin flores sueltas en los canteros (no se ven en Street View)
 }
