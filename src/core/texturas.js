@@ -48,7 +48,7 @@ function buildTextures() {
   const grass = pix(512, (x, y) => { const n = NZ.fbm(x / 512 * 6, y / 512 * 6, 6, 4), m = NZ.fbm(x / 512 * 24, y / 512 * 24, 24, 3), p = NZ.fbm(x / 512 * 3 + 7, y / 512 * 3, 3, 3); let r = 50 + n * 44 + m * 22, g = 86 + n * 62 + m * 30, b = 32 + n * 20 + m * 8; if (p > .58) { const k = (p - .58) * 2.4; r += k * 62; g += k * 30; b += k * 6; } return [r, g, b]; });
   { const g = grass.getContext('2d'); g.lineWidth = 1.1; for (let i = 0; i < 11000; i++) { const x = Math.random() * 512, y = Math.random() * 512, l = 2 + Math.random() * 7, a = -Math.PI / 2 + (Math.random() - .5) * 1.3; g.strokeStyle = `hsla(${78 + Math.random() * 34},${32 + Math.random() * 28}%,${16 + Math.random() * 30}%,.6)`; for (const ox of [0, -512, 512]) for (const oy of [0, -512, 512]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); g.stroke(); } } }
   T.grass = tex(grass); T.grassN = nrm(grass, 3);
-  T.granite = tex(vainillas()); T.graniteN = nrm(VAIN_H, 3.2); T.graniteN.anisotropy = 2;
+  T.granite = tex(vainillas()); T.granite.anisotropy = Math.min(4, maxAniso); T.graniteN = nrm(VAIN_H, 3.2); T.graniteN.anisotropy = 2;
   const pav = cnv(512); { const g = pav.getContext('2d'); g.fillStyle = '#3b3436'; g.fillRect(0, 0, 512, 512); const rows = 20, rh = 512 / rows, bw = 512 / 10; for (let r = 0; r < rows; r++) { const off = (r % 2) * bw / 2; for (let k = -1; k < 11; k++) { const x = k * bw + off, y = r * rh; g.fillStyle = `hsl(${342 + Math.random() * 18},${8 + Math.random() * 6}%,${35 + Math.random() * 8}%)`; g.fillRect(x + 1.5, y + 1.5, bw - 3, rh - 3); g.fillStyle = 'rgba(240,232,236,.09)'; g.fillRect(x + 2, y + 2, bw - 4, 2); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x + 2, y + rh - 4, bw - 4, 2.2); } } speck(g, 512, 16000, ['rgba(0,0,0,.25)', 'rgba(236,228,232,.18)'], 1); for (let k = 0; k < 10; k++) { g.fillStyle = 'rgba(20,16,18,.10)'; g.beginPath(); g.ellipse(Math.random() * 512, Math.random() * 512, 30 + Math.random() * 50, 8 + Math.random() * 14, 0, 0, 7); g.fill(); } }
   T.pavers = tex(pav); T.paversN = nrm(pav, 2.2);
   const asf = pix(512, (x, y) => { const n = NZ.fbm(x / 512 * 8, y / 512 * 8, 8, 4), f = Math.random(); const v = 58 + n * 30 + f * 16; return [v, v + 1, v + 3]; });
@@ -87,15 +87,17 @@ function buildTextures() {
 /* G036 (D008): texturas PBR reales CC0 de ambientCG en assets/textures/<nombre>/{color,normal,rough}.jpg (ver docs/CREDITS.md).
    mean = media lineal del color (calculada al recomprimir los jpg): el shader de materiales.js divide por ella para que,
    vista de lejos, cada superficie conserve exactamente el color calibrado contra las fotos (color de vértice × tono anterior).
-   m = metros que cubre una repetición de la textura (escala real; ver UVS en materiales.js); rough = roughness media del mapa. */
+   m = metros que cubre una repetición de la textura (escala real; ver UVS en materiales.js); rough = roughness media del mapa.
+   G053 (rendimiento en Alta): mapas a 512 px; piso = calzadas que llenan la pantalla en la aérea: sin mapa de roughness
+   (queda la constante) y normal sin anisotropía. Anisotropía 4 en el color de todos (antes 8). */
 const PBR = {
   revoque: { mean: [.5147, .5191, .4957], rough: .515, m: .9 }, // G050: antes 1,6 m (grano grueso)
   ladrillo: { mean: [.361, .2019, .1312], rough: .584, m: 1.55 },
   hormigon: { mean: [.4818, .4818, .4818], rough: .516, m: 2.5 },
   'metal-pintado': { mean: [.9337, .0719, .0712], rough: .154, m: 1.5 },
   chapa: { mean: [.3223, .3297, .3425], rough: .406, m: 1.5 },
-  adoquin: { mean: [.2755, .2679, .2425], rough: .517, m: 2.3 },
-  asfalto: { mean: [.0531, .0555, .0646], rough: .812, m: 3 },
+  adoquin: { mean: [.2755, .2679, .2425], rough: .517, m: 2.3, piso: true },
+  asfalto: { mean: [.0531, .0555, .0646], rough: .812, m: 3, piso: true },
   madera: { mean: [.2017, .1271, .0768], rough: .504, m: 1.2 }
 };
 const PBR_LOAD = { pend: 0, ok: 0, fail: [] };
@@ -104,11 +106,11 @@ const PBR_LOAD = { pend: 0, ok: 0, fail: [] };
 function pbrMap(name, kind, srgb) {
   const p = PBR[name], c = cnv(1), g = c.getContext('2d'), L = v => Math.round(255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055));
   g.fillStyle = kind === 'color' ? `rgb(${p.mean.map(L).join(',')})` : kind === 'normal' ? 'rgb(128,128,255)' : `rgb(${(p.rough * 255) | 0},${(p.rough * 255) | 0},${(p.rough * 255) | 0})`; g.fillRect(0, 0, 1, 1);
-  const t = new THREE.Texture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  const t = new THREE.Texture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = kind === 'color' ? Math.min(4, maxAniso) : p.piso ? 1 : 2; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
   PBR_LOAD.pend++;
   new THREE.ImageLoader().load(new URL(`assets/textures/${name}/${kind}.jpg`, document.baseURI).href,
     img => { t.image = img; t.dispose(); t.needsUpdate = true; PBR_LOAD.pend--; PBR_LOAD.ok++; }, undefined,
     e => { PBR_LOAD.pend--; PBR_LOAD.fail.push(name + '/' + kind); console.warn('Textura PBR no disponible, queda el color plano:', name, kind, e); });
   return t;
 }
-function loadPBR() { for (const n in PBR) { const k = n.replace(/-(\w)/g, (_, a) => a.toUpperCase()); T[k] = pbrMap(n, 'color', true); T[k + 'N'] = pbrMap(n, 'normal', false); T[k + 'R'] = pbrMap(n, 'rough', false); } }
+function loadPBR() { for (const n in PBR) { const k = n.replace(/-(\w)/g, (_, a) => a.toUpperCase()); T[k] = pbrMap(n, 'color', true); T[k + 'N'] = pbrMap(n, 'normal', false); if (!PBR[n].piso) T[k + 'R'] = pbrMap(n, 'rough', false); } }

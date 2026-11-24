@@ -724,5 +724,18 @@
       "feb_c1"
     ],
     "notes": "critico 2026-11-24: addWindow está en materiales.js; aplicar el mismo criterio de G036 (interior con poca luz + fresnel) a kind 1 y 2. | arte 2026-11-24: windowMaterial (materiales.js): de día el interior de kind 1 y 2 baja de 0,46 a 0,025-0,06 (penumbra, varía por ventana); cortinas a contraluz 0,10-0,22 (antes 0,55) y persianas 0,13 (antes 0,5); el reflejo falso de G036 (calle oscura abajo, cielo arriba con franjas) ahora vale para todas las ventanas, fresnel 0,08 + 0,7·(1-cos)^3, y en las altas el cielo reflejado se corta con franjas oscuras (copas y fachadas de enfrente). Noche sin cambios. Cuentagotas en con_0: Scout PB 148 -> 60 y PA 93 -> 52 (foto 25-37); feb_c1: 931 planta alta render 93-104 vs foto 83-91; vidrio PB 45 vs foto 49."
+  },
+  {
+    "id": "G053",
+    "area": "arte",
+    "sev": 2,
+    "status": "open",
+    "owner": "arte",
+    "title": "Rendimiento en Alta: con las texturas PBR de G036, vp_aerea pasó de 22 a 39 ms y vp_pz_m1 de 27 a 49 ms (más de 33 ms); la carga subió ~9 s",
+    "evidence": [
+      "vp_aerea",
+      "vp_pz_m1"
+    ],
+    "notes": "arte 2026-11-24: abierto a partir del veredicto de guardian-rendimiento sobre G036. | arte 2026-11-24: mapas PBR a 512 px (antes 1024 en adoquín, asfalto, ladrillo, revoque y color de hormigón; assets/textures 3,9 -> 1,2 MB); asfalto y adoquín sin mapa de roughness (constante) y su normal sin anisotropía; anisotropía 4 (antes 8) en el color de todos los PBR y del piso de vainillas, 2 en normales/roughness; granito/Rock030 ya no se carga (G048). Medición A/B alternada contra una copia exportada de 6b01962, Chrome headless GPU Intel, 90 cuadros, calls = mín-máx de 4 cuadros seguidos; la máquina estaba cargada (otras sesiones con los 2 turnos de Chrome, CPU ~87 %), así que los ms son ruidosos. Alta vp_aerea: base 45,7 / 24,1 / 27,1 ms, HEAD 39,8 / 19,8 / 26,1 ms; Alta vp_pz_m1: base 25,8 / 20,2 / 29,2 ms, HEAD 27,5 / 16,7 / 20,6 ms. Media (4 puntos) 16-24 ms en los dos árboles salvo un pico de 32 ms en base. Calls iguales (aérea 435-742 según paridad de sombra en los dos). Carga: base 29 / 23 / 17 s, HEAD 36 / 22 / 19 s (sin diferencia clara). No pude reproducir los 39/49 ms del guardián en el árbol base en estas corridas: falta repetirlo con la máquina libre para confirmar la mejora."
   }
 ]

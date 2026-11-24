@@ -54,8 +54,8 @@ const LUMA = 'vec3(.2126,.7152,.0722)';
 function pbr(mat, name, o = {}) {
   const P = PBR[name], k = name.replace(/-(\w)/g, (_, a) => a.toUpperCase()), f = v => (+v).toFixed(4), v3 = a => `vec3(${a.map(f).join(',')})`;
   const tg = o.target || [1, 1, 1], sat = o.sat ?? 0, amt = o.amt ?? 1, mac = o.mac ?? 0, msc = o.msc ?? .1, wet = o.wet ?? 0, dirt = o.dirt ?? 0, pat = o.pat ?? 0;
-  mat.map = T[k]; mat.normalMap = T[k + 'N']; mat.roughnessMap = T[k + 'R'];
-  mat.normalScale = new V2(o.ns ?? 1, o.ns ?? 1); mat.roughness = (o.rough ?? .8) / P.rough; // la roughness media queda en el valor pedido
+  mat.map = T[k]; mat.normalMap = T[k + 'N']; mat.roughnessMap = T[k + 'R'] || null; // G053: los pisos (asfalto, adoquín) van sin mapa de roughness
+  mat.normalScale = new V2(o.ns ?? 1, o.ns ?? 1); mat.roughness = (o.rough ?? .8) / (T[k + 'R'] ? P.rough : 1); // la roughness media queda en el valor pedido
   const ml = P.mean[0] * .2126 + P.mean[1] * .7152 + P.mean[2] * .0722;
   mat.onBeforeCompile = sh => {
     sh.uniforms.uMacro = { value: T.macro };
