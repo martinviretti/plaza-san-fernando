@@ -65,7 +65,9 @@ function build3deFebrero() {
     for (let y = .35; y < 3; y += .3) box('stucco', cx, y, .06, w - .5, .02, .03, '#e4e1db'); // hiladas del ladrillo pintado
     for (const xx of [x0 + .12, x0 + w - .12]) box('stucco', xx, 0, .06, .24, 6.2, .14, WB); // pilastras laterales
     box('stucco', cx, 3.0, .08, w, .28, .22, WB); box('stucco', cx, 6.0, .1, w + .1, .3, .32, WB); // fajas
-    box('paint', x0 + 1.8, 0, .1, 1.1, 2.5, .05, '#f6f5f2'); box('dark', x0 + 1.95, .05, .13, .55, 2.35, .02, '#2a2622'); // puerta abierta
+    // G033 (feb_c1): puerta más ancha (~1,3 m con el marco) y marco blanco saliente; hoja abierta hacia adentro, se ve de canto a la izquierda
+    for (const s of [-1, 1]) box('stucco', x0 + 1.8 + s * .62, 0, .1, .16, 2.62, .16, WB); box('stucco', x0 + 1.8, 2.5, .1, 1.4, .16, .18, WB); // jambas y dintel
+    box('dark', x0 + 1.8, .02, .07, 1.08, 2.48, .02, '#2a2622'); box('paint', x0 + 1.37, .03, .14, .2, 2.44, .05, '#f6f5f2'); box('polished', x0 + 1.8, 0, .2, 1.4, .05, .3, '#cfcac0'); // vano, hoja y umbral
     for (const xx of [x0 + 3.7, x0 + 6.2]) tw(xx, .8, 1.25, 1.75, 1);
     // G040 (feb_c1): jardín vertical, manto de follaje con relieve (matas de hojas sueltas en varios verdes, alguna flor roja o azul)
     // sobre un bastidor blanco. Hash propio en vez de rnd() para no correr la secuencia aleatoria del resto de la ciudad.
@@ -77,7 +79,8 @@ function build3deFebrero() {
         box('dark', x + (b - .5) * .04, y - s / 2 + (c - .5) * .04, .14 + .03 * c, s, s * (.7 + .5 * a), .05 + .04 * b, flor ? (b > .5 ? '#8a2c34' : '#34407e') : VERDES[Math.floor(c * VERDES.length)], (a - .5) * .9, (b - .5) * .9, (c - .5) * 1.6); } }
     aire(x0 + 4.95, 4.3); box('metal', x0 + 2.75, 2.2, .1, .14, .26, .14, '#2a2c2c'); // split (feb_c1) y aplique junto a la puerta
     for (const xx of [x0 + 1.4, x0 + 3.7, x0 + 6.2]) { tw(xx, 3.35, 1.15, 2.15, 1); box('metal', xx, 3.9, .2, 1.2, .04, .04, '#1c1f1f'); for (let b = -.55; b < .56; b += .11) box('metal', xx + b, 3.35, .2, .02, .55, .02, '#1c1f1f'); } // barandas de hierro bajas
-    box('roof', cx, 6.3, -.25, w, 1.35, .12, '#4c5053', -.32); box('roofFlat', cx, 6.3, -8.6, w, 1.25, 16, '#55595b'); // mansarda
+    box('roof', cx, 6.3, -.25, w, 1.35, .12, '#727a7f', -.32); box('roofFlat', cx, 6.3, -8.6, w, 1.25, 16, '#55595b'); // mansarda
+    for (const s of [-.45, -.15, .15, .45]) box('roof', cx, 6.975 + s * .949 - .015, -.25 - s * .315 + .065, w, .03, .02, '#5c6368', -.32); // G033 (feb_c1): pizarra gris con hiladas
     worldRect(x0, -16, x0 + w, .2); }
   // esquina con Sarmiento: casona blanca de piedra almohadillada, basamento y 2 plantas altas, persianas grises (Juzgado de Paz)
   { const x0 = 67, w = 14.52, cx = x0 + w / 2, W = '#ecebe6', T = '#f6f5f1';
@@ -89,7 +92,13 @@ function build3deFebrero() {
     for (let k = 0; k < 4; k++) { const xx = x0 + 1.9 + k * 3.6;
       fwin(xx, 2.35, 1.5, 3.2, 1, T); box('paint', xx, 3.4, .14, 1.5, 2.15, .03, '#a9aaa6'); box('stucco', xx, 5.65, .16, 2.0, .22, .3, T);
       fwin(xx, 8.4, 1.5, 2.4, 1, T); box('paint', xx, 10.35, .14, 1.5, .45, .03, '#a9aaa6'); }
-    for (let k = 0; k < 4; k++) box('stucco', x0 + 1.6 + k * 3.6, 0, 1.0, 1.2, .5, .6, '#8d8f8a');
+    // G033 (feb_c3): cinco macetas cuadradas de fibrocemento gris contra el basamento, con arbustos redondeados (antes, cajas grises sin plantas).
+    // Posiciones medidas con el paso de ventanas de la foto (≈44 px/m). Hash propio para no correr rnd().
+    { const hs = i => { const s = Math.sin(i * 91.17 + 12.3) * 43758.5453; return s - Math.floor(s); }, VERDES = ['#3f6f2e', '#4a7d35', '#355f28', '#57893d'];
+      [72.0, 74.3, 76.6, 78.9, 81.0].forEach((mx, k) => { const zc = .42;
+        box('concrete', mx, 0, zc, .52, .56, .52, '#8e918f'); box('concrete', mx, .56, zc, .56, .04, .56, '#9a9d9b'); box('dark', mx, .58, zc, .46, .02, .46, '#3b2f25');
+        for (let j = 0; j < 24; j++) { const a = hs(k * 31 + j), b = hs(k * 31 + j + 7.7), c = hs(k * 31 + j + 15.1), r = .22 * Math.sqrt(a), t = b * 6.283, s = .09 + .08 * c;
+          box('dark', mx + r * Math.cos(t), .6 + .3 * c * (1 - a * .6), zc + r * Math.sin(t), s, s * .9, s, VERDES[j % VERDES.length], a * 1.2, b * 1.5, c); } }); }
     regF(x0, x0 + w, false); worldRect(x0, -20, x0 + w, .2); }
   pop(); flush(SCENEROOT);
 }
