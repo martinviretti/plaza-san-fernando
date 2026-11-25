@@ -800,7 +800,7 @@
     "evidence": [
       "con_36"
     ],
-    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): G019 pedía gris malva; en main tira demasiado a rosa a la distancia de control."
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): G019 pedía gris malva; en main tira demasiado a rosa a la distancia de control. | arte 2026-11-25: target del adoquín (materiales.js, M.pavers) [.1333, .0863, .0929] -> [.097, .093, .088] (lineal): misma luminancia (~.095), de malva saturado (r/g 1,54) a gris neutro apenas cálido (r/g 1,04, b/g ,95). Cuentagotas sobre la calzada de vp_con_36: antes Media sRGB (140,123,122) r/g 1,13 y Alta (88,65,65) r/g 1,35 / sat ,26; ahora Media (129,125,120) y Alta (120,115,110), r/g 1,04 b/g ,96 sat ,08. La foto con_36 (ago 2024, nublado) da (108-118, 104-116, 111-122): gris con un pelo de frío por el cielo cubierto; con sol el render queda apenas cálido, como pidió el crítico. Como es el material M.pavers (color de vértice blanco), cuando otra sesión pase la calzada de Madero a 'pavers' toma este mismo tono. Capturas: scratchpad arte-t4/out/base_alta_con36.png (antes) y fin_alta_con36.png / fin_media_con36.png (después)."
   },
   {
     "id": "G059",

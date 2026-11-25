@@ -91,7 +91,9 @@ function buildMaterials() {
   // G048: piso de veredas y plaza = baldosa de vainillas procedural (texturas.js), mate; el tono lo da el color de vértice.
   // Manchas de desgaste a escala de metros (antiTile) para que la grilla de 0,8 m no se repita a la vista.
   M.granite = std({ map: T.granite, normalMap: T.graniteN, normalScale: ns(.8), vertexColors: true, roughness: .9 }); antiTile(M.granite, .2, .045);
-  M.pavers = pbr(std({}), 'adoquin', { target: [.1333, .0863, .0929], sat: .35, rough: .82, ns: 1, mac: .2, msc: .08 });
+  // G058: adoquín gris neutro apenas cálido (con_36, ago 2024; sirve también para Madero). Antes [.1333, .0863, .0929] = malva
+  // rosado saturado (r/g 1,54 en lineal); ahora r/g 1,04 y b/g ,95 con la misma luminancia (~.095).
+  M.pavers = pbr(std({}), 'adoquin', { target: [.097, .093, .088], sat: .35, rough: .82, ns: 1, mac: .2, msc: .08 });
   M.asphalt = pbr(std({}), 'asfalto', { target: [.0824, .0844, .0886], sat: .2, rough: .93, ns: .7, mac: .26, msc: .05 });
   M.concrete = pbr(std({ vertexColors: true }), 'hormigon', { target: [.5626, .5499, .5251], rough: .9, ns: .8, wet: .5, dirt: .6 });
   M.roofFlat = pbr(std({ vertexColors: true }), 'hormigon', { target: [.5626, .5499, .5251], rough: .95, ns: .6, mac: .2, dirt: 1 });
