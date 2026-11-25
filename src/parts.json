@@ -8,6 +8,7 @@
  "core/materiales.js",
  "core/geometria.js",
  "world/calles.js",
+ "world/semaforos.js",
  "world/plaza.js",
  "buildings/iglesia.js",
  "buildings/municipalidad.js",
