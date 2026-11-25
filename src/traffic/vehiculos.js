@@ -15,13 +15,14 @@ class Path {
   sample(s, out, tan) { s = clamp(s, 0, this.len); let i = this.i; if (s < this.cum[i]) i = 0; while (i < this.p.length - 2 && this.cum[i + 1] < s) i++; this.i = i; const a = this.p[i], b = this.p[i + 1], L = (this.cum[i + 1] - this.cum[i]) || 1, k = (s - this.cum[i]) / L; out.lerpVectors(a, b, k); if (tan) tan.subVectors(b, a).normalize(); }
   at(s) { s = clamp(s, 0, this.len); let i = 0; while (i < this.p.length - 2 && this.cum[i + 1] < s) i++; const L = (this.cum[i + 1] - this.cum[i]) || 1; return new V3().lerpVectors(this.p[i], this.p[i + 1], (s - this.cum[i]) / L); }
 }
-function buildRoute(li, startT, maxTurns = 2) {
+// force: índice de la calle donde dobla sí o sí (y en ninguna otra); sin force, dobla al azar hasta maxTurns veces
+function buildRoute(li, startT, maxTurns = 2, force = null) {
   let L = LANES[li], t = startT; const pts = [lanePt(L, t)]; let turns = 0;
   for (let guard = 0; guard < 8; guard++) {
     const cross = LANES.filter(o => o.axis !== L.axis).filter(o => (o.c - t) * L.dir > 6.5).sort((a, b) => (a.c - b.c) * L.dir);
     if (!cross.length) { pts.push(lanePt(L, L.dir * EXT)); break; }
     const O = cross[0];
-    if (turns < maxTurns && Math.random() < .34) { const r = 6, ip = lanePt(L, O.c), p0 = lanePt(L, O.c - L.dir * r), p2 = lanePt(O, L.c + O.dir * r); pts.push(p0); for (let k = 1; k < 10; k++) { const u = k / 10; pts.push(new V3().addScaledVector(p0, (1 - u) * (1 - u)).addScaledVector(ip, 2 * (1 - u) * u).addScaledVector(p2, u * u)); } pts.push(p2); t = L.c + O.dir * r; L = O; turns++; }
+    if (force !== null ? O === LANES[force] && turns === 0 : turns < maxTurns && Math.random() < .34) { const r = 6, ip = lanePt(L, O.c), p0 = lanePt(L, O.c - L.dir * r), p2 = lanePt(O, L.c + O.dir * r); pts.push(p0); for (let k = 1; k < 10; k++) { const u = k / 10; pts.push(new V3().addScaledVector(p0, (1 - u) * (1 - u)).addScaledVector(ip, 2 * (1 - u) * u).addScaledVector(p2, u * u)); } pts.push(p2); t = L.c + O.dir * r; L = O; turns++; }
     else t = O.c + L.dir * .1;
   }
   const P = new Path(pts); P.ints = []; P.zones = [];
@@ -337,9 +338,11 @@ function syncFleet(cam) {
     const r = c.rig; if (!r.root.visible) continue;
     const M = r.body.matrixWorld; _sph.center.setFromMatrixPosition(M); _sph.radius = r.d.L / 2 + 12;
     if (cam && !_fr.intersectsSphere(_sph)) continue;
-    const F = FLEET[c.kind]; if (F.n >= F.cap) continue; const i = F.n++;
-    F.paint.setMatrixAt(i, M); F.detail.setMatrixAt(i, M); F.lens.setMatrixAt(i, M); F.paint.setColorAt(i, r.color); F.metal.setX(i, r.metal); F.liv.setXYZW(i, ...r.liv);
-    F.inst.setXYZW(i, r.pu, r.pv, c.brake, c.mode === 'drive' || c.mode === 'man' ? 1 : 0);
+    if (!r.solo) { // el colectivo (r.solo) es su propia malla: acá solo aporta las ruedas
+      const F = FLEET[c.kind]; if (F.n >= F.cap) continue; const i = F.n++;
+      F.paint.setMatrixAt(i, M); F.detail.setMatrixAt(i, M); F.lens.setMatrixAt(i, M); F.paint.setColorAt(i, r.color); F.metal.setX(i, r.metal); F.liv.setXYZW(i, ...r.liv);
+      F.inst.setXYZW(i, r.pu, r.pv, c.brake, c.mode === 'drive' || c.mode === 'man' ? 1 : 0);
+    }
     const far = cam && _sph.center.distanceToSquared(_cp) > WHEEL_FAR2;
     for (const w of r.wheels) { if (far) { if (nl < WHEEL_CAP) WHEELS_LO.setMatrixAt(nl++, w.w.matrixWorld); } else if (nw < WHEEL_CAP) WHEELS.setMatrixAt(nw++, w.w.matrixWorld); }
   }
@@ -356,14 +359,56 @@ function makeCar(kind, color) {
   const P = CAR_PROF[kind], zr = Math.min(...P.top.map(p => p[0]));
   return { root, body, wheels, d, beam, color: new THREE.Color(color), metal: l > .85 || l < .09 ? .15 : 1, pu: (pl % 4) * PLATE_W / 512, pv: -Math.floor(pl / 4) * PLATE_H / 512, liv: [0, d.yb, zr, P.win[0][1] - .03] };
 }
+// G004: colectivo verde y blanco (pz_b3). Una sola malla fusionada con color por vértice (1 draw call + su sombra); las ruedas van a la
+// malla instanciada de todos los autos. Carrocería de cajas: pollera verde con filete rojo, cintura blanca, banda de ventanillas oscura
+// con parantes blancos, filete verde y techo blanco redondeado; parabrisas alto, cartel de recorrido, puertas del lado derecho (−x local).
+const BUS_DIMS = { L: 11.6, W: 2.5, wr: .5, tw: .27, wb: 5.85, wo: .33, yb: .32 };
+let BUS_GEO = null, BUS_MAT = null;
+function busGeo() {
+  if (BUS_GEO) return BUS_GEO;
+  const d = BUS_DIMS, W = d.W, hz = d.L / 2, AX = [d.wo + d.wb / 2, d.wo - d.wb / 2], parts = [];
+  const add = (g, hex) => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); const c = new THREE.Color(hex), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) c.toArray(a, i); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); parts.push(g); };
+  const B = (hex, w, y0, y1, z0, z1, x = 0) => add(new THREE.BoxGeometry(w, y1 - y0, z1 - z0).translate(x, (y0 + y1) / 2, (z0 + z1) / 2), hex);
+  const VERDE = '#1f7a45', BLANCO = '#eeefeb', VIDRIO = '#14191c', ROJO = '#b3202a';
+  // pollera verde cortada en los pasaruedas (con el hueco oscuro adentro)
+  const cuts = [-hz, AX[1] - .72, AX[1] + .72, AX[0] - .72, AX[0] + .72, hz];
+  for (let k = 0; k < cuts.length; k += 2) B(VERDE, W, d.yb, 1.05, cuts[k], cuts[k + 1]);
+  for (const az of AX) { B('#0c0c0c', W - .5, d.yb, 1.05, az - .72, az + .72); B(VERDE, W, 1.02, 1.05, az - .72, az + .72); }
+  B(ROJO, W + .01, 1.02, 1.08, -hz + .02, hz - .02);
+  B(BLANCO, W, 1.05, 1.32, -hz, hz);
+  // banda de ventanillas: vidrio apenas adentro y parantes blancos cada ~1,45 m
+  B(VIDRIO, W - .03, 1.32, 2.36, -hz + .12, hz - .12);
+  for (let z = -hz + .06; z <= hz - .05; z += (d.L - .12) / 8) B(BLANCO, W + .005, 1.32, 2.36, z - .07, z + .07);
+  B(VERDE, W + .006, 2.36, 2.46, -hz, hz);
+  add(new RoundedBoxGeometry(W, .6, d.L, 2, .14).translate(0, 2.7, 0), BLANCO);
+  // trompa: parabrisas alto partido, cartel de recorrido, faros; cola: luneta y faros rojos
+  B(VIDRIO, W - .2, 1.1, 2.62, hz - .01, hz + .012); B(BLANCO, .06, 1.1, 2.62, hz, hz + .02);
+  B('#0a0a0a', 1.9, 2.66, 2.92, hz - .01, hz + .016); B('#e08a1c', 1.3, 2.74, 2.84, hz, hz + .022);
+  for (const s of [-1, 1]) { B('#f2f1ea', .34, .55, .72, hz - .01, hz + .016, s * .9); B('#d77a18', .14, .55, .72, hz - .01, hz + .016, s * 1.12); B(ROJO, .22, .5, 1.0, -hz - .016, -hz + .01, s * 1.05); }
+  B(VIDRIO, W - .5, 1.75, 2.55, -hz - .012, -hz + .01); B('#1a1a1a', 1.6, .35, .55, hz - .01, hz + .03);
+  // puertas (lado derecho, −x): delantera y central, vidriadas casi enteras
+  for (const [z0, z1] of [[hz - 1.55, hz - .5], [-.55, .65]]) { B('#2a3034', .02, .45, 2.5, z0, z1, -W / 2 - .006); B(VIDRIO, .02, .9, 2.4, z0 + .06, z1 - .06, -W / 2 - .012); }
+  // espejos colgados adelante
+  for (const s of [-1, 1]) B('#111', .08, 1.9, 2.25, hz - .05, hz + .25, s * (W / 2 + .2));
+  return BUS_GEO = mergeGeometries(parts);
+}
+function makeBus() {
+  const d = BUS_DIMS, root = new THREE.Group(), body = new THREE.Group(); root.add(body); root.userData.car = true;
+  if (!BUS_MAT) BUS_MAT = std({ vertexColors: true, roughness: .38, metalness: 0, envMap: CAR_ENV, envMapIntensity: .9 });
+  const mesh = new THREE.Mesh(busGeo(), BUS_MAT); mesh.castShadow = true; mesh.receiveShadow = true; body.add(mesh);
+  const wheels = [], xo = d.W / 2 - d.tw / 2 - .1;
+  for (const [x, z, front] of [[-xo, d.wo + d.wb / 2, 1], [xo, d.wo + d.wb / 2, 1], [-xo, d.wo - d.wb / 2, 0], [xo, d.wo - d.wb / 2, 0], [-(xo - d.tw - .02), d.wo - d.wb / 2, 0], [xo - d.tw - .02, d.wo - d.wb / 2, 0]]) { const piv = new THREE.Object3D(); piv.position.set(x, d.wr, z); root.add(piv); const w = new THREE.Object3D(); w.scale.set(d.tw, d.wr, d.wr); if (x < 0) w.rotation.y = Math.PI; piv.add(w); wheels.push({ piv, w, front }); }
+  const beam = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 10).rotateX(-Math.PI / 2).translate(0, .03, d.L / 2 + 5), BEAM_MAT); beam.renderOrder = 3; beam.visible = false; root.add(beam);
+  return { root, body, wheels, d, beam, solo: true };
+}
 // G059: patrullero municipal estacionado (pz_f1): utilitario tipo Kangoo blanco liso con la librea de la Municipalidad
 function patrullero(x, z, yaw) { const c = staticParked(x, z, yaw, 'van'), r = c.rig; r.color.set('#f3f4f1'); r.metal = .15; r.liv[0] = 1; return c; }
 // luces según la hora (n = noche 0..1): compartidas por todos los autos; el reflejo de la calle se apaga de noche
-function carLights(n) { CAR_U.uHead.value = .2 + n * 6; CAR_U.uTail.value = .3 + n * 1.6; BEAM_MAT.opacity = n * .28; const env = lerp(1, .12, n); MAT_PAINT.envMapIntensity = 1.1 * env; MAT_DETAIL.envMapIntensity = 1.2 * env; MAT_LENS.envMapIntensity = 2.4 * env; MAT_WHEEL.envMapIntensity = env; }
+function carLights(n) { CAR_U.uHead.value = .2 + n * 6; CAR_U.uTail.value = .3 + n * 1.6; BEAM_MAT.opacity = n * .28; const env = lerp(1, .12, n); MAT_PAINT.envMapIntensity = 1.1 * env; MAT_DETAIL.envMapIntensity = 1.2 * env; MAT_LENS.envMapIntensity = 2.4 * env; MAT_WHEEL.envMapIntensity = env; if (BUS_MAT) BUS_MAT.envMapIntensity = .9 * env; }
 const CARS = [], ALLCARS = [];
 let carId = 0;
 class Car {
-  constructor(kind = pickKind(), color = mpick(CAR_COLORS)) { this.id = carId++; this.kind = kind; this.rig = makeCar(kind, color); this.len = this.rig.d.L; this.v = 0; this.s = 0; this.path = null; this.active = false; this.mode = 'drive'; this.pos = new V3(); this.hx = 1; this.hz = 0; this.yaw = 0; this.v0 = MR(8, 11); this.brake = 0; this.acc = 0; this.park = null; this.ignorePed = null; this.spot = null; this.tan = new V3(); this.steer = 0; scene.add(this.rig.root); this.rig.root.visible = false; CARS.push(this); ALLCARS.push(this); }
+  constructor(kind = pickKind(), color = mpick(CAR_COLORS)) { this.id = carId++; this.kind = kind; this.rig = kind === 'bus' ? makeBus() : makeCar(kind, color); this.len = this.rig.d.L; this.v = 0; this.s = 0; this.path = null; this.active = false; this.mode = 'drive'; this.pos = new V3(); this.hx = 1; this.hz = 0; this.yaw = 0; this.v0 = MR(8, 11); this.brake = 0; this.acc = 0; this.park = null; this.ignorePed = null; this.spot = null; this.tan = new V3(); this.steer = 0; scene.add(this.rig.root); this.rig.root.visible = false; CARS.push(this); ALLCARS.push(this); }
   lights(n) { carLights(n); this.rig.beam.visible = n > .05 && (this.mode === 'drive' || this.mode === 'man'); }
   start(path, s = 0, v = 4) { this.path = path; this.s = s; this.v = v; this.active = true; this.mode = 'drive'; this.decided = false; this.rig.root.visible = true; path.sample(s, this.pos, this.tan); this.hx = this.tan.x; this.hz = this.tan.z; this.yaw = Math.atan2(this.hx, this.hz); this.render(0); }
   release() { for (const I of INTS) if (I.owner === this) I.owner = null; }
@@ -406,6 +451,16 @@ class Car {
     }
   }
 }
+// G004: el colectivo baja por Madero y dobla a la izquierda en Constitución hacia Sarmiento (en pz_b3 se lo ve de costado sobre
+// Constitución, cerca de la esquina con Madero, yendo a −x). Usa el mismo IDM y las mismas intersecciones que los autos. Nunca queda
+// inactivo (así el juego y spawnCar no lo reciclan como auto): al terminar el recorrido espera escondido y vuelve a entrar por Madero.
+class Bus extends Car {
+  constructor() { super('bus', '#ffffff'); this.wait = 0; }
+  go(s = 0) { this.v0 = MR(7, 8.5); this.start(buildRoute(2, -LANES[2].dir * EXT, 1, 0), s, s ? 5 : 8); }
+  despawn() { this.release(); this.mode = 'wait'; this.v = 0; this.rig.root.visible = false; this.pos.set(0, 0, 9e3); this.wait = MR(20, 50); }
+  update(dt, t) { if (this.mode !== 'wait') return super.update(dt, t); this.wait -= dt; if (this.wait <= 0 && entryClear(LANES[2])) this.go(); }
+}
+let BUS = null;
 function pickKind() { const r = Math.random(); return r < .2 ? 'sedan' : r < .4 ? 'hatch' : r < .57 ? 'hatch2' : r < .74 ? 'suv' : r < .87 ? 'pickup' : 'van'; }
 let TARGET_CARS = 14;
 function entryClear(L) { const p = lanePt(L, -L.dir * EXT); return !CARS.some(c => c.active && c.pos.distanceTo(p) < 16); }
@@ -431,8 +486,10 @@ function initTraffic() {
     z -= L / 2 + MR(.7, 1.5) + (Math.random() < .1 ? MR(3, 6) : 0);
   }
   for (const sp of SPOTS) if (Math.random() < .55) { const c = new Car(); c.active = true; c.mode = 'parked'; c.pos.set(sp.x, 0, sp.z); c.hx = CDIR; c.hz = 0; c.yaw = Math.atan2(CDIR, 0); c.rig.root.visible = true; c.render(0); c.spot = sp; sp.car = c; c.leaveAt = MR(20, 120); }
+  // el colectivo arranca ya sobre Madero, antes de 3 de Febrero (s ≈ 230 de los 300 m de entrada)
+  BUS = new Bus(); BUS.go(MR(215, 240));
   let n = 0, guard = 0;
   while (n < TARGET_CARS - 3 && guard++ < 200) { const li = Math.floor(Math.random() * 4), L = LANES[li], P = buildRoute(li, -L.dir * EXT), s = MR(200, Math.max(210, P.len - 60)), q = P.at(s); if (CARS.some(c => c.active && c.pos.distanceTo(q) < 14)) continue; const car = new Car(); car.start(P, s, MR(3, 6)); n++; }
 }
 // modo prueba: acceso a la flota para capturas de cerca y mediciones (herramientas de QA)
-if (TEST) window.__autos = { Car, ALLCARS, CAR_DIMS, FLEET, WHEELS, carGeo };
+if (TEST) window.__autos = { Car, ALLCARS, CAR_DIMS, FLEET, WHEELS, carGeo, get bus() { return BUS; } };

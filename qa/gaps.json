@@ -48,7 +48,8 @@
     "title": "No hay colectivos; por Madero pasa uno verde y blanco",
     "evidence": [
       "pz_b3"
-    ]
+    ],
+    "notes": "plaza-vida 2026-11-25: un colectivo (clase Bus en vehiculos.js) de 11,6 x 2,5 m: una sola malla fusionada con color por vértice (pollera verde con filete rojo, cintura blanca, ventanillas oscuras con parantes blancos, filete verde, techo blanco redondeado, parabrisas alto, cartel de recorrido, puertas del lado derecho) = 1 draw call + sombra; las 6 ruedas (traseras duales) van a la malla instanciada de ruedas. Usa el IDM y las intersecciones de los autos (mismo Car.update). Recorrido: baja por Madero y dobla a la izquierda en Constitución hacia Sarmiento; en pz_b3 (cámara (15,8; −15) a 42°, mira a −z) el colectivo está de costado sobre Constitución, ~28° a la derecha, en x ≈ 34, yendo a −x: por eso dobla ahí (buildRoute ganó el parámetro force). Nunca queda inactivo (así spawnCar y el juego no lo reciclan): al terminar espera 20-50 s escondido y vuelve a entrar por Madero. Media: vp_aerea 233-333 calls (antes máx 336), vp_pz_b3 220, 16-38 ms. Supuestos: carrocería genérica (sin marca ni número de línea), librea simplificada de la foto lejana (la franja roja/verde en diagonal de la trompa no se modeló), sin parada. Capturas en Media: qa/out/g004_bus_madero.png, g004_bus_doblando.png, g004_bus_vp_pz_b3.png, g004_bus_alto.png, g004_bus_andando.png."
   },
   {
     "id": "G005",
