@@ -1,14 +1,18 @@
 {
- "date": "2026-11-24T23:40:38.158Z",
- "commit": "081b228",
+ "date": "2026-11-25T20:46:54.081Z",
+ "commit": "507f520",
  "quality": "media",
- "method": "guardian-rendimiento: Chrome headless con GPU Intel (ANGLE D3D11), rAF real 90 cuadros, calls = máx de 6 cuadros (3 muestras x 2 por la paridad del mapa de sombra). Los puntos con remedido=true tuvieron un pico por carga de la máquina (otra sesión de QA) y se tomó la mejor de 2 repeticiones posteriores.",
- "loadSec": 32.6,
+ "method": "guardian-rendimiento tanda 4: Chrome headless GPU Intel (ANGLE D3D11), 1280x760, 2 corridas A/B alternadas contra copia de f60ed48. avgMs/p95Ms = rAF real 90 cuadros (mejor de 2 corridas); calls/tris = máx de 2 cuadros con info.autoReset=false alrededor de composer.render() (máx de las 2 corridas); syncMedMs = mediana de 15 x (composer.render() + readPixels 1 px), inflado por la espera pero útil para A/B. remedido=true: una de las 2 corridas tuvo pico por carga externa de la máquina (CPU 73-100 % por Teams/Edge, sin otros turnos de QA).",
+ "loadSec": 34.4,
+ "loadSecRuns": [
+  34.4,
+  27.3
+ ],
  "gpu": "ANGLE (Intel, Intel(R) Graphics (0x00007D45) Direct3D11 vs_5_0 ps_5_0, D3D11)",
  "memory": {
-  "geometries": 154,
-  "textures": 274,
-  "programs": 114
+  "geometries": 165,
+  "textures": 302,
+  "programs": 123
  },
  "estTexMB": 145.9,
  "budget": {
@@ -19,207 +23,247 @@
  },
  "perf": {
   "vp_feb_c1": {
-   "avgMs": 17.1,
-   "p95Ms": 33.3,
-   "calls": 135,
-   "tris": 1429813
+   "avgMs": 16.5,
+   "p95Ms": 25.4,
+   "calls": 132,
+   "tris": 1548075,
+   "syncMedMs": 29.9
   },
   "vp_feb_c2": {
-   "avgMs": 16.3,
-   "p95Ms": 24.7,
-   "calls": 129,
-   "tris": 1374615,
-   "remedido": true
+   "avgMs": 16.5,
+   "p95Ms": 27.3,
+   "calls": 125,
+   "tris": 1517655,
+   "syncMedMs": 24.4
   },
   "vp_feb_c3": {
-   "avgMs": 18.3,
-   "p95Ms": 41.5,
-   "calls": 129,
-   "tris": 1399591
+   "avgMs": 16.5,
+   "p95Ms": 24.2,
+   "calls": 125,
+   "tris": 1507803,
+   "syncMedMs": 62
   },
   "vp_torre_2": {
-   "avgMs": 18.9,
-   "p95Ms": 52.8,
-   "calls": 174,
-   "tris": 1644910
+   "avgMs": 18,
+   "p95Ms": 43.4,
+   "calls": 187,
+   "tris": 1807898,
+   "syncMedMs": 70.4
   },
   "vp_con_-24": {
-   "avgMs": 20.1,
-   "p95Ms": 52.4,
-   "calls": 142,
-   "tris": 1572033
+   "avgMs": 21.3,
+   "p95Ms": 54.8,
+   "calls": 163,
+   "tris": 1714339,
+   "syncMedMs": 44.3
   },
   "vp_con_0": {
-   "avgMs": 20.3,
-   "p95Ms": 57.2,
-   "calls": 193,
-   "tris": 1766276
+   "avgMs": 16.2,
+   "p95Ms": 26.1,
+   "calls": 205,
+   "tris": 1902278,
+   "syncMedMs": 43.4
   },
   "vp_con_12": {
-   "avgMs": 16.3,
-   "p95Ms": 22.9,
-   "calls": 178,
-   "tris": 1754806,
-   "remedido": true
+   "avgMs": 20.4,
+   "p95Ms": 47.5,
+   "calls": 189,
+   "tris": 1886214,
+   "syncMedMs": 85.3
   },
   "vp_con_24": {
-   "avgMs": 16.4,
-   "p95Ms": 24.3,
-   "calls": 177,
-   "tris": 1755690,
-   "remedido": true
+   "avgMs": 16.6,
+   "p95Ms": 26.7,
+   "calls": 191,
+   "tris": 1893341,
+   "syncMedMs": 72.3
   },
   "vp_con_36": {
-   "avgMs": 16.5,
-   "p95Ms": 33.6,
-   "calls": 148,
-   "tris": 1561581
+   "avgMs": 16.4,
+   "p95Ms": 27.6,
+   "calls": 156,
+   "tris": 1678548,
+   "syncMedMs": 64.6,
+   "remedido": true
   },
   "vp_mad_-24": {
-   "avgMs": 16.8,
-   "p95Ms": 31.7,
-   "calls": 144,
-   "tris": 1451871
+   "avgMs": 16.6,
+   "p95Ms": 25.2,
+   "calls": 146,
+   "tris": 1564549,
+   "syncMedMs": 54.3
   },
   "vp_mad_-36": {
-   "avgMs": 16.4,
-   "p95Ms": 31.2,
-   "calls": 143,
-   "tris": 1442087
+   "avgMs": 16.3,
+   "p95Ms": 25.6,
+   "calls": 148,
+   "tris": 1554635,
+   "syncMedMs": 56.1
   },
   "vp_mad_12": {
-   "avgMs": 17.8,
-   "p95Ms": 41.6,
+   "avgMs": 16.6,
+   "p95Ms": 23.7,
    "calls": 144,
-   "tris": 1462525
+   "tris": 1596771,
+   "syncMedMs": 46.7
   },
   "vp_mad_24": {
    "avgMs": 16.3,
-   "p95Ms": 31.3,
-   "calls": 127,
-   "tris": 1418103
+   "p95Ms": 23,
+   "calls": 141,
+   "tris": 1557839,
+   "syncMedMs": 43.3,
+   "remedido": true
   },
   "vp_mad_36": {
-   "avgMs": 16.3,
-   "p95Ms": 29.8,
-   "calls": 94,
-   "tris": 1288033
+   "avgMs": 16.4,
+   "p95Ms": 21.7,
+   "calls": 105,
+   "tris": 1407665,
+   "syncMedMs": 45.8,
+   "remedido": true
   },
   "vp_sar_-12": {
-   "avgMs": 16.4,
-   "p95Ms": 34.2,
-   "calls": 131,
-   "tris": 1479867
+   "avgMs": 16.5,
+   "p95Ms": 24.8,
+   "calls": 144,
+   "tris": 1607306,
+   "syncMedMs": 49.5
   },
   "vp_sar_-24": {
    "avgMs": 16.3,
-   "p95Ms": 36.1,
-   "calls": 138,
-   "tris": 1503602
+   "p95Ms": 24.2,
+   "calls": 148,
+   "tris": 1615646,
+   "syncMedMs": 56.2
   },
   "vp_sar_-36": {
-   "avgMs": 16.3,
-   "p95Ms": 32.9,
-   "calls": 124,
-   "tris": 1469055
+   "avgMs": 16.7,
+   "p95Ms": 26.7,
+   "calls": 134,
+   "tris": 1600481,
+   "syncMedMs": 59.5
   },
   "vp_sar_0": {
-   "avgMs": 16.5,
-   "p95Ms": 30.5,
-   "calls": 130,
-   "tris": 1480335
+   "avgMs": 16.6,
+   "p95Ms": 21.8,
+   "calls": 140,
+   "tris": 1601239,
+   "syncMedMs": 49.4
   },
   "vp_sar_12": {
-   "avgMs": 18.4,
-   "p95Ms": 46.4,
-   "calls": 126,
-   "tris": 1449939
+   "avgMs": 16.5,
+   "p95Ms": 25.4,
+   "calls": 140,
+   "tris": 1573022,
+   "syncMedMs": 39.7,
+   "remedido": true
   },
   "vp_sar_24": {
-   "avgMs": 16.6,
-   "p95Ms": 35,
-   "calls": 133,
-   "tris": 1486298
+   "avgMs": 16.5,
+   "p95Ms": 25.4,
+   "calls": 138,
+   "tris": 1517470,
+   "syncMedMs": 50.1,
+   "remedido": true
   },
   "vp_sar_36": {
-   "avgMs": 16.7,
-   "p95Ms": 34.8,
-   "calls": 103,
-   "tris": 1321323
+   "avgMs": 16.4,
+   "p95Ms": 24.8,
+   "calls": 125,
+   "tris": 1431164,
+   "syncMedMs": 52.1
   },
   "vp_pz_c2": {
-   "avgMs": 16.8,
-   "p95Ms": 40,
-   "calls": 197,
-   "tris": 1676794
+   "avgMs": 16.4,
+   "p95Ms": 33.3,
+   "calls": 231,
+   "tris": 1859127,
+   "syncMedMs": 34.9
   },
   "vp_pz_b1": {
-   "avgMs": 17.4,
-   "p95Ms": 41.6,
-   "calls": 213,
-   "tris": 1767174
+   "avgMs": 16.4,
+   "p95Ms": 28.2,
+   "calls": 208,
+   "tris": 1831791,
+   "syncMedMs": 45.9
   },
   "vp_pz_n1": {
    "avgMs": 16.5,
-   "p95Ms": 33.6,
-   "calls": 170,
-   "tris": 1629966
+   "p95Ms": 27.9,
+   "calls": 182,
+   "tris": 1746411,
+   "syncMedMs": 28,
+   "remedido": true
   },
   "vp_pz_f1": {
-   "avgMs": 16.3,
-   "p95Ms": 28.8,
-   "calls": 152,
-   "tris": 1537580
+   "avgMs": 16.4,
+   "p95Ms": 24.6,
+   "calls": 153,
+   "tris": 1660234,
+   "syncMedMs": 36.1,
+   "remedido": true
   },
   "vp_pz_c3": {
-   "avgMs": 16.8,
-   "p95Ms": 27.4,
-   "calls": 214,
-   "tris": 1653710,
+   "avgMs": 16.4,
+   "p95Ms": 29.3,
+   "calls": 232,
+   "tris": 1865269,
+   "syncMedMs": 68.5,
    "remedido": true
   },
   "vp_esq_sc": {
    "avgMs": 16.5,
-   "p95Ms": 29.2,
-   "calls": 115,
-   "tris": 1362559
+   "p95Ms": 24,
+   "calls": 118,
+   "tris": 1464119,
+   "syncMedMs": 38.6,
+   "remedido": true
   },
   "vp_pz_m1": {
-   "avgMs": 16.3,
-   "p95Ms": 26.2,
-   "calls": 206,
-   "tris": 1630596,
+   "avgMs": 16.6,
+   "p95Ms": 27.9,
+   "calls": 225,
+   "tris": 1842006,
+   "syncMedMs": 37.9,
    "remedido": true
   },
   "vp_pz_b3": {
-   "avgMs": 16.8,
-   "p95Ms": 37.4,
-   "calls": 201,
-   "tris": 1883794
+   "avgMs": 16.4,
+   "p95Ms": 31,
+   "calls": 217,
+   "tris": 2026270,
+   "syncMedMs": 59.6
   },
   "vp_pz_r1": {
    "avgMs": 16.4,
-   "p95Ms": 32.1,
-   "calls": 166,
-   "tris": 1622728
+   "p95Ms": 26.9,
+   "calls": 192,
+   "tris": 1756394,
+   "syncMedMs": 52.1
   },
   "vp_mad_0": {
-   "avgMs": 16.6,
-   "p95Ms": 29,
-   "calls": 140,
-   "tris": 1448435
+   "avgMs": 16.3,
+   "p95Ms": 26.7,
+   "calls": 142,
+   "tris": 1574757,
+   "syncMedMs": 28.5,
+   "remedido": true
   },
   "vp_aerea": {
-   "avgMs": 16.8,
-   "p95Ms": 39.4,
-   "calls": 327,
-   "tris": 2454532
+   "avgMs": 16.3,
+   "p95Ms": 28.7,
+   "calls": 365,
+   "tris": 2559375,
+   "syncMedMs": 28.3,
+   "remedido": true
   },
   "vp_iglesia": {
    "avgMs": 16.3,
-   "p95Ms": 35.4,
-   "calls": 184,
-   "tris": 1708606
+   "p95Ms": 28.6,
+   "calls": 189,
+   "tris": 1891804,
+   "syncMedMs": 25.7
   }
  },
  "errors": []
