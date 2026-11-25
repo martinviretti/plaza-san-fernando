@@ -51,6 +51,7 @@ function buildGround(root) {
     const r1 = addSignRow(nx, '#1c2126', '#f4f2ea', 5.2, 'street'), r2 = addSignRow(nz, '#1c2126', '#f4f2ea', 5.2, 'street');
     STREETSIGNS.push({ x, z, sx, sz, r1, r2 });
   }
+  buildSemaforos(root); // G056: columnas y cabezales caen en los baldes de este flush; las luces y los cables son mallas propias
   flush(root);
 }
 const STREETSIGNS = [];

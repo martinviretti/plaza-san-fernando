@@ -775,7 +775,7 @@
     "evidence": [
       "con_36"
     ],
-    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): No hay ningún semáforo en el código (grep)."
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): No hay ningún semáforo en el código (grep). | modelador-calles 2026-11-25: parte nueva src/world/semaforos.js (en parts.json después de calles.js; buildGround la llama antes de su flush). 8 columnas (2 por esquina de la plaza): regla de con_36, sar_36 y esq_sc = columna en la esquina de enfrente a la derecha del sentido de circulación, brazo de 3,4 m hacia el centro de la calle con cabezal colgado + cabezal bajo en la columna, mirando a los que llegan. Columnas y cabezales en el balde 'paint' (sin draw calls nuevos de material); lentes en una malla con un uniform por grupo de calles (Madero/Sarmiento vs Constitución/3 de Febrero), ciclo propio de 60 s (25 verde, 3 amarillo, rojo; rojo+amarillo 2 s antes del verde), porque vehiculos.js no tiene fases: los autos NO frenan en rojo (eso es de plaza-vida). Cableado aéreo: una LineSegments con catenarias. SUPUESTOS: esquina Madero y 3 de Febrero sin foto (misma regla); alturas (columna 5,9 m, brazo 5,5 m) estimadas a ojo; recorrido de los cables inventado (uno entre las dos columnas de cada esquina y uno que cruza cada calle de afuera 4 m después de la ochava, a ~6 m). Mirar vp_con_36, vp_sar_36, vp_esq_sc (en esq_sc la columna no coincide del todo con la foto)."
   },
   {
     "id": "G057",
