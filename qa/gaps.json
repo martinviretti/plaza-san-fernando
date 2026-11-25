@@ -506,7 +506,7 @@
     "owner": "arte",
     "title": "En Alta, vp_mad_-36 da rAF 27 ms / p95 67 ms con CPU normal y los draw calls oscilan (214-456; también vp_con_0 452-652): sospecha de la sombra que sigue a la cámara. Ultra: 87 ms en la aérea",
     "evidence": [],
-    "notes": "Sugerido por critico-visual 2026-11-23."
+    "notes": "Sugerido por critico-visual 2026-11-23. | arte 2026-11-25 (alpha-to-coverage en Ultra, sin cambio de código): medí con cuadro sincronizado con la GPU (40 × composer.render() + readPixels, mediana; ver G053) desactivando a2c en caliente sobre las tarjetas de follaje (envolviendo su onBeforeRender desde la página). Ultra, pzm1 / aérea / pórtico: a2c prendido 89-101 / 84-98 / 86-90 ms; a2c apagado con corte .5 95 / 84 / 80; a2c prendido con uCut .2 98 / 86 / 89. No hay diferencia medible: el follaje con a2c no es lo que hace lento a Ultra, así que lo dejo como está en Alta y Ultra (sacarlo empeora el borde de las hojas sin ganar nada). Lo que pesa en Ultra es el resto del paquete: pixel ratio hasta 2 con MSAA 4, GTAO a resolución completa, sombra 4096 que se redibuja todos los cuadros y más autos; todo eso vive en bucle.js (applyQuality), no en archivos de arte. Si el orquestador quiere bajar Ultra, lo más barato de probar es AO_RES .5 o sombra cada 2 cuadros también en Ultra (la política de renderer.js ya lo hace en Media/Alta con la cámara alta)."
   },
   {
     "id": "G037",
