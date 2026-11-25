@@ -65,14 +65,14 @@
     "id": "G006",
     "area": "vehiculos",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "modelador",
     "title": "Autos genéricos: faltan modelos comunes en Argentina (Gol, Cronos, 208, Hilux, Kangoo) y patrulleros municipales",
     "evidence": [
       "pz_f1",
       "mad_0"
     ],
-    "notes": "plaza-vida 2026-11-23: carrocería procedural rehecha (no se usó GLB: no encontré con certeza un modelo realista CC0/CC-BY < 2 MB de un auto argentino común, y sin licencia verificada no entra). carGeo arma un loft de 60 secciones por tipo: bajo recogido, costado abombado, línea de cintura marcada, invernadero con tumblehome, techo curvo, puntas redondeadas en planta (superelipse) y pasaruedas recortados con forro negro. Vidrios laterales, parabrisas y luneta apoyados sobre la superficie con burlete negro; parante B negro; moldura cromada de cintura; espejos del color de la carrocería; manijas cromadas; juntas de puertas; limpiaparabrisas; parrilla con barra cromada, toma inferior y logo; ópticas con bisel siguiendo la esquina; faros traseros; llantas de 5 rayos (las izquierdas espejadas) y cubiertas con perfil redondeado. Pintura metalizada con laca (blancos/negros lisos con poco metal). Por auto: 1 malla de carrocería con 4 grupos (pintura, vidrio, negro, cromo) + ópticas + patente + 4 ruedas (+1 draw call por auto respecto de antes). Falta: modelos puntuales (Gol, Cronos, 208, Hilux, Kangoo) y patrulleros municipales; los 5 tipos genéricos (sedán, hatch, SUV, pickup, utilitario) siguen siendo las siluetas de CAR_PROF. Capturas: qa/out/auto_34f.png, auto_34t.png, auto_lado.png, auto_mad1-3.png. critico-visual 2026-11-24: RECHAZADO. La carrocería curva mejoró la silueta, pero de cerca siguen leyéndose como juguete: ópticas delanteras y faros traseros son rectángulos planos pegados (blanco/naranja liso, sin lente ni volumen), paragolpes = losa negra, la pintura no muestra reflejo ni metalizado en ninguna captura (sale mate), ruedas chicas y hundidas en el pasaruedas. Bugs concretos en G042. Y el título sigue sin cumplirse: no hay modelos argentinos reconocibles (Gol, Cronos, 208, Hilux, Kangoo) ni patrulleros. guardian-rendimiento 2026-11-24: RECHAZADO por draw calls en vp_aerea. Main abcabd0: Ultra 987 / 937 / 895 (vs 956 / 879 / 747 antes del merge), Alta máx 911 / 653 / 849; supera 900 en 2 de 3 corridas en Ultra y 1 de 3 en Alta. Desglose en Ultra con 21 autos activos: 960 calls = 327 de autos (255 cámara + 72 sombra, ~15,6 por auto), 202 peatones, 401 estático/resto, 30 instancias y skinned. +~470-590k triángulos en la aérea (Alta 1599k -> 2072k, Ultra 1946k -> 2537k). Media en presupuesto (máx 752). Carga sin cambio (18,9-23,1 s vs 18,8-27,8 s), sin errores. Causa: cada rueda es 1 malla con 2 materiales (cubierta + llanta) = 8 calls por auto, más el grupo de cromo nuevo. Arreglo más barato: una rueda = un material (cubierta y llanta con vertexColors o un atlas) -> -4 calls por auto (~-80 en la aérea); como alternativa, castShadow=false en ópticas, patente y cromo. guardian-rendimiento 2026-11-24 (re-medición con ruedas de un solo material, f1c323f, medido en main a692669 y en f1c323f): APROBADO en rendimiento. vp_aerea Alta máx 728-781 calls en 8 corridas (antes 653-911); Ultra 829-908, mediana 878, 1 de 8 corridas pasa 900 por 8 calls (con 26 autos activos; f1c323f llega a 903 con 28 autos); antes 895-987. Media máx 637-657, 16,2-16,6 ms en todos los puntos. El arreglo devolvió ~60-80 calls en la aérea como se esperaba; en Ultra queda sin colchón y depende de cuántos autos hay activos (22-28 en Ultra aunque TARGET_CARS sea 18): si se quiere margen, castShadow=false en ópticas, patente y cromo. El veredicto visual (critico-visual) no cambia. plaza-vida 2026-11-24 (tanda 3): seis siluetas con medidas de ficha técnica, sin marcas: sedan tipo Cronos, hatch tipo Gol, hatch2 tipo 208, suv tipo Ecosport/T-Cross, pickup tipo Hilux doble cabina (con cobertor de caja) y van tipo Kangoo (puertas traseras con vidrio, ventanillas corredizas). Ópticas y faros hundidos: labio de chapa del color del auto que sube hasta la lente, carcasa, dos reflectores cromados con proyector, tira de LED, giro ámbar y lente semitransparente con reflejo; faros traseros con lente roja translúcida sobre facetas rojas y la luz de marcha atrás (verticales en pickup y van). Paragolpes del color de la carrocería con la parte baja de plástico gris texturado, parrilla de panal, toma baja y juntas. Pintura con laca y un reflejo de calle propio (cielo, fachadas, vereda, asfalto; se apaga de noche): las fachadas se ven en los costados también en Media. Ruedas a escala (diámetro 2·wr: 0,59-0,62 m en autos comunes, 0,77 m la pickup), al ras del guardabarros, con barril, disco de freno y maza. Rendimiento: todo instanciado (por tipo: pintura, detalles con atlas, lentes; las ruedas de todos en una malla): vp_aerea pasa de ~10 calls por auto a ~0,7 (la flota entera son ~25 calls). Medido con autoReset=false, máximo de dos cuadros seguidos: Media 676-697 -> 332, Alta 722-792 -> 392-398, Ultra 840-901 -> 414-422. 7,3-7,7k triángulos por auto con ruedas. Falta: patrulleros municipales."
+    "notes": "plaza-vida 2026-11-23: carrocería procedural rehecha (no se usó GLB: no encontré con certeza un modelo realista CC0/CC-BY < 2 MB de un auto argentino común, y sin licencia verificada no entra). carGeo arma un loft de 60 secciones por tipo: bajo recogido, costado abombado, línea de cintura marcada, invernadero con tumblehome, techo curvo, puntas redondeadas en planta (superelipse) y pasaruedas recortados con forro negro. Vidrios laterales, parabrisas y luneta apoyados sobre la superficie con burlete negro; parante B negro; moldura cromada de cintura; espejos del color de la carrocería; manijas cromadas; juntas de puertas; limpiaparabrisas; parrilla con barra cromada, toma inferior y logo; ópticas con bisel siguiendo la esquina; faros traseros; llantas de 5 rayos (las izquierdas espejadas) y cubiertas con perfil redondeado. Pintura metalizada con laca (blancos/negros lisos con poco metal). Por auto: 1 malla de carrocería con 4 grupos (pintura, vidrio, negro, cromo) + ópticas + patente + 4 ruedas (+1 draw call por auto respecto de antes). Falta: modelos puntuales (Gol, Cronos, 208, Hilux, Kangoo) y patrulleros municipales; los 5 tipos genéricos (sedán, hatch, SUV, pickup, utilitario) siguen siendo las siluetas de CAR_PROF. Capturas: qa/out/auto_34f.png, auto_34t.png, auto_lado.png, auto_mad1-3.png. critico-visual 2026-11-24: RECHAZADO. La carrocería curva mejoró la silueta, pero de cerca siguen leyéndose como juguete: ópticas delanteras y faros traseros son rectángulos planos pegados (blanco/naranja liso, sin lente ni volumen), paragolpes = losa negra, la pintura no muestra reflejo ni metalizado en ninguna captura (sale mate), ruedas chicas y hundidas en el pasaruedas. Bugs concretos en G042. Y el título sigue sin cumplirse: no hay modelos argentinos reconocibles (Gol, Cronos, 208, Hilux, Kangoo) ni patrulleros. guardian-rendimiento 2026-11-24: RECHAZADO por draw calls en vp_aerea. Main abcabd0: Ultra 987 / 937 / 895 (vs 956 / 879 / 747 antes del merge), Alta máx 911 / 653 / 849; supera 900 en 2 de 3 corridas en Ultra y 1 de 3 en Alta. Desglose en Ultra con 21 autos activos: 960 calls = 327 de autos (255 cámara + 72 sombra, ~15,6 por auto), 202 peatones, 401 estático/resto, 30 instancias y skinned. +~470-590k triángulos en la aérea (Alta 1599k -> 2072k, Ultra 1946k -> 2537k). Media en presupuesto (máx 752). Carga sin cambio (18,9-23,1 s vs 18,8-27,8 s), sin errores. Causa: cada rueda es 1 malla con 2 materiales (cubierta + llanta) = 8 calls por auto, más el grupo de cromo nuevo. Arreglo más barato: una rueda = un material (cubierta y llanta con vertexColors o un atlas) -> -4 calls por auto (~-80 en la aérea); como alternativa, castShadow=false en ópticas, patente y cromo. guardian-rendimiento 2026-11-24 (re-medición con ruedas de un solo material, f1c323f, medido en main a692669 y en f1c323f): APROBADO en rendimiento. vp_aerea Alta máx 728-781 calls en 8 corridas (antes 653-911); Ultra 829-908, mediana 878, 1 de 8 corridas pasa 900 por 8 calls (con 26 autos activos; f1c323f llega a 903 con 28 autos); antes 895-987. Media máx 637-657, 16,2-16,6 ms en todos los puntos. El arreglo devolvió ~60-80 calls en la aérea como se esperaba; en Ultra queda sin colchón y depende de cuántos autos hay activos (22-28 en Ultra aunque TARGET_CARS sea 18): si se quiere margen, castShadow=false en ópticas, patente y cromo. El veredicto visual (critico-visual) no cambia. plaza-vida 2026-11-24 (tanda 3): seis siluetas con medidas de ficha técnica, sin marcas: sedan tipo Cronos, hatch tipo Gol, hatch2 tipo 208, suv tipo Ecosport/T-Cross, pickup tipo Hilux doble cabina (con cobertor de caja) y van tipo Kangoo (puertas traseras con vidrio, ventanillas corredizas). Ópticas y faros hundidos: labio de chapa del color del auto que sube hasta la lente, carcasa, dos reflectores cromados con proyector, tira de LED, giro ámbar y lente semitransparente con reflejo; faros traseros con lente roja translúcida sobre facetas rojas y la luz de marcha atrás (verticales en pickup y van). Paragolpes del color de la carrocería con la parte baja de plástico gris texturado, parrilla de panal, toma baja y juntas. Pintura con laca y un reflejo de calle propio (cielo, fachadas, vereda, asfalto; se apaga de noche): las fachadas se ven en los costados también en Media. Ruedas a escala (diámetro 2·wr: 0,59-0,62 m en autos comunes, 0,77 m la pickup), al ras del guardabarros, con barril, disco de freno y maza. Rendimiento: todo instanciado (por tipo: pintura, detalles con atlas, lentes; las ruedas de todos en una malla): vp_aerea pasa de ~10 calls por auto a ~0,7 (la flota entera son ~25 calls). Medido con autoReset=false, máximo de dos cuadros seguidos: Media 676-697 -> 332, Alta 722-792 -> 392-398, Ultra 840-901 -> 414-422. 7,3-7,7k triángulos por auto con ruedas. Falta: patrulleros municipales. | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO para la flota: 6 siluetas, ópticas hundidas, paragolpes y ruedas a escala; a la distancia de control (con_36, pz_f1) ya no parecen cajas. De cerca siguen facetados y con vidrios laterales planos, aceptable. Los patrulleros municipales que faltan pasan a G059. | guardian-rendimiento 2026-11-24 (tanda 3, main 081b228 contra copia de 6b01962; Chrome headless GPU Intel, rAF real 90 cuadros, calls = máx de 6 cuadros; A/B alternado porque el crítico usaba el otro turno de Chrome y los ms tienen mucho ruido): APROBADO. Media, 33 puntos: todos <= 20,3 ms (casi todos 16,3-16,8, tope de vsync), máximo de calls 336 (vp_aerea; antes 636-673). Alta: aérea 288-407 calls (antes 526-823), plaza 270-370 (antes 405-447); Ultra aérea 394-398 (antes 823-847). Los autos visibles suben los triángulos (aérea Media 2,40-2,45 M contra 1,83-1,96 M), pero el tiempo de GPU medido con readPixels (mínimo de 24) no cambia de forma medible: Alta 39-56 ms HEAD contra 40-75 ms base en las mismas condiciones."
   },
   {
     "id": "G007",
@@ -164,7 +164,7 @@
       "pz_m1",
       "pz_c3"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). RECHAZADO 2026-11-23: la araucaria salió como esqueleto (ramas peladas, \"perchero\"); se revirtió el commit 2eca6d5 (también sacó la copa oscura, que estaba bien ubicada en (5,19) y en tono). Rehacer con follaje en penachos a lo largo de cada rama. plaza-vida 2026-11-23 (2do intento): tAraucaria rehecha con follaje en tubos de aguja a lo largo de cada rama y ramita (instancia aparte NEEDLE con textura de escobilla, cartas cruzadas alineadas con la rama, penacho más gordo en la punta), 7 verticilos de 4-6 ramas casi horizontales que suben en la punta, fuste pelado con muñones. Posiciones (15.5,10.8) y (5,-19) como antes; copa oscura restaurada en (5,19). Ver qa/out/arau_ne.png y arau_s.png (vistas de control propias) además de vp_pz_m1/r1/c3 (la copa queda fuera de cuadro en esos puntos). Supuesto: especie A. angustifolia y alturas 16-18 m. critico-visual 2026-11-24: RECHAZADO (3er intento). La copa oscura en (5,19) volvió y está bien (centro de vp_pz_m1). La araucaria no: comparada con la de la foto (borde derecho de pz_c3, y el fuste central de pz_r1) tiene fuste fino y casi negro (real: grueso, ~0,6-0,8 m, corteza gris parda rugosa) y el follaje son paletas densas de bordes rectos y serruchados que se leen como cactus o cartón (\"Minecraft\" de cerca, ver arau_s). En la foto las ramas son finas, largas, curvadas y peladas, con penachos redondos solo en la punta, muchos pardo-rojizos (secos). Hacer: fuste más grueso y claro, ramas finas sin aguja salvo en el último tercio, penacho esférico/borla en la punta con tonos oliva y pardo, silueta rala por la que se ve el cielo. guardian-rendimiento 2026-11-24: APROBADO con ADVERTENCIA (triángulos). La instancia extra de agujas suma 1-2 calls; vp_pz_* quedan en 216-528 calls en las 3 calidades (tope 900). Triángulos de plaza-vida en conjunto (G006+G014+G032, no separables sin otro árbol): vp_pz_* +200-280k en Media y +80-400k en Alta/Ultra (vp_pz_m1 Alta 1555k -> 1788k, +15 %). ms: sin regresión clara entre árboles con la medición ruidosa (vp_pz_m1 Ultra 133 / 153 / 233 contra 165 / 138 / 133 en render con sync); no se pudo confirmar ni descartar el 24-66 ms de la revisión anterior: volver a medir con rAF y la máquina libre. plaza-vida 2026-11-24 (4to intento): tAraucaria rehecha según el veredicto. Fuste de ~0,8 m en la base (radio .4 -> .12) con cuello de raíz y corteza propia arauBark (pardo grisácea clara, escamas en anillos, normal map), muñones. 7 verticilos de 4-6 ramas FINAS (radio 8 -> 2 cm) y PELADAS: curva cuadrática que sale casi horizontal, cae apenas y sube en la punta. Follaje solo en las puntas: borla redonda (estrella de ~20 tarjetas de escobilla en cono abierto) en cada punta y borlas chicas en ramitas del último tercio; ~40 % de las ramas con borlas pardo-rojizas (secas, más en los verticilos bajos). Se sacaron los tubos de aguja. Copa oscura en (5,19) sin cambios. Además: el follaje inclina su normal hacia la cámara (vista desde abajo el Fresnel del cielo dejaba las tarjetas casi blancas; afecta a todas las copas). Vistas propias: arau_ne y arau_s_cerca. Supuestos: misma especie y alturas que antes; proporción de borlas secas estimada a ojo de pz_c3."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). RECHAZADO 2026-11-23: la araucaria salió como esqueleto (ramas peladas, \"perchero\"); se revirtió el commit 2eca6d5 (también sacó la copa oscura, que estaba bien ubicada en (5,19) y en tono). Rehacer con follaje en penachos a lo largo de cada rama. plaza-vida 2026-11-23 (2do intento): tAraucaria rehecha con follaje en tubos de aguja a lo largo de cada rama y ramita (instancia aparte NEEDLE con textura de escobilla, cartas cruzadas alineadas con la rama, penacho más gordo en la punta), 7 verticilos de 4-6 ramas casi horizontales que suben en la punta, fuste pelado con muñones. Posiciones (15.5,10.8) y (5,-19) como antes; copa oscura restaurada en (5,19). Ver qa/out/arau_ne.png y arau_s.png (vistas de control propias) además de vp_pz_m1/r1/c3 (la copa queda fuera de cuadro en esos puntos). Supuesto: especie A. angustifolia y alturas 16-18 m. critico-visual 2026-11-24: RECHAZADO (3er intento). La copa oscura en (5,19) volvió y está bien (centro de vp_pz_m1). La araucaria no: comparada con la de la foto (borde derecho de pz_c3, y el fuste central de pz_r1) tiene fuste fino y casi negro (real: grueso, ~0,6-0,8 m, corteza gris parda rugosa) y el follaje son paletas densas de bordes rectos y serruchados que se leen como cactus o cartón (\"Minecraft\" de cerca, ver arau_s). En la foto las ramas son finas, largas, curvadas y peladas, con penachos redondos solo en la punta, muchos pardo-rojizos (secos). Hacer: fuste más grueso y claro, ramas finas sin aguja salvo en el último tercio, penacho esférico/borla en la punta con tonos oliva y pardo, silueta rala por la que se ve el cielo. guardian-rendimiento 2026-11-24: APROBADO con ADVERTENCIA (triángulos). La instancia extra de agujas suma 1-2 calls; vp_pz_* quedan en 216-528 calls en las 3 calidades (tope 900). Triángulos de plaza-vida en conjunto (G006+G014+G032, no separables sin otro árbol): vp_pz_* +200-280k en Media y +80-400k en Alta/Ultra (vp_pz_m1 Alta 1555k -> 1788k, +15 %). ms: sin regresión clara entre árboles con la medición ruidosa (vp_pz_m1 Ultra 133 / 153 / 233 contra 165 / 138 / 133 en render con sync); no se pudo confirmar ni descartar el 24-66 ms de la revisión anterior: volver a medir con rAF y la máquina libre. plaza-vida 2026-11-24 (4to intento): tAraucaria rehecha según el veredicto. Fuste de ~0,8 m en la base (radio .4 -> .12) con cuello de raíz y corteza propia arauBark (pardo grisácea clara, escamas en anillos, normal map), muñones. 7 verticilos de 4-6 ramas FINAS (radio 8 -> 2 cm) y PELADAS: curva cuadrática que sale casi horizontal, cae apenas y sube en la punta. Follaje solo en las puntas: borla redonda (estrella de ~20 tarjetas de escobilla en cono abierto) en cada punta y borlas chicas en ramitas del último tercio; ~40 % de las ramas con borlas pardo-rojizas (secas, más en los verticilos bajos). Se sacaron los tubos de aguja. Copa oscura en (5,19) sin cambios. Además: el follaje inclina su normal hacia la cámara (vista desde abajo el Fresnel del cielo dejaba las tarjetas casi blancas; afecta a todas las copas). Vistas propias: arau_ne y arau_s_cerca. Supuestos: misma especie y alturas que antes; proporción de borlas secas estimada a ojo de pz_c3. | critico-visual 2026-11-24 (main 081b228, integrado): RECHAZADO. La araucaria se lee como un árbol de juguete o seco: fuste pálido y liso (en pz_c3/pz_r1 es pardo grisáceo oscuro y rugoso), ramas finas peladas con borlas chicas y planas tipo estrella (~0,5 m). En la foto las borlas son largas y colgantes (1-2 m), desgreñadas, verde oscuro con pardo rojizo, y la copa se ve tupida, no transparente. Falta: borlas 3-4 veces más grandes y colgantes, más densidad en el último tercio y corteza más oscura. No quedó peor que los tubos de antes, pero tampoco se acerca."
   },
   {
     "id": "G015",
@@ -431,7 +431,7 @@
     "id": "G030",
     "area": "plaza",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "plaza-vida",
     "title": "Árboles de vereda (tPlat) con tronco casi negro y copa densa; en las fotos de agosto son plátanos de corteza crema sin hojas. Falta la fila de plátanos de Madero al sur de Constitución",
     "evidence": [
@@ -440,7 +440,7 @@
       "mad_-24",
       "con_36"
     ],
-    "notes": "Sugerido por critico-visual 2026-11-23. plaza-vida 2026-11-23: los árboles de vereda ahora son plátanos (tPlatano con tk=.58: fuste ~3 m y ~0,45 m de diámetro, ramas tortuosas, corteza crema moteada platBark, copa a 10-12 m) en cazuela cuadrada de tierra con cordón (mad_-24); se sacaron frisia, casque y fresno. Nueva fila de plátanos en las dos veredas de Madero al sur de Constitución (x=44,3 y 53,7; z de -62 a -120 cada ~9 m), coincide con con_36. Supuesto/decisión: se dejan CON hojas porque la plaza está modelada en verano (fotos feb 2017, y sar_12 de feb 2017 muestra el plátano de vereda frondoso); las fotos de ago 2024 los muestran pelados. Anotado en docs/PREGUNTAS.md. tPlat queda definida pero sin uso. critico-visual 2026-11-24: RECHAZADO. Bien: corteza crema moteada, cazuela con cordón y la fila nueva de Madero al sur de Constitución (vp_con_36 coincide con la foto). Falta: en mad_-24 y mad_-36 hay plátanos en cazuela sobre el cordón frente a la Municipalidad (z mundo ≈ -21 y ≈ -33, x ≈ 53,7) y el render no tiene ninguno: vegetacion.js saltea a propósito ese tramo (s === 1 && t > -43 && t < -10). Plantar esos dos. Además los plátanos de vereda de con_36 son bastante más altos y anchos que el render (en la foto superan el 3er piso y las copas casi se tocan sobre la calle). Decisión de dejarlos con hojas: aceptada (declarada). plaza-vida 2026-11-24: plantados los dos plátanos frente a la Municipalidad en (53,66, -21,1) y (53,66, -33), medidos en mad_-24 (tronco ~1,1 m a la izquierda del eje de la cámara a 5,8 m) y mad_-36; se plantan por evidencia aunque la grilla de vereda siga salteando ese tramo. La fila de Madero al sur de Constitución (con_36) pasa a escala 1,05-1,2 con tronco más grueso (tk .72): superan el 3er piso y las copas casi se cierran sobre la calle. Vistas: vp_mad_-24, vp_mad_-36, vp_con_36 y muni_vereda (propia). Supuesto: mismo tamaño que el resto de las veredas para los dos de la Municipalidad (en la foto el fuste es fino, como los demás)."
+    "notes": "Sugerido por critico-visual 2026-11-23. plaza-vida 2026-11-23: los árboles de vereda ahora son plátanos (tPlatano con tk=.58: fuste ~3 m y ~0,45 m de diámetro, ramas tortuosas, corteza crema moteada platBark, copa a 10-12 m) en cazuela cuadrada de tierra con cordón (mad_-24); se sacaron frisia, casque y fresno. Nueva fila de plátanos en las dos veredas de Madero al sur de Constitución (x=44,3 y 53,7; z de -62 a -120 cada ~9 m), coincide con con_36. Supuesto/decisión: se dejan CON hojas porque la plaza está modelada en verano (fotos feb 2017, y sar_12 de feb 2017 muestra el plátano de vereda frondoso); las fotos de ago 2024 los muestran pelados. Anotado en docs/PREGUNTAS.md. tPlat queda definida pero sin uso. critico-visual 2026-11-24: RECHAZADO. Bien: corteza crema moteada, cazuela con cordón y la fila nueva de Madero al sur de Constitución (vp_con_36 coincide con la foto). Falta: en mad_-24 y mad_-36 hay plátanos en cazuela sobre el cordón frente a la Municipalidad (z mundo ≈ -21 y ≈ -33, x ≈ 53,7) y el render no tiene ninguno: vegetacion.js saltea a propósito ese tramo (s === 1 && t > -43 && t < -10). Plantar esos dos. Además los plátanos de vereda de con_36 son bastante más altos y anchos que el render (en la foto superan el 3er piso y las copas casi se tocan sobre la calle). Decisión de dejarlos con hojas: aceptada (declarada). plaza-vida 2026-11-24: plantados los dos plátanos frente a la Municipalidad en (53,66, -21,1) y (53,66, -33), medidos en mad_-24 (tronco ~1,1 m a la izquierda del eje de la cámara a 5,8 m) y mad_-36; se plantan por evidencia aunque la grilla de vereda siga salteando ese tramo. La fila de Madero al sur de Constitución (con_36) pasa a escala 1,05-1,2 con tronco más grueso (tk .72): superan el 3er piso y las copas casi se cierran sobre la calle. Vistas: vp_mad_-24, vp_mad_-36, vp_con_36 y muni_vereda (propia). Supuesto: mismo tamaño que el resto de las veredas para los dos de la Municipalidad (en la foto el fuste es fino, como los demás). | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Los dos plátanos frente a la Municipalidad están en mad_-24 y la fila de Madero al sur de Constitución cierra la copa sobre la calle como en con_36 (con hojas, decisión declarada)."
   },
   {
     "id": "G031",
@@ -483,20 +483,20 @@
       "feb_c1",
       "feb_c3"
     ],
-    "notes": "Sugerido por critico-visual 2026-11-23. fachadas 2026-11-24: hecho lo del 931 (puerta de ~1,3 m con jambas y dintel blancos, hoja abierta de canto, umbral; mansarda gris pizarra con hiladas) y del Juzgado (cinco macetas grises con arbustos, feb_c3). Galicia Más NO: bajar la faja choca con la medición de G120; queda en docs/PREGUNTAS.md."
+    "notes": "Sugerido por critico-visual 2026-11-23. fachadas 2026-11-24: hecho lo del 931 (puerta de ~1,3 m con jambas y dintel blancos, hoja abierta de canto, umbral; mansarda gris pizarra con hiladas) y del Juzgado (cinco macetas grises con arbustos, feb_c3). Galicia Más NO: bajar la faja choca con la medición de G120; queda en docs/PREGUNTAS.md. | critico-visual 2026-11-24 (main 081b228, integrado): RECHAZADO solo por Galicia Más (faja/pretil), que sigue pendiente en docs/PREGUNTAS.md. Lo del 931 (puerta con marco, mansarda gris) y las macetas del Juzgado está bien."
   },
   {
     "id": "G034",
     "area": "fachadas",
     "sev": 1,
-    "status": "open",
+    "status": "done",
     "owner": "veredas-este",
     "title": "Farmacia Traynor: cartel OSM duplicado en la cara de Constitución; vecino norte de la municipalidad con puerta blanca de dos hojas; vidrios del primer piso de la municipalidad sin carpintería",
     "evidence": [
       "con_36",
       "mad_-24"
     ],
-    "notes": "Sugerido por critico-visual 2026-11-23. fachadas 2026-11-24: Traynor sin cartel OSM (placeSigns saltea POI que ya tienen xsign propio con el mismo texto; solo afectó a Traynor) y faja espejada también sobre Constitución; puerta blanca de dos hojas en el primer arco del Bingo King (vecino de la municipalidad); carpintería blanca (marco, parteluz, banderola y travesaños) en las ventanas del primer piso de la municipalidad. Para el crítico: vp_con_36, vp_mad_-24 y primeros planos de la puerta y del primer piso."
+    "notes": "Sugerido por critico-visual 2026-11-23. fachadas 2026-11-24: Traynor sin cartel OSM (placeSigns saltea POI que ya tienen xsign propio con el mismo texto; solo afectó a Traynor) y faja espejada también sobre Constitución; puerta blanca de dos hojas en el primer arco del Bingo King (vecino de la municipalidad); carpintería blanca (marco, parteluz, banderola y travesaños) en las ventanas del primer piso de la municipalidad. Para el crítico: vp_con_36, vp_mad_-24 y primeros planos de la puerta y del primer piso. | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Traynor sin cartel duplicado, puerta blanca de dos hojas en el primer arco del Bingo y carpintería en el primer piso. Menor: de cerca la puerta y los derrames sobresalen del plomo como un mueble apoyado."
   },
   {
     "id": "G035",
@@ -532,53 +532,53 @@
     "id": "G039",
     "area": "fachadas",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "orquestador",
     "title": "Toldo rebatible del kit vidriera (ayudantes.js): el faldón cuelga separado y por debajo del borde del toldo (se leen dos tablas verdes sueltas) y la lona es un color liso sin textura ni caída; se nota en BIGBANG (Constitución) y los toldos verdes de las esquinas",
     "evidence": [
       "con_12",
       "esq_sc"
     ],
-    "notes": "critico-visual 2026-11-24, vista oblicua desde la vereda en x≈12..18, z≈-54. El faldón tiene que nacer del borde delantero del toldo."
+    "notes": "critico-visual 2026-11-24, vista oblicua desde la vereda en x≈12..18, z≈-54. El faldón tiene que nacer del borde delantero del toldo. | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. El toldo es una lona continua con faldón en el borde (BIGBANG y esquina verde); la lona sigue de color liso pero a la distancia de control no molesta."
   },
   {
     "id": "G040",
     "area": "fachadas",
     "sev": 1,
-    "status": "open",
+    "status": "done",
     "owner": "veredas-oeste",
     "title": "Sarmiento: la reja frente a la casa roja con arco son barrotes sueltos sin planchuela superior ni inferior (parecen palos clavados); el jardín vertical de 3 de Febrero 931 es un paño verde liso",
     "evidence": [
       "sar_0",
       "feb_c1"
     ],
-    "notes": "critico-visual 2026-11-24."
+    "notes": "critico-visual 2026-11-24. | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Cerco de Sarmiento con murete, pilares, planchuelas y puntas; jardín vertical del 931 con follaje y flores."
   },
   {
     "id": "G041",
     "area": "fachadas",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "veredas-oeste",
     "title": "3 de Febrero entre x≈0 y 10 (mundo): planta baja con paños grises lisos entre pilares, sin vidrio, puerta ni persiana; se lee como una caja ciega",
     "evidence": [],
-    "notes": "critico-visual 2026-11-24. Sin foto de referencia de ese tramo: a confirmar con capturador-sv antes de modelar. fachadas 2026-11-24: modelado como SUPUESTO (sin foto de x≈0..18): bajo la losa, local vidriado con faja oscura, frente vidriado del hall detrás de los canteros y acceso al edificio con número 981 y portero. Pedir captura a capturador-sv (3 de Febrero entre Madero y el Banco Nación) para confirmar."
+    "notes": "critico-visual 2026-11-24. Sin foto de referencia de ese tramo: a confirmar con capturador-sv antes de modelar. fachadas 2026-11-24: modelado como SUPUESTO (sin foto de x≈0..18): bajo la losa, local vidriado con faja oscura, frente vidriado del hall detrás de los canteros y acceso al edificio con número 981 y portero. Pedir captura a capturador-sv (3 de Febrero entre Madero y el Banco Nación) para confirmar. | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO como supuesto: la planta baja ya no es una caja ciega (local vidriado bajo la losa). Sigue a confirmar con una captura de 3 de Febrero entre Madero y el Banco Nación."
   },
   {
     "id": "G042",
     "area": "vehiculos",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "plaza-vida",
     "title": "Autos: patente trasera del monovolumen apoyada sobre la luneta; luz roja suelta a la altura del techo en la cola (auto_lado); faros traseros como rectángulos naranjas planos; todas las patentes dicen \"AB 123 CD\"",
     "evidence": [],
-    "notes": "critico-visual 2026-11-24. Visto en las capturas propias de G006 (auto_lado.png, auto_34t.png, auto_mad2.png del worktree de plaza-vida). Patente en el portón bajo la luneta; luz de stop alta chica o ninguna; faros traseros con lente roja translúcida y algo de volumen; patentes variadas formato AB 123 CD / ABC 123. plaza-vida 2026-11-24: patentes variadas con un atlas de 24 (canvas 512×512 compartido con los detalles; cada auto elige una con un corrimiento de uv por instancia): 2 de cada 3 Mercosur (AA 000 AA, de AA a AH) y el resto del formato anterior negro con letras blancas (ABC 123). Los otros tres puntos quedaron resueltos con la carrocería nueva de G006: patente trasera del utilitario en el portón bajo los vidrios traseros (y en el portón bajo los faros en hatch/suv, en el paragolpes en la pickup), sin luz de stop alta y faros traseros con lente roja translúcida, facetas y volumen hundido. Capturas en qa/out/autos_*.png."
+    "notes": "critico-visual 2026-11-24. Visto en las capturas propias de G006 (auto_lado.png, auto_34t.png, auto_mad2.png del worktree de plaza-vida). Patente en el portón bajo la luneta; luz de stop alta chica o ninguna; faros traseros con lente roja translúcida y algo de volumen; patentes variadas formato AB 123 CD / ABC 123. plaza-vida 2026-11-24: patentes variadas con un atlas de 24 (canvas 512×512 compartido con los detalles; cada auto elige una con un corrimiento de uv por instancia): 2 de cada 3 Mercosur (AA 000 AA, de AA a AH) y el resto del formato anterior negro con letras blancas (ABC 123). Los otros tres puntos quedaron resueltos con la carrocería nueva de G006: patente trasera del utilitario en el portón bajo los vidrios traseros (y en el portón bajo los faros en hatch/suv, en el paragolpes en la pickup), sin luz de stop alta y faros traseros con lente roja translúcida, facetas y volumen hundido. Capturas en qa/out/autos_*.png. | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Patentes variadas (AF 468 LV, DZR 333, 894 LF...), patente trasera en el portón, faros traseros rojos con volumen."
   },
   {
     "id": "G043",
     "area": "plaza",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "plaza-vida",
     "title": "Setos (ligustrina) del círculo central y de los canteros son cajas verdes lisas de aristas vivas; en las fotos son macizos de hojas irregulares, más oscuros y con borde redondeado",
     "evidence": [
@@ -587,13 +587,13 @@
       "pz_c3",
       "pz_b3"
     ],
-    "notes": "critico-visual 2026-11-24. Es lo que más \"Minecraft\" se ve en primer plano en r1, m1 y c3. Falta: bisel/redondeo arriba, silueta con hojas sueltas (cartas de follaje o desplazamiento), tono más oscuro ([40-70,70-100,30-50] en la foto) y variación de luz. plaza-vida 2026-11-24: setos rehechos (hedgeRun en vegetacion.js). Cada seto es un tramo continuo barrido a lo largo del recorrido (los anillos se cortan solo en los senderos), perfil de 0,66 x 0,62 m con hombros redondeados y costados abombados, bultos de ruido de ±7 cm, extremos en cúpula; textura propia de hojitas de 1-2 cm con normal map; color por vértice de base oscura (#34501f) a lomo claro (#7cab48) con manchas; ~3 tarjetas de hoja por cada 12 cm (instancia HEDGE, sin viento) que rompen la silueta. Un balde + una instancia: +2 draw calls (+sombra). Ver vistas propias seto_mon, seto_ring, seto_cantero y vp_pz_r1/m1/c3. Supuesto: mismo perfil para todos los setos (las fotos muestran los del círculo y los de los canteros parecidos)."
+    "notes": "critico-visual 2026-11-24. Es lo que más \"Minecraft\" se ve en primer plano en r1, m1 y c3. Falta: bisel/redondeo arriba, silueta con hojas sueltas (cartas de follaje o desplazamiento), tono más oscuro ([40-70,70-100,30-50] en la foto) y variación de luz. plaza-vida 2026-11-24: setos rehechos (hedgeRun en vegetacion.js). Cada seto es un tramo continuo barrido a lo largo del recorrido (los anillos se cortan solo en los senderos), perfil de 0,66 x 0,62 m con hombros redondeados y costados abombados, bultos de ruido de ±7 cm, extremos en cúpula; textura propia de hojitas de 1-2 cm con normal map; color por vértice de base oscura (#34501f) a lomo claro (#7cab48) con manchas; ~3 tarjetas de hoja por cada 12 cm (instancia HEDGE, sin viento) que rompen la silueta. Un balde + una instancia: +2 draw calls (+sombra). Ver vistas propias seto_mon, seto_ring, seto_cantero y vp_pz_r1/m1/c3. Supuesto: mismo perfil para todos los setos (las fotos muestran los del círculo y los de los canteros parecidos). | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Setos de perfil redondeado, hojas sueltas en la silueta y tono oscuro; en pz_r1/m1 y de cerca (seto_mon, seto_ring) ya no se leen como cajas. Menor: en el anillo del monumento se nota un quiebre de polígono en el borde. | guardian-rendimiento 2026-11-24 (tanda 3, main 081b228 contra copia de 6b01962; Chrome headless GPU Intel, rAF real 90 cuadros, calls = máx de 6 cuadros; A/B alternado porque el crítico usaba el otro turno de Chrome y los ms tienen mucho ruido): APROBADO. Junto con G044 y G014, la vista de plaza en Media pasa de 1,26-1,37 M a 1,62-1,88 M triángulos (+350-500 k) y la carga tarda ~+0,7-1,2 s en \"Arboleda\"; los ms en Media no se mueven (pz_m1 16,3, pz_c3 16,8, pz_b3 16,8, pz_r1 16,4; tope 33). Calls de plaza bajan (pz_c3 Media 233 contra 282-326) por la instanciación de autos; el seto suma ~2."
   },
   {
     "id": "G044",
     "area": "plaza",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "plaza-vida",
     "title": "Follaje: racimos de hojas sueltos flotando en el cielo, separados de las ramas, y bordes de alpha-test serruchados (pixelados) en todas las copas",
     "evidence": [
@@ -601,25 +601,25 @@
       "pz_c3",
       "pz_m1"
     ],
-    "notes": "critico-visual 2026-11-24. Se ve en vp_con_36 (manchas sobre las copas de Madero), vp_pz_c3 y mastiles.png. Revisar que cada carta de FOL nazca de una ramita y probar alphaToCoverage o un alpha más suave en el borde (material de hojas en vegetacion.js; si hace falta tocar el renderer, avisar a arte). plaza-vida 2026-11-24: (1) racimos flotando: cluster() en plátanos y copa oscura ya no reparte tarjetas sueltas en toda la esfera; arma ramilletes en la punta de ramitas (2 tramos con codo, platBark/bark) que nacen de la punta de la rama, y las tarjetas se juntan alrededor de esas puntas. (2) bordes: el alfa se compensa por nivel de mip (de lejos ya no se deshilacha), se afila a 1 px con fwidth y con MSAA (Alta/Ultra) va alpha-to-coverage; en Media (sin MSAA) el corte equivale al alphaTest .42 de antes. three 0.160 fuerza alfa 1 en opacos (OPAQUE), así que la salida escribe el alfa a mano; el A2C se prende en onBeforeRender según el render target (sin tocar renderer.js). Sombras: sin cambios (depth con alphaTest .42). Vistas: vp_con_36, vp_pz_c3, vp_pz_m1 y copa_cielo (propia), en Alta y Media."
+    "notes": "critico-visual 2026-11-24. Se ve en vp_con_36 (manchas sobre las copas de Madero), vp_pz_c3 y mastiles.png. Revisar que cada carta de FOL nazca de una ramita y probar alphaToCoverage o un alpha más suave en el borde (material de hojas en vegetacion.js; si hace falta tocar el renderer, avisar a arte). plaza-vida 2026-11-24: (1) racimos flotando: cluster() en plátanos y copa oscura ya no reparte tarjetas sueltas en toda la esfera; arma ramilletes en la punta de ramitas (2 tramos con codo, platBark/bark) que nacen de la punta de la rama, y las tarjetas se juntan alrededor de esas puntas. (2) bordes: el alfa se compensa por nivel de mip (de lejos ya no se deshilacha), se afila a 1 px con fwidth y con MSAA (Alta/Ultra) va alpha-to-coverage; en Media (sin MSAA) el corte equivale al alphaTest .42 de antes. three 0.160 fuerza alfa 1 en opacos (OPAQUE), así que la salida escribe el alfa a mano; el A2C se prende en onBeforeRender según el render target (sin tocar renderer.js). Sombras: sin cambios (depth con alphaTest .42). Vistas: vp_con_36, vp_pz_c3, vp_pz_m1 y copa_cielo (propia), en Alta y Media. | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO en lo que pedía el gap: no hay racimos flotando (copa_cielo, pz_c3) y el borde de hoja ya no se serrucha. Lo que queda (copas muy oscuras y opacas, como pompones) va a G055. | guardian-rendimiento 2026-11-24 (tanda 3, main 081b228 contra copia de 6b01962; Chrome headless GPU Intel, rAF real 90 cuadros, calls = máx de 6 cuadros; A/B alternado porque el crítico usaba el otro turno de Chrome y los ms tienen mucho ruido): APROBADO en Media (sin MSAA no hay A2C). ADVERTENCIA leve en Ultra: en 2 rondas A/B la media de rAF de Ultra (con_0, pz_c3, pz_m1, aérea) dio 79 y 96 ms HEAD contra 61 y 34 ms base, aunque el tiempo de GPU con readPixels sube solo ~5-15 % (45-57 contra 42-46 ms). Prueba directa en HEAD apagando el alpha-to-coverage (uCut .5): pz_m1 Ultra 45-51 -> 28-37 ms de rAF y 45 -> 40-43 ms de GPU; con_36 sin diferencia clara; en Alta la diferencia es de 0-10 %, dentro del ruido. Ultra no tiene presupuesto. Si hiciera falta: dejar el A2C solo en Alta o subir uCut de .02 a ~.15 para descartar los bordes casi transparentes y reducir el sobredibujado."
   },
   {
     "id": "G045",
     "area": "vehiculos",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "plaza-vida",
     "title": "Madero al sur de Constitución sin autos estacionados: en con_36 hay fila continua en las dos manos",
     "evidence": [
       "con_36"
     ],
-    "notes": "critico-visual 2026-11-24. plaza-vida 2026-11-24: fila de estacionados contra los dos cordones de Madero al sur de Constitución, de z −57,5 a ≈ −118 (lo que se ve desde la esquina en con_36), todos mirando a −z (mano única), separación 0,7-1,5 m y huecos sueltos (12 % de lugares vacíos, 10 % de huecos largos de garaje). Del lado este solo autos de hasta 1,75 m de ancho para no invadir el carril (RC + 1). ~20-22 autos estáticos más; con instancias no suman draw calls. Para compensar los triángulos: los autos fuera de cámara se descartan antes de dibujar (con 12 m de margen para las sombras largas), las ruedas lejanas (> 32 m) usan una versión de ~70 triángulos y las ruedas ya no proyectan sombra. Supuesto: largo de la fila y tasa de huecos estimados de con_36 (no se ve el final de la cuadra)."
+    "notes": "critico-visual 2026-11-24. plaza-vida 2026-11-24: fila de estacionados contra los dos cordones de Madero al sur de Constitución, de z −57,5 a ≈ −118 (lo que se ve desde la esquina en con_36), todos mirando a −z (mano única), separación 0,7-1,5 m y huecos sueltos (12 % de lugares vacíos, 10 % de huecos largos de garaje). Del lado este solo autos de hasta 1,75 m de ancho para no invadir el carril (RC + 1). ~20-22 autos estáticos más; con instancias no suman draw calls. Para compensar los triángulos: los autos fuera de cámara se descartan antes de dibujar (con 12 m de margen para las sombras largas), las ruedas lejanas (> 32 m) usan una versión de ~70 triángulos y las ruedas ya no proyectan sombra. Supuesto: largo de la fila y tasa de huecos estimados de con_36 (no se ve el final de la cuadra). | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Fila de estacionados en las dos manos de Madero al sur de Constitución, como en con_36."
   },
   {
     "id": "G046",
     "area": "plaza",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "plaza-vida",
     "title": "Bancos de la plaza sin respaldo: en r1, m1 y c3 son bancos blancos de hormigón con respaldo curvo",
     "evidence": [
@@ -627,20 +627,20 @@
       "pz_m1",
       "pz_c3"
     ],
-    "notes": "critico-visual 2026-11-24. Confirmar en n1/b1 si conviven con bancos sin respaldo. plaza-vida 2026-11-24: conviven. OSM marca backrest=yes justo en los 8 bancos del círculo central y no en los 10 de la ronda exterior, y pz_r1 muestra los dos tipos (con respaldo al frente, sin respaldo a la izquierda). stoneBench(x, z, yaw, back): con back, asiento extruido que se curva hacia arriba en un respaldo inclinado de borde redondeado (asiento a 0,47 m, respaldo a ~0,92 m) más dos cabeceras macizas con la misma silueta, todo con bisel; geometría compartida (benchGeos) y al balde 'concrete' como antes, sin draw calls nuevas. Vistas: banco_frente, banco_costado (propias) y vp_pz_r1/m1/c3. Supuesto: medidas del perfil estimadas a ojo de r1 y m1 (no hay vista de costado)."
+    "notes": "critico-visual 2026-11-24. Confirmar en n1/b1 si conviven con bancos sin respaldo. plaza-vida 2026-11-24: conviven. OSM marca backrest=yes justo en los 8 bancos del círculo central y no en los 10 de la ronda exterior, y pz_r1 muestra los dos tipos (con respaldo al frente, sin respaldo a la izquierda). stoneBench(x, z, yaw, back): con back, asiento extruido que se curva hacia arriba en un respaldo inclinado de borde redondeado (asiento a 0,47 m, respaldo a ~0,92 m) más dos cabeceras macizas con la misma silueta, todo con bisel; geometría compartida (benchGeos) y al balde 'concrete' como antes, sin draw calls nuevas. Vistas: banco_frente, banco_costado (propias) y vp_pz_r1/m1/c3. Supuesto: medidas del perfil estimadas a ojo de r1 y m1 (no hay vista de costado). | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Los 8 bancos del círculo tienen respaldo curvo con cabeceras de perfil (banco_34, banco_lado, pz_r1). Menor: el hormigón se ve gris y sucio; en pz_r1 los bancos son blancos y lisos."
   },
   {
     "id": "G047",
     "area": "calles",
     "sev": 1,
-    "status": "open",
+    "status": "done",
     "owner": "orquestador",
     "title": "Vereda de la Municipalidad (Madero): bolardos reales grises cilíndricos de tope redondeado (render: negros en punta de bala) y faroles de columna oscura con cabeza tipo farol sobre el cordón, que faltan",
     "evidence": [
       "mad_-24",
       "mad_-36"
     ],
-    "notes": "critico-visual 2026-11-24. Bolardos en calles.js; los faroles de vereda, a definir dueño."
+    "notes": "critico-visual 2026-11-24. Bolardos en calles.js; los faroles de vereda, a definir dueño. | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Bolardos grises cilíndricos de tope redondeado y faroles de columna oscura frente a la Municipalidad. Menor: la cabeza del farol es un cono beige opaco; en la foto es marco oscuro con vidrio."
   },
   {
     "id": "G036",
@@ -662,7 +662,7 @@
     "id": "G048",
     "area": "arte",
     "sev": 3,
-    "status": "open",
+    "status": "done",
     "owner": "arte",
     "title": "Piso de veredas y plaza (M.granite, textura granito/Rock030): losas de ~60 cm violáceas con vetas blancas de mármol pulido; en las fotos es baldosa de vainillas (cuadritos en relieve) rojiza/terracota de ~20 cm, mate y gastada",
     "evidence": [
@@ -671,13 +671,13 @@
       "con_0",
       "sar_0"
     ],
-    "notes": "critico 2026-11-24: es la superficie que más ocupa el cuadro en todos los puntos y la que más delata la maqueta. Si el tamaño de la losa sale de la geometría (calles.js / plaza.js), avisar al orquestador / plaza-vida. | arte 2026-11-24: baldosa de vainillas procedural (texturas.js vainillas()): baldosas de 20 cm con 4x4 panes de 5 cm en relieve (normal de un mapa de alturas propio), ranuras más claras (polvo/cal) como en los recortes de pz_m1 y mad_-24, variación por baldosa y por pan, desgaste fbm y manchas a escala de metros (antiTile). 512 px = 0,8 m. M.granite pasa a vertexColors (antes ignoraba el color de vértice): el tono lo da el vértice. Toqué geometría mínima: calles.js veredas '#ffffff' -> '#b4827e' (terracota) y plaza.js PINK '#bea29b' -> '#c4b2b0' (rosado grisáceo; en pz_m1/con_0 de 2017 el piso de la plaza mide #c3bac0, r/b 1,0, no terracota). Calibrado en sombra contra la fachada: piso/pared en mad_-24 foto .79/.65/.66, render .85/.65/.65. Se borra assets/textures/granito (Rock030, ya no se usaba). Supuesto: patrón de 16 panes por baldosa estimado de los recortes; no hay baldosas lisas de borde (sería geometría)."
+    "notes": "critico 2026-11-24: es la superficie que más ocupa el cuadro en todos los puntos y la que más delata la maqueta. Si el tamaño de la losa sale de la geometría (calles.js / plaza.js), avisar al orquestador / plaza-vida. | arte 2026-11-24: baldosa de vainillas procedural (texturas.js vainillas()): baldosas de 20 cm con 4x4 panes de 5 cm en relieve (normal de un mapa de alturas propio), ranuras más claras (polvo/cal) como en los recortes de pz_m1 y mad_-24, variación por baldosa y por pan, desgaste fbm y manchas a escala de metros (antiTile). 512 px = 0,8 m. M.granite pasa a vertexColors (antes ignoraba el color de vértice): el tono lo da el vértice. Toqué geometría mínima: calles.js veredas '#ffffff' -> '#b4827e' (terracota) y plaza.js PINK '#bea29b' -> '#c4b2b0' (rosado grisáceo; en pz_m1/con_0 de 2017 el piso de la plaza mide #c3bac0, r/b 1,0, no terracota). Calibrado en sombra contra la fachada: piso/pared en mad_-24 foto .79/.65/.66, render .85/.65/.65. Se borra assets/textures/granito (Rock030, ya no se usaba). Supuesto: patrón de 16 panes por baldosa estimado de los recortes; no hay baldosas lisas de borde (sería geometría). | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Vainillas terracota de 20 cm en veredas y rosado grisáceo en la plaza; en mad_-24 y pz_m1 coincide con la foto en patrón, escala y tono. | guardian-rendimiento 2026-11-24 (tanda 3, main 081b228 contra copia de 6b01962; Chrome headless GPU Intel, rAF real 90 cuadros, calls = máx de 6 cuadros; A/B alternado porque el crítico usaba el otro turno de Chrome y los ms tienen mucho ruido): APROBADO. La textura procedural de vainillas suma ~0,7 s en la fase \"Texturas\" de la carga (1,5-1,8 s contra 0,7-1,1 s); no tiene costo medible por cuadro en Media."
   },
   {
     "id": "G049",
     "area": "arte",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "arte",
     "title": "Tinte lila y frío en fachadas y piso: el revoque de la Municipalidad (medido #e8dfcd, beige cálido) se ve gris azulado lila, y las veredas tiran a violeta; en las fotos de agosto el conjunto es beige y rojizo",
     "evidence": [
@@ -685,19 +685,19 @@
       "con_0",
       "sar_0"
     ],
-    "notes": "critico 2026-11-24: probablemente ligado al relleno de cielo azul de G031; verificar el color final con el cuentagotas sobre la captura contra la foto. | arte 2026-11-24: causa = relleno de cielo (PMREM del domo azul) + hemi celeste; AgX no era. cielo.js: al generar el PMREM el cielo se desatura (es .35 al mediodía, .45 mañana, .55 tarde, 1 noche) y se multiplica por un tinte cálido (et); el domo visible no cambia. Hemi de día pasa a gris cálido. Cuentagotas en mad_-24: pared en sombra r/b .88 -> 1,1 (foto 1,06-1,20); pared al sol 1,03 -> ~1,1. Las sombras del piso dejan de ser violetas."
+    "notes": "critico 2026-11-24: probablemente ligado al relleno de cielo azul de G031; verificar el color final con el cuentagotas sobre la captura contra la foto. | arte 2026-11-24: causa = relleno de cielo (PMREM del domo azul) + hemi celeste; AgX no era. cielo.js: al generar el PMREM el cielo se desatura (es .35 al mediodía, .45 mañana, .55 tarde, 1 noche) y se multiplica por un tinte cálido (et); el domo visible no cambia. Hemi de día pasa a gris cálido. Cuentagotas en mad_-24: pared en sombra r/b .88 -> 1,1 (foto 1,06-1,20); pared al sol 1,03 -> ~1,1. Las sombras del piso dejan de ser violetas. | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Fachada de la Municipalidad beige cálido en mad_-24 y veredas terracota; ya no hay tinte lila."
   },
   {
     "id": "G050",
     "area": "arte",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "arte",
     "title": "Revoque: a la distancia de control la pared se lee lisa y uniforme (sin cambio visible frente al color plano); de cerca, en pilastras y pedestales de la Municipalidad, el relieve es un grano grueso parejo tipo salpicado; en la foto es revoque liso con buñas, pátina y manchas irregulares",
     "evidence": [
       "mad_-24"
     ],
-    "notes": "critico 2026-11-24: bajar la escala y la intensidad del normal en los primeros planos y sumar variación de tono a escala de metros (manchas, chorreado bajo cornisas) que sí se vea a 10-20 m. | arte 2026-11-24: M.stucco: escala de PaintedPlaster017 1,6 -> 0,9 m por repetición, detalle de color amt 1 -> .5 y normal .4 -> .22 (de cerca, en pedestales y pilastras, queda liso con grano fino; ver captura muni_ped); manchas de tono a escala de 2-4 m (mac .1 -> .25, msc .06 -> .08) con pátina amarillenta/gris (o.pat, nuevo en pbr()) y chorreado algo más marcado (.14 -> .18), visibles a 10-20 m (captura muni_lejos). Buñas: son geometría (municipalidad.js ya tiene buñado en planta baja); no se tocaron."
+    "notes": "critico 2026-11-24: bajar la escala y la intensidad del normal en los primeros planos y sumar variación de tono a escala de metros (manchas, chorreado bajo cornisas) que sí se vea a 10-20 m. | arte 2026-11-24: M.stucco: escala de PaintedPlaster017 1,6 -> 0,9 m por repetición, detalle de color amt 1 -> .5 y normal .4 -> .22 (de cerca, en pedestales y pilastras, queda liso con grano fino; ver captura muni_ped); manchas de tono a escala de 2-4 m (mac .1 -> .25, msc .06 -> .08) con pátina amarillenta/gris (o.pat, nuevo en pbr()) y chorreado algo más marcado (.14 -> .18), visibles a 10-20 m (captura muni_lejos). Buñas: son geometría (municipalidad.js ya tiene buñado en planta baja); no se tocaron. | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Revoque liso con grano fino de cerca y manchas suaves a 10-20 m; ya no es salpicado grueso."
   },
   {
     "id": "G051",
@@ -709,13 +709,13 @@
     "evidence": [
       "mad_-24"
     ],
-    "notes": "critico 2026-11-24: en la foto el zócalo y los primeros 40-60 cm están más oscuros y sucios de forma pareja; el manchón de la jamba no tiene correlato en la foto. | arte 2026-11-24: (1) el manchón vertical serruchado era del GTAO (solo Alta/Ultra), no de la humedad: en el pórtico de la Municipalidad, entre la columna delantera y la de atrás, con thickness 2 el AO dejaba una franja oscura con ruido. renderer.js: thickness 2 -> .5, radio 2 -> 1,2 m, scale 1,6 -> 1,4; en Alta desaparece (captura vp_mad_-24 en Alta antes/después). (2) humedad (pbr() en materiales.js): franja pareja hasta 45-70 cm sobre la vereda con borde irregular que se apaga hacia 0,8-1,3 m (antes se apagaba entre 0,2 y 0,55-1,45 y casi no se notaba) + salpicado más oscuro en los primeros 20 cm. Cuentagotas en vp_mad_-24 (zócalo de la Muni): base ~20 % más oscura que la parte alta del zócalo. Ojo: en la foto el zócalo es de un tono más claro que el que tiene el modelo (#b9ad97, municipalidad.js, de veredas-este)."
+    "notes": "critico 2026-11-24: en la foto el zócalo y los primeros 40-60 cm están más oscuros y sucios de forma pareja; el manchón de la jamba no tiene correlato en la foto. | arte 2026-11-24: (1) el manchón vertical serruchado era del GTAO (solo Alta/Ultra), no de la humedad: en el pórtico de la Municipalidad, entre la columna delantera y la de atrás, con thickness 2 el AO dejaba una franja oscura con ruido. renderer.js: thickness 2 -> .5, radio 2 -> 1,2 m, scale 1,6 -> 1,4; en Alta desaparece (captura vp_mad_-24 en Alta antes/después). (2) humedad (pbr() en materiales.js): franja pareja hasta 45-70 cm sobre la vereda con borde irregular que se apaga hacia 0,8-1,3 m (antes se apagaba entre 0,2 y 0,55-1,45 y casi no se notaba) + salpicado más oscuro en los primeros 20 cm. Cuentagotas en vp_mad_-24 (zócalo de la Muni): base ~20 % más oscura que la parte alta del zócalo. Ojo: en la foto el zócalo es de un tono más claro que el que tiene el modelo (#b9ad97, municipalidad.js, de veredas-este). | critico-visual 2026-11-24 (main 081b228, integrado): RECHAZADO. La humedad al pie se lee bien, pero el manchón NO se fue: en Alta (calidad por defecto) sigue una franja vertical oscura y granulada en la cara del pedestal de atrás del pórtico de la Municipalidad, pegada al pedestal delantero, y otra en la pilastra de arriba (vista desde ~(53,1.5,-23) mirando hacia (56,1.2,-26)). En Media no aparece: sigue siendo GTAO (más angosto que antes, pero visible). Falta: que el AO no oscurezca ranuras de pocos cm, o cerrar ese hueco en la geometría."
   },
   {
     "id": "G052",
     "area": "arte",
     "sev": 2,
-    "status": "open",
+    "status": "done",
     "owner": "arte",
     "title": "Ventanas kind 1 y 2 de día: interiores crema muy claros, sin reflejo ni oscuridad de vidrio; se leen como cajas iluminadas vacías (Grupo Scout, primeros pisos de Constitución, 3 de Febrero 931); en las fotos los vidrios de día son oscuros con reflejo del cielo, igual que las vidrieras ya corregidas",
     "evidence": [
@@ -723,7 +723,7 @@
       "con_12",
       "feb_c1"
     ],
-    "notes": "critico 2026-11-24: addWindow está en materiales.js; aplicar el mismo criterio de G036 (interior con poca luz + fresnel) a kind 1 y 2. | arte 2026-11-24: windowMaterial (materiales.js): de día el interior de kind 1 y 2 baja de 0,46 a 0,025-0,06 (penumbra, varía por ventana); cortinas a contraluz 0,10-0,22 (antes 0,55) y persianas 0,13 (antes 0,5); el reflejo falso de G036 (calle oscura abajo, cielo arriba con franjas) ahora vale para todas las ventanas, fresnel 0,08 + 0,7·(1-cos)^3, y en las altas el cielo reflejado se corta con franjas oscuras (copas y fachadas de enfrente). Noche sin cambios. Cuentagotas en con_0: Scout PB 148 -> 60 y PA 93 -> 52 (foto 25-37); feb_c1: 931 planta alta render 93-104 vs foto 83-91; vidrio PB 45 vs foto 49."
+    "notes": "critico 2026-11-24: addWindow está en materiales.js; aplicar el mismo criterio de G036 (interior con poca luz + fresnel) a kind 1 y 2. | arte 2026-11-24: windowMaterial (materiales.js): de día el interior de kind 1 y 2 baja de 0,46 a 0,025-0,06 (penumbra, varía por ventana); cortinas a contraluz 0,10-0,22 (antes 0,55) y persianas 0,13 (antes 0,5); el reflejo falso de G036 (calle oscura abajo, cielo arriba con franjas) ahora vale para todas las ventanas, fresnel 0,08 + 0,7·(1-cos)^3, y en las altas el cielo reflejado se corta con franjas oscuras (copas y fachadas de enfrente). Noche sin cambios. Cuentagotas en con_0: Scout PB 148 -> 60 y PA 93 -> 52 (foto 25-37); feb_c1: 931 planta alta render 93-104 vs foto 83-91; vidrio PB 45 vs foto 49. | critico-visual 2026-11-24 (main 081b228, integrado): APROBADO. Ventanas del Scout y primeros pisos (con_0, ventanas_con0) oscuras con reflejo; ya no son cajas iluminadas."
   },
   {
     "id": "G053",
@@ -736,6 +736,82 @@
       "vp_aerea",
       "vp_pz_m1"
     ],
-    "notes": "arte 2026-11-24: abierto a partir del veredicto de guardian-rendimiento sobre G036. | arte 2026-11-24: mapas PBR a 512 px (antes 1024 en adoquín, asfalto, ladrillo, revoque y color de hormigón; assets/textures 3,9 -> 1,2 MB); asfalto y adoquín sin mapa de roughness (constante) y su normal sin anisotropía; anisotropía 4 (antes 8) en el color de todos los PBR y del piso de vainillas, 2 en normales/roughness; granito/Rock030 ya no se carga (G048). Medición A/B alternada contra una copia exportada de 6b01962, Chrome headless GPU Intel, 90 cuadros, calls = mín-máx de 4 cuadros seguidos; la máquina estaba cargada (otras sesiones con los 2 turnos de Chrome, CPU ~87 %), así que los ms son ruidosos. Alta vp_aerea: base 45,7 / 24,1 / 27,1 ms, HEAD 39,8 / 19,8 / 26,1 ms; Alta vp_pz_m1: base 25,8 / 20,2 / 29,2 ms, HEAD 27,5 / 16,7 / 20,6 ms. Media (4 puntos) 16-24 ms en los dos árboles salvo un pico de 32 ms en base. Calls iguales (aérea 435-742 según paridad de sombra en los dos). Carga: base 29 / 23 / 17 s, HEAD 36 / 22 / 19 s (sin diferencia clara). No pude reproducir los 39/49 ms del guardián en el árbol base en estas corridas: falta repetirlo con la máquina libre para confirmar la mejora."
+    "notes": "arte 2026-11-24: abierto a partir del veredicto de guardian-rendimiento sobre G036. | arte 2026-11-24: mapas PBR a 512 px (antes 1024 en adoquín, asfalto, ladrillo, revoque y color de hormigón; assets/textures 3,9 -> 1,2 MB); asfalto y adoquín sin mapa de roughness (constante) y su normal sin anisotropía; anisotropía 4 (antes 8) en el color de todos los PBR y del piso de vainillas, 2 en normales/roughness; granito/Rock030 ya no se carga (G048). Medición A/B alternada contra una copia exportada de 6b01962, Chrome headless GPU Intel, 90 cuadros, calls = mín-máx de 4 cuadros seguidos; la máquina estaba cargada (otras sesiones con los 2 turnos de Chrome, CPU ~87 %), así que los ms son ruidosos. Alta vp_aerea: base 45,7 / 24,1 / 27,1 ms, HEAD 39,8 / 19,8 / 26,1 ms; Alta vp_pz_m1: base 25,8 / 20,2 / 29,2 ms, HEAD 27,5 / 16,7 / 20,6 ms. Media (4 puntos) 16-24 ms en los dos árboles salvo un pico de 32 ms en base. Calls iguales (aérea 435-742 según paridad de sombra en los dos). Carga: base 29 / 23 / 17 s, HEAD 36 / 22 / 19 s (sin diferencia clara). No pude reproducir los 39/49 ms del guardián en el árbol base en estas corridas: falta repetirlo con la máquina libre para confirmar la mejora. | guardian-rendimiento 2026-11-24 (tanda 3, main 081b228 contra copia de 6b01962; Chrome headless GPU Intel, rAF real 90 cuadros, calls = máx de 6 cuadros; A/B alternado porque el crítico usaba el otro turno de Chrome y los ms tienen mucho ruido): APROBADO. Memoria: texturas de escena estimadas 146 MB contra 192 MB (-24 %), 8 texturas de 1 Mpx o más contra 21; renderer.info Media 154 geometrías / 274 texturas / 114 programas (antes 153/264/105; los programas nuevos son de vegetación y autos). Alta vp_aerea y vp_pz_m1: con la máquina tranquila dan 18,5-26,1 y 20,3-21,5 ms (antes 39 y 49), pero la copia de 6b01962 en las mismas condiciones da lo mismo (16,8-22,3 y 16,3-21,1 ms); con el crítico corriendo, los dos árboles suben a 50-90 ms. O sea que bajaron, pero los 39/49 eran carga de la máquina y no algo que se haya arreglado. Carga: 4 pares A/B dieron 27,9 contra 28,1 s, 20,7 contra 19,1 s, 20,4 contra 25,9 s y 15,1 s HEAD; la parte real de la tanda 3 es ~+2-3 s (texturas, arboleda, autos), y los 49,9 s del smoke fueron por la contención de Chrome y la GPU entre sesiones. Presupuesto de 70 s sin riesgo."
+  },
+  {
+    "id": "G054",
+    "area": "plaza",
+    "sev": 2,
+    "status": "open",
+    "owner": "plaza-vida",
+    "title": "Pedestal del monumento a Mitre claro, rosado amarronado; en pz_c3 y pz_m1 es granito casi negro (gris pardo muy oscuro)",
+    "evidence": [
+      "pz_c3",
+      "pz_m1"
+    ],
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): G016 lo dio por hecho, pero en main el pedestal se ve claro (mon_pedestal, vp_pz_c3)."
+  },
+  {
+    "id": "G055",
+    "area": "vegetacion",
+    "sev": 3,
+    "status": "open",
+    "owner": "plaza-vida",
+    "title": "Copas de los plátanos muy oscuras (verde casi negro) y opacas, armadas como pompones separados por cielo; en las fotos de febrero son verde amarillento claro, translúcidas a contraluz y con copa continua",
+    "evidence": [
+      "pz_c3",
+      "pz_r1",
+      "pz_m1"
+    ],
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): Hoy es lo que más delata el juego en todas las vistas de la plaza. Falta: subir el valor y bajar la saturación del verde, agregar transmisión o luz a contraluz en las hojas y rellenar el hueco entre ramilletes. Si hace falta tocar la luz, coordinar con arte."
+  },
+  {
+    "id": "G056",
+    "area": "calles",
+    "sev": 2,
+    "status": "open",
+    "owner": "orquestador",
+    "title": "Faltan semáforos en las esquinas (columna con brazo y cabezal; en con_36 hay dos en Madero y Constitución) y el cableado aéreo",
+    "evidence": [
+      "con_36"
+    ],
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): No hay ningún semáforo en el código (grep)."
+  },
+  {
+    "id": "G057",
+    "area": "calles",
+    "sev": 2,
+    "status": "open",
+    "owner": "orquestador",
+    "title": "Madero (frente a la plaza y al sur de Constitución) es asfalto con línea central discontinua; en mad_-24 y con_36 es adoquín gris sin línea",
+    "evidence": [
+      "mad_-24",
+      "con_36"
+    ],
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): Se ve en vp_con_36 y en los primeros planos muni_vereda y autos_mad_sur."
+  },
+  {
+    "id": "G058",
+    "area": "arte",
+    "sev": 1,
+    "status": "open",
+    "owner": "arte",
+    "title": "Adoquín de la calzada de Constitución rosado malva saturado; en con_36 (ago 2024) es gris neutro apenas cálido",
+    "evidence": [
+      "con_36"
+    ],
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): G019 pedía gris malva; en main tira demasiado a rosa a la distancia de control."
+  },
+  {
+    "id": "G059",
+    "area": "vida",
+    "sev": 1,
+    "status": "open",
+    "owner": "plaza-vida",
+    "title": "Faltan los patrulleros municipales (blancos con franja verde y celeste) estacionados frente a la plaza",
+    "evidence": [
+      "pz_f1"
+    ],
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): Se separa de G006, que queda cerrado."
   }
 ]
