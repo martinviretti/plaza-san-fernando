@@ -32,6 +32,13 @@ const gtao = new GTAOPass(scene, camera, innerWidth, innerHeight, undefined,
   { radius: 1.2, distanceExponent: 1.2, thickness: .5, scale: 1.4, samples: 12, distanceFallOff: 1, screenSpaceRadius: false },
   { lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
 gtao.blendIntensity = 1; gtao.enabled = false; let AO_RES = .5;
+// G051 (segunda vuelta): el manchón vertical serruchado del pórtico de la Municipalidad es la ranura de 20-35 cm entre los dos
+// pedestales (uno detrás del otro). El GTAO en espacio de pantalla ve ahí un horizonte casi cerrado y la oscurecía al 30-40 %,
+// con el grano del ruido de muestreo que el denoise no alcanza a promediar en una franja tan angosta (con grosor .2 desaparece,
+// pero se pierde el AO de todos los rincones). Se comprime la oclusión con una rodilla suave: hasta ~10 % queda casi igual
+// (zócalos, pie de bancos y rincones) y nunca pasa del 30 %; en una ranura que da al cielo la luz real entra por arriba y de costado.
+gtao.gtaoMaterial.fragmentShader = gtao.gtaoMaterial.fragmentShader.replace('ao = pow(ao, scale);', 'ao = pow(ao, scale); ao = 1. - .3 * (1. - exp(-(1. - ao) / .3));');
+gtao.gtaoMaterial.needsUpdate = true;
 { const setSz = gtao.setSize.bind(gtao); gtao.setSize = (w, h) => setSz(Math.max(1, Math.round(w * AO_RES)), Math.max(1, Math.round(h * AO_RES))); }
 // Normales reconstruidas desde el depth del RenderPass: no hay pase extra de normales (que duplicaba los draw calls)
 // y respeta solo lo que escribe depth (hojas con alphaTest bien recortadas; cielo y transparentes fuera).
