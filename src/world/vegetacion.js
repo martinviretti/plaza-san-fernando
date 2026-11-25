@@ -135,9 +135,9 @@ function hedgeRun(pts, w = .66, h = .62) {
   for (let i = 0; i < GP.count; i++) { const x = GP.getX(i), y = GP.getY(i) - .17, z = GP.getZ(i), t = clamp(y / h, 0, 1.1), m = NZ.fbm(x * .9 + 31, z * .9 + y, 256, 3); cc.copy(lo).lerp(hi, clamp(Math.pow(t, 1.4) * .85 + (m - .5) * .5, 0, 1)); GC.setXYZ(i, cc.r, cc.g, cc.b); }
 }
 // G014: araucaria (A. angustifolia, pz_c3/pz_m1/pz_r1). Fuste recto y grueso (~0,75 m en la base), pardo grisáceo, pelado hasta ~3/5 de la
-// altura; arriba verticilos de ramas finas, largas y peladas que salen casi horizontales y se curvan hacia arriba (candelabro). El follaje va
-// SOLO en las puntas: una borla redonda por rama y otras más chicas en las ramitas del último tercio, muchas pardo-rojizas (secas).
-// La silueta es rala: entre rama y rama se ve el cielo.
+// altura; arriba verticilos de ramas largas y peladas que salen casi horizontales y se curvan hacia arriba (candelabro). El follaje va en el
+// último tercio: una masa gruesa y colgante (1-1,5 m) en cada punta y otras de ~0,8 m en las ramitas, verde oscuro con parte pardo-rojiza
+// (seca). Las masas forman capas casi horizontales: el cielo se ve entre capa y capa, no a través de cada masa.
 const NEEDLE = [];
 function needleTex() {
   if (T.needle) return T.needle;
@@ -152,14 +152,18 @@ function needleTex() {
 }
 // borla de la punta de una rama: estrella de tarjetas de escobilla que salen del punto p hacia arriba y hacia afuera (dir), radio r
 const ARAU_V = ['#2f4a26', '#3a5630', '#2a4222', '#435f36'], ARAU_P = ['#6a4128', '#7a4e2e', '#5a3c24', '#835c36', '#523f28'];
+// G014 (5to intento): la borla es una masa gruesa y desgreñada de 1-2 m. Un tercio de las tarjetas forma la copa abierta hacia arriba y
+// afuera; el resto CUELGA (hacia abajo y afuera, por el peso de las ramillas), así la masa se lee pesada y oscura y tapa el cielo.
 function tuft(p, dir, r, dry) {
-  const n = Math.max(6, Math.round(r * 30)), axis = dir.clone().multiplyScalar(.55).add(new V3(0, .85, 0)).normalize(), out = dir.clone().setY(0).normalize().add(new V3(0, .55, 0)).normalize();
+  const n = Math.max(8, Math.round(r * 34)), hz = dir.clone().setY(0).normalize(), out = hz.clone().add(new V3(0, .35, 0)).normalize();
+  // la masa es chata (capas casi horizontales): las colgantes salen más hacia afuera que hacia abajo
+  const up = hz.clone().multiplyScalar(.7).add(new V3(0, .75, 0)).normalize(), hang = hz.clone().multiplyScalar(1.1).add(new V3(0, -.6, 0)).normalize();
   for (let k = 0; k < n; k++) {
-    // dirección dentro de un cono ancho alrededor del eje (las borlas son copas abiertas, no pelotas)
-    const d = new V3(R(-1, 1), R(-.6, 1), R(-1, 1)).normalize().multiplyScalar(1.25).add(axis).normalize();
+    const isUp = k % 3 === 0, d = new V3(R(-1, 1), R(-.5, .5), R(-1, 1)).normalize().multiplyScalar(isUp ? 1 : .75).add(isUp ? up : hang).normalize();
     const q = new THREE.Quaternion().setFromUnitVectors(UP, d).multiply(new THREE.Quaternion().setFromAxisAngle(UP, R(0, 3.14)));
-    const pal = dry ? (Math.random() < .8 ? ARAU_P : ARAU_V) : (Math.random() < .15 ? ARAU_P : ARAU_V);
-    NEEDLE.push({ p: p.clone().addScaledVector(d, r * .42), q, sx: r * R(.38, .52), sy: r * R(.85, 1.05), col: new THREE.Color(pick(pal)).multiplyScalar(R(.85, 1.1)), out });
+    const pal = dry ? (Math.random() < .75 ? ARAU_P : ARAU_V) : (Math.random() < .2 ? ARAU_P : ARAU_V), L = r * (isUp ? R(.6, .85) : R(.85, 1.15));
+    // las de abajo de la masa (colgantes) quedan más oscuras: sombra propia
+    NEEDLE.push({ p: p.clone().addScaledVector(d, L * .45).add(new V3(R(-.12, .12), R(-.1, .1), R(-.12, .12)).multiplyScalar(r)), q, sx: r * R(.2, .3), sy: L, col: new THREE.Color(pick(pal)).multiplyScalar(R(.85, 1.1) * (isUp ? 1 : .78)), out });
   }
 }
 // corteza propia de la araucaria: pardo grisácea clara con escamas en anillos y grietas oscuras (M.bark es muy oscura para esto, ver LEARNINGS)
@@ -170,7 +174,8 @@ function arauBarkMat() {
 }
 function tAraucaria(x, z, sc = 1) {
   arauBarkMat();
-  const h = R(16, 18) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), BK = '#e6dccd', BR = '#a89884';
+  // G014: corteza gris parda OSCURA (pz_c3/pz_r1): el tint baja la textura clara a ~(85,75,66)
+  const h = R(16, 18) * sc, base = new V3(x, .17, z), top = new V3(x + R(-.2, .2), .17 + h, z + R(-.2, .2)), BK = '#857d76', BR = '#62584f';
   const onAxis = y => new V3(lerp(base.x, top.x, y / h), y, lerp(base.z, top.z, y / h));
   between('arauBark', base, onAxis(h * .5), .4 * sc, .3 * sc, BK, 14); between('arauBark', onAxis(h * .5), top, .3 * sc, .12 * sc, BK, 12);
   cyl('arauBark', x, .17, z, .5 * sc, .58 * sc, .35, 14, BK); // cuello de la raíz
@@ -184,20 +189,20 @@ function tAraucaria(x, z, sc = 1) {
     for (let k = 0; k < n; k++) {
       const a = a0 + k * 6.283 / n + R(-.3, .3), hz = new V3(Math.cos(a), 0, Math.sin(a)), droop = (1 - t) * R(.12, .22), up = R(.28, .42) + t * .2;
       const ctl = at.clone().addScaledVector(hz, L * .62).add(new V3(0, -L * droop, 0)), tip = at.clone().addScaledVector(hz, L).add(new V3(0, L * up, 0));
-      const dry = Math.random() < (t < .4 ? .55 : .35), r0 = (.085 - t * .03) * sc, S = 6;
-      for (let s = 0; s < S; s++) { bez(at, ctl, tip, s / S, P); bez(at, ctl, tip, (s + 1) / S, Q); between('arauBark', P.clone(), Q.clone(), lerp(r0, .022, s / S), lerp(r0, .022, (s + 1) / S), BR, 5); }
-      // ramitas del último tercio, cada una con su borla chica
-      for (const tt of [.62, .76, .88]) for (const sd of [-1, 1]) {
-        if (Math.random() < .4) continue;
-        bez(at, ctl, tip, tt, P); const side = new V3(-hz.z * sd, 0, hz.x * sd), e = P.clone().addScaledVector(side, R(.5, 1.1) * sc).addScaledVector(hz, R(.1, .4) * sc).add(new V3(0, R(.25, .6) * sc, 0));
-        between('arauBark', P.clone(), e, .022, .012, BR, 4); tuft(e, side.clone().add(hz).normalize(), R(.3, .42) * sc, dry && Math.random() < .8);
+      const dry = Math.random() < (t < .4 ? .45 : .28), r0 = (.11 - t * .04) * sc, S = 6;
+      for (let s = 0; s < S; s++) { bez(at, ctl, tip, s / S, P); bez(at, ctl, tip, (s + 1) / S, Q); between('arauBark', P.clone(), Q.clone(), lerp(r0, .03, s / S), lerp(r0, .03, (s + 1) / S), BR, 5); }
+      // último tercio cargado: ramitas a los dos lados, cada una con su masa colgante (0,8-1,2 m); en la punta la masa grande (1,3-1,8 m)
+      for (const tt of [.64, .76, .88]) for (const sd of [-1, 1]) {
+        if (Math.random() < .3) continue;
+        bez(at, ctl, tip, tt, P); const side = new V3(-hz.z * sd, 0, hz.x * sd), e = P.clone().addScaledVector(side, R(.4, .8) * sc).addScaledVector(hz, R(.1, .4) * sc).add(new V3(0, R(.1, .35) * sc, 0));
+        between('arauBark', P.clone(), e, .03, .016, BR, 4); tuft(e, side.clone().add(hz).normalize(), R(.6, .9) * sc * (1 - t * .3), dry && Math.random() < .8);
       }
-      tuft(tip, hz, R(.55, .72) * sc, dry);
+      tuft(tip, hz, R(1.1, 1.5) * sc * (1 - t * .3), dry);
     }
   }
   // brote de la cima: tres o cuatro ramas cortas y una borla
-  for (let k = 0; k < 4; k++) { const a = R(0, 6.28), hz = new V3(Math.cos(a), 0, Math.sin(a)), e = top.clone().addScaledVector(hz, R(.5, .9)).add(new V3(0, R(.3, .6), 0)); between('arauBark', top, e, .05, .025, BR, 4); tuft(e, hz, R(.45, .55) * sc, Math.random() < .3); }
-  tuft(top.clone().add(new V3(0, .2, 0)), new V3(0, 1, 0), .55 * sc, false);
+  for (let k = 0; k < 4; k++) { const a = R(0, 6.28), hz = new V3(Math.cos(a), 0, Math.sin(a)), e = top.clone().addScaledVector(hz, R(.5, .9)).add(new V3(0, R(.3, .6), 0)); between('arauBark', top, e, .05, .025, BR, 4); tuft(e, hz, R(.8, 1) * sc, Math.random() < .3); }
+  tuft(top.clone().add(new V3(0, .2, 0)), new V3(1, 0, 0), .9 * sc, false);
   TRUNKS.push({ x, z, r: .6 * sc });
 }
 // G014: árbol de copa oscura y densa, redondeada (pz_m1, detrás del banco del sendero norte). Especie supuesta: magnolia (Magnolia grandiflora)
