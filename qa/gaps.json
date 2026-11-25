@@ -788,7 +788,7 @@
       "mad_-24",
       "con_36"
     ],
-    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): Se ve en vp_con_36 y en los primeros planos muni_vereda y autos_mad_sur."
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): Se ve en vp_con_36 y en los primeros planos muni_vereda y autos_mad_sur. | modelador-calles 2026-11-25: calles.js pasa Madero frente a la plaza (y sus dos rampas) a 'pavers', el mismo material de Constitución; al sur de Constitución suma un plano de adoquín a nivel de calle y saca la línea central discontinua. SUPUESTO: el adoquín sigue hasta la esquina siguiente (z = -(PITCH+RE)); con_36 no deja ver más allá. Madero al norte de 3 de Febrero sigue de asfalto (sin foto). El adoquín sale rosado, como en Constitución: lo corrige arte en G058. Media: calls sin cambios (con_36 147, mad_-24 144)."
   },
   {
     "id": "G058",

@@ -10,14 +10,18 @@ function buildGround(root) {
     box('concrete', cx, 0, cz, 2 * RE, .15, 2 * RE, '#bdb7ac');
     if (near) plane('granite', cx, .151, cz, 2 * RE, 2 * RE, '#b4827e'); // G048 (arte): vainillas terracota de las veredas (mad_-24)
   }
-  // calles que rodean la plaza, a nivel de vereda (adoquín en Constitución y Sarmiento, asfalto en Madero y 3 de Febrero, según OSM)
+  // calles que rodean la plaza, a nivel de vereda: adoquín en Constitución, Sarmiento y Madero; asfalto en 3 de Febrero
+  // G057 (mad_-24, con_36): Madero frente a la plaza es adoquín gris sin línea central (OSM decía asfalto; manda la foto)
   box('concrete', 0, 0, -RC, 2 * RO, .15, 2 * RW, '#9c8f86'); plane('pavers', 0, .152, -RC, 2 * RO, 2 * RW, '#ffffff');
   box('concrete', 0, 0, RC, 2 * RO, .15, 2 * RW, '#9c8f86'); plane('asphalt', 0, .152, RC, 2 * RO, 2 * RW, '#ffffff');
-  box('concrete', RC, 0, 0, 2 * RW, .15, 2 * RE, '#9c8f86'); plane('asphalt', RC, .152, 0, 2 * RW, 2 * RE, '#ffffff');
+  box('concrete', RC, 0, 0, 2 * RW, .15, 2 * RE, '#9c8f86'); plane('pavers', RC, .152, 0, 2 * RW, 2 * RE, '#ffffff');
   box('concrete', -RC, 0, 0, 2 * RW, .15, 2 * RE, '#9c8f86'); plane('pavers', -RC, .152, 0, 2 * RW, 2 * RE, '#ffffff');
+  // G057 (con_36): Madero al sur de Constitución sigue de adoquín, sin línea. Supuesto: hasta la esquina siguiente (la foto no deja ver más allá)
+  const MAD_SUR = PITCH + RE;
+  plane('pavers', RC, .02, -(RO + 3.1 + MAD_SUR) / 2, 2 * RW, MAD_SUR - RO - 3.1, '#ffffff');
   const ang = Math.atan(.15 / 3.5);
   for (const s of [-1, 1]) for (const lane of [-RC, RC]) {
-    const kx = lane < 0 ? 'pavers' : 'asphalt', kz = lane < 0 ? 'pavers' : 'asphalt';
+    const kx = lane < 0 ? 'pavers' : 'asphalt', kz = 'pavers'; // las rampas de Sarmiento y Madero son parte del tramo elevado de adoquín
     const g1 = new THREE.PlaneGeometry(3.6, 2 * RW).rotateX(-Math.PI / 2); _q.setFromEuler(_e.set(0, 0, -s * ang)); _m.compose(_p.set(s * (RO + 1.75), .075, lane), _q, _s.set(1, 1, 1)); addGeo(kx, g1, '#ffffff', _m);
     const g2 = new THREE.PlaneGeometry(2 * RW, 3.6).rotateX(-Math.PI / 2); _q.setFromEuler(_e.set(s * ang, 0, 0)); _m.compose(_p.set(lane, .075, s * (RO + 1.75)), _q, _s.set(1, 1, 1)); addGeo(kz, g2, '#ffffff', _m);
   }
@@ -37,7 +41,8 @@ function buildGround(root) {
   domo.dispose();
   for (const s of [-1, 1]) for (let t = RO + 6; t < 400; t += 6) {
     plane('marking', s * t, .012, -RC, 3, .12, '#d9d5c8'); plane('marking', s * t, .012, RC, 3, .12, '#d9d5c8');
-    plane('marking', -RC, .012, s * t, .12, 3, '#d9d5c8'); plane('marking', RC, .012, s * t, .12, 3, '#d9d5c8');
+    plane('marking', -RC, .012, s * t, .12, 3, '#d9d5c8');
+    if (s > 0 || t > MAD_SUR + 2) plane('marking', RC, .012, s * t, .12, 3, '#d9d5c8'); // G057: sin línea en el tramo de adoquín
   }
   // carteles de calle en las cuatro esquinas de la plaza (nombres reales)
   for (const [sx, sz] of [[1, -1], [-1, -1], [1, 1], [-1, 1]]) {
