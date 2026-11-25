@@ -48,7 +48,8 @@
     "title": "No hay colectivos; por Madero pasa uno verde y blanco",
     "evidence": [
       "pz_b3"
-    ]
+    ],
+    "notes": "plaza-vida 2026-11-25: un colectivo (clase Bus en vehiculos.js) de 11,6 x 2,5 m: una sola malla fusionada con color por vértice (pollera verde con filete rojo, cintura blanca, ventanillas oscuras con parantes blancos, filete verde, techo blanco redondeado, parabrisas alto, cartel de recorrido, puertas del lado derecho) = 1 draw call + sombra; las 6 ruedas (traseras duales) van a la malla instanciada de ruedas. Usa el IDM y las intersecciones de los autos (mismo Car.update). Recorrido: baja por Madero y dobla a la izquierda en Constitución hacia Sarmiento; en pz_b3 (cámara (15,8; −15) a 42°, mira a −z) el colectivo está de costado sobre Constitución, ~28° a la derecha, en x ≈ 34, yendo a −x: por eso dobla ahí (buildRoute ganó el parámetro force). Nunca queda inactivo (así spawnCar y el juego no lo reciclan): al terminar espera 20-50 s escondido y vuelve a entrar por Madero. Media: vp_aerea 233-333 calls (antes máx 336), vp_pz_b3 220, 16-38 ms. Supuestos: carrocería genérica (sin marca ni número de línea), librea simplificada de la foto lejana (la franja roja/verde en diagonal de la trompa no se modeló), sin parada. Capturas en Media: qa/out/g004_bus_madero.png, g004_bus_doblando.png, g004_bus_vp_pz_b3.png, g004_bus_alto.png, g004_bus_andando.png."
   },
   {
     "id": "G005",
@@ -749,7 +750,7 @@
       "pz_c3",
       "pz_m1"
     ],
-    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): G016 lo dio por hecho, pero en main el pedestal se ve claro (mon_pedestal, vp_pz_c3)."
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): G016 lo dio por hecho, pero en main el pedestal se ve claro (mon_pedestal, vp_pz_c3). | plaza-vida 2026-11-25: el pedestal ya tenía material propio (M.granitoMon, creado en plaza.js; no comparte con nada), el problema era la textura: base sRGB ~(150,133,118). Ahora granito gris pardo casi negro, base ~(52,47,43) con motas negras y algunas claras, roughness .55 -> .32 para que tenga algo de brillo. No se tocó materiales.js. Capturas en Media: qa/out/g054_vp_pz_c3.png, qa/out/g054_vp_pz_m1.png (208-217 calls, sin cambio)."
   },
   {
     "id": "G055",
@@ -812,6 +813,6 @@
     "evidence": [
       "pz_f1"
     ],
-    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): Se separa de G006, que queda cerrado."
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): Se separa de G006, que queda cerrado. | plaza-vida 2026-11-25: dos patrulleros (patrullero() en vehiculos.js) contra el cordón de la plaza sobre Madero, trompa a −z. Medido en pz_f1 (cámara (36,1; 13,8) a 133°, mira a +x; autos a ~10,3 m): el del centro en z ≈ 15,5 y el que asoma a la derecha en z ≈ 21,7 (se sacó el auto genérico que estaba en z = 20). Librea por instancia en el shader de la pintura (atributo aLiv, posición local del auto): blanco liso, franja verde baja que da toda la vuelta y la vela del logo (triángulo celeste y verde) atrás en los costados. Sin texturas ni mallas nuevas: 0 draw calls extra (vp_pz_f1 en Media: 149 calls). Supuestos: modelo tipo Kangoo para los dos (la silueta del 'van' existente; el del centro podría ser otro utilitario), sin el texto 'San Fernando' de la puerta delantera, logo simplificado a un triángulo de dos colores. Capturas en Media: qa/out/g059_vp_pz_f1.png, g059_patrulleros_cerca.png, g059_patrulleros_frente.png."
   }
 ]
