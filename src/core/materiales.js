@@ -21,6 +21,27 @@ function antiTile(mat, amt = .3, sc = .11) {
 #endif`); };
   mat.customProgramCacheKey = () => 'at' + amt + sc;
 }
+/* G015: césped gastado como en pz_n1, pz_b1 y pz_b3: verde apagado y amarillento al sol, con calvas de tierra de 2-6 m de borde
+   irregular (pisoteo, sombra de las copas). Las calvas van en el shader con el ruido de gran escala (T.macro), no en la textura de
+   3,2 m, así no se repiten. Va después de antiTile (que ya resolvió map_fragment) y retoca diffuseColor. */
+function grassWear(mat) {
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev && prev.call(mat, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+#ifdef USE_MAP
+  { float w = texture2D( uMacro, vMapUv * .085 ).r * .6 + texture2D( uMacro, vMapUv * .031 + .21 ).r * .4;
+    float e = texture2D( uMacro, vMapUv * .55 + .63 ).r - .5;
+    float bare = smoothstep( .46, .6, w + e * .22 );
+    float l = dot( diffuseColor.rgb, vec3( .2126, .7152, .0722 ) );
+    vec3 seco = mix( vec3( l ), diffuseColor.rgb, .72 ) * vec3( 1.06, 1.0, .82 );
+    vec3 tierra = vec3( .135, .1, .072 ) * ( .7 + l * 3.2 );
+    diffuseColor.rgb = mix( seco, tierra, bare * .88 ); }
+#endif`);
+  };
+  const k = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
+  mat.customProgramCacheKey = () => k + 'gw';
+}
 function windPatch(mat, mode) {
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {
@@ -86,7 +107,7 @@ function pbr(mat, name, o = {}) {
 }
 function buildMaterials() {
   const ns = v => new V2(v, v);
-  M.grass = std({ map: T.grass, normalMap: T.grassN, normalScale: ns(.9), roughness: .96 }); antiTile(M.grass, .34, .09);
+  M.grass = std({ map: T.grass, normalMap: T.grassN, normalScale: ns(.9), roughness: .96 }); antiTile(M.grass, .34, .09); grassWear(M.grass);
   // G036: los baldes principales pasan a texturas PBR reales (ambientCG, CC0); el tono medio sigue el de la textura procedural anterior.
   // G048: piso de veredas y plaza = baldosa de vainillas procedural (texturas.js), mate; el tono lo da el color de vértice.
   // Manchas de desgaste a escala de metros (antiTile) para que la grilla de 0,8 m no se repita a la vista.

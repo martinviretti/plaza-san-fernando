@@ -178,7 +178,7 @@
       "pz_b1",
       "pz_b3"
     ],
-    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22)."
+    "notes": "Sugerido por critico-visual al revisar G001-G003 (2026-11-22). | arte 2026-11-25: (1) materiales.js grassWear(M.grass): el verde del césped se desatura 28 % y se entibia (×1,06/1/.82) y aparecen calvas de tierra de 2-6 m con borde irregular, sacadas del ruido de gran escala T.macro en el shader (período ~38 m y ~100 m, no se repiten con el mosaico de 3,2 m de la textura); la tierra toma el detalle de luminancia de la textura del pasto. (2) texturas.js: 260 hojas secas de plátano (manchas ocre/marrón de 4-9 cm) sobre la textura del pasto. Sin texturas nuevas ni costo medible (dos lecturas de T.macro más en un material). Capturas: scratchpad arte-t4/out/pasto_alta_pzb1.png, pasto_media_pzn1.png, pasto_alta_pzn1.png (antes: base_*). Ojo crítico: las hojitas instanciadas (GRASS, vegetacion.js, plaza-vida) siguen claras y parejas encima de las calvas en Alta; si molestan, que no salgan donde hay calva (necesita el mismo ruido en vegetacion.js). En pz_n1 la tierra bajo los árboles ya está modelada como cantero (no es del shader)."
   },
   {
     "id": "G016",
