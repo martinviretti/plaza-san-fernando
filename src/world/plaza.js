@@ -124,10 +124,11 @@ function streetLamp(x, z, ax, az) {
 function buildMonument() {
   // G016: pedestal de granito pardo semimate. Re-medido en pz_m1 (ancho 235 px, tope 180 px sobre el horizonte, cámara SV a ~2 m) y pz_c3:
   // fuste de 1,3 m de lado y 2 m de alto, tope a ~3 m (antes 2,1 m de lado y 3,8 m). Textura propia de granito moteado (no depende de T.concrete)
-  // con albedo medio ~0,27 lineal: en la foto se ve oscuro porque está a la sombra de los plátanos, no porque la piedra sea negra
+  // G054: el granito es casi negro, gris pardo muy oscuro y pulido (pz_c3 y pz_m1: las caras al sol también salen oscuras, con reflejo
+  // del cielo en las aristas), no un pardo medio. Base sRGB ~(52,47,43) con motas negras y algunas claras de feldespato; roughness baja
   if (!M.granitoMon) {
-    const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 6, y / 256 * 6, 6, 3), f = Math.random(), k = f < .12 ? -38 : f > .93 ? 34 : (f - .5) * 18; return [150 + n * 22 + k, 133 + n * 18 + k * .92, 118 + n * 14 + k * .85]; });
-    M.granitoMon = std({ map: tex(c), vertexColors: true, roughness: .55, metalness: 0 }); UVS.granitoMon = 1;
+    const c = pix(256, (x, y) => { const n = NZ.fbm(x / 256 * 6, y / 256 * 6, 6, 3), f = Math.random(), k = f < .14 ? -18 : f > .95 ? 26 : (f - .5) * 8; return [52 + n * 8 + k, 47 + n * 7 + k * .95, 43 + n * 6 + k * .9]; });
+    M.granitoMon = std({ map: tex(c), vertexColors: true, roughness: .32, metalness: 0 }); UVS.granitoMon = 1;
   }
   const x0 = OSM.memorial[0], z0 = OSM.memorial[1], y = .212, F = 1.3, h = 2;
   push(x0, 0, z0, 0);

@@ -749,7 +749,7 @@
       "pz_c3",
       "pz_m1"
     ],
-    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): G016 lo dio por hecho, pero en main el pedestal se ve claro (mon_pedestal, vp_pz_c3)."
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): G016 lo dio por hecho, pero en main el pedestal se ve claro (mon_pedestal, vp_pz_c3). | plaza-vida 2026-11-25: el pedestal ya tenía material propio (M.granitoMon, creado en plaza.js; no comparte con nada), el problema era la textura: base sRGB ~(150,133,118). Ahora granito gris pardo casi negro, base ~(52,47,43) con motas negras y algunas claras, roughness .55 -> .32 para que tenga algo de brillo. No se tocó materiales.js. Capturas en Media: qa/out/g054_vp_pz_c3.png, qa/out/g054_vp_pz_m1.png (208-217 calls, sin cambio)."
   },
   {
     "id": "G055",
