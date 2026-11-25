@@ -125,9 +125,23 @@ const CAR_ENV = (() => {
 const CAR_U = { uHead: { value: .2 }, uTail: { value: .3 } };
 // pintura: un material para todos (color por instancia); metalizado o liso por instancia (aMetal), con laca y reflejo de la calle
 const MAT_PAINT = new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: .6, roughness: .32, clearcoat: 1, clearcoatRoughness: .04, envMap: CAR_ENV, envMapIntensity: 1.1 });
+// G059: librea por instancia (aLiv = [prendida, bajo de la carrocería, cola, cintura], en coordenadas del auto). La de los patrulleros
+// municipales (pz_f1): auto blanco, franja verde baja que da toda la vuelta (también por la trompa) y, atrás en los costados, la vela del logo
+// en celeste y verde. Se pinta en el shader con la posición local: sin textura ni malla por auto.
 MAT_PAINT.onBeforeCompile = sh => {
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aMetal; varying float vMetal;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMetal = aMetal;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vMetal;').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= vMetal;');
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aMetal; attribute vec4 aLiv; varying float vMetal; varying vec4 vLiv; varying vec3 vLP, vLN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMetal = aMetal; vLiv = aLiv; vLP = position; vLN = normal;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vMetal; varying vec4 vLiv; varying vec3 vLP, vLN;').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= vMetal;')
+    .replace('#include <color_fragment>', `#include <color_fragment>
+    if ( vLiv.x > .5 ) {
+      float y = vLP.y - vLiv.y, sd = step( .55, abs( vLN.x ) );
+      vec3 VERDE = vec3( .045, .40, .05 ), CELESTE = vec3( .09, .42, .74 );
+      float fr = step( .13, y ) * step( y, .26 );
+      // vela: triángulo de base abajo y punta arriba, ocupa el último metro y pico del costado; mitad trasera celeste, delantera verde
+      float u = ( vLP.z - vLiv.z - .14 ) / 1.2, v = ( y - .3 ) / max( .2, vLiv.w - vLiv.y - .34 );
+      float tri = sd * step( 0., u ) * step( u, 1. ) * step( 0., v ) * step( v, 1. - abs( u - .45 ) * 2. );
+      if ( fr > .5 ) diffuseColor.rgb = VERDE;
+      else if ( tri > .5 ) diffuseColor.rgb = u < .45 ? CELESTE : VERDE;
+    }`);
 };
 // detalles (vidrios, burletes, cromo, ópticas, faros, parrillas, plásticos, patente): un solo material con el atlas; la patente se corre por
 // instancia (aInst.xy), aInst.z = freno, aInst.w = luces prendidas (0 en los estacionados)
@@ -303,12 +317,12 @@ const WHEELS = wheelsIM(WHEEL_GEO.hi), WHEELS_LO = wheelsIM(WHEEL_GEO.lo);
 function fleet(kind) {
   if (FLEET[kind]) return FLEET[kind];
   const G = carGeo(kind), cap = FLEET_CAP;
-  const metal = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1), inst = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
-  metal.setUsage(THREE.DynamicDrawUsage); inst.setUsage(THREE.DynamicDrawUsage); G.paint.setAttribute('aMetal', metal); G.detail.setAttribute('aInst', inst);
+  const metal = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1), inst = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), liv = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+  for (const a of [metal, inst, liv]) a.setUsage(THREE.DynamicDrawUsage); G.paint.setAttribute('aMetal', metal); G.paint.setAttribute('aLiv', liv); G.detail.setAttribute('aInst', inst);
   const mk = (g, m, cast) => { const im = new THREE.InstancedMesh(g, m, cap); im.count = 0; im.visible = false; im.frustumCulled = false; im.castShadow = cast; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); return im; };
   const paint = mk(G.paint, MAT_PAINT, true); paint.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); paint.instanceColor.setUsage(THREE.DynamicDrawUsage);
   const lens = mk(G.lens, MAT_LENS, false); lens.renderOrder = 2;
-  return FLEET[kind] = { paint, detail: mk(G.detail, MAT_DETAIL, false), lens, metal, inst, n: 0, cap };
+  return FLEET[kind] = { paint, detail: mk(G.detail, MAT_DETAIL, false), lens, metal, inst, liv, n: 0, cap };
 }
 // Copia la posición de cada auto visible a sus instancias. Corre en scene.onBeforeRender: three ya actualizó las matrices del mundo y todavía
 // no armó la lista de dibujo ni el mapa de sombra; así respeta cualquier cambio de root.visible hecho en el cuadro (por ejemplo, el juego).
@@ -324,12 +338,12 @@ function syncFleet(cam) {
     const M = r.body.matrixWorld; _sph.center.setFromMatrixPosition(M); _sph.radius = r.d.L / 2 + 12;
     if (cam && !_fr.intersectsSphere(_sph)) continue;
     const F = FLEET[c.kind]; if (F.n >= F.cap) continue; const i = F.n++;
-    F.paint.setMatrixAt(i, M); F.detail.setMatrixAt(i, M); F.lens.setMatrixAt(i, M); F.paint.setColorAt(i, r.color); F.metal.setX(i, r.metal);
+    F.paint.setMatrixAt(i, M); F.detail.setMatrixAt(i, M); F.lens.setMatrixAt(i, M); F.paint.setColorAt(i, r.color); F.metal.setX(i, r.metal); F.liv.setXYZW(i, ...r.liv);
     F.inst.setXYZW(i, r.pu, r.pv, c.brake, c.mode === 'drive' || c.mode === 'man' ? 1 : 0);
     const far = cam && _sph.center.distanceToSquared(_cp) > WHEEL_FAR2;
     for (const w of r.wheels) { if (far) { if (nl < WHEEL_CAP) WHEELS_LO.setMatrixAt(nl++, w.w.matrixWorld); } else if (nw < WHEEL_CAP) WHEELS.setMatrixAt(nw++, w.w.matrixWorld); }
   }
-  for (const k in FLEET) { const F = FLEET[k]; for (const im of [F.paint, F.detail, F.lens]) { im.count = F.n; im.visible = F.n > 0; im.instanceMatrix.needsUpdate = true; } F.paint.instanceColor.needsUpdate = F.metal.needsUpdate = F.inst.needsUpdate = true; }
+  for (const k in FLEET) { const F = FLEET[k]; for (const im of [F.paint, F.detail, F.lens]) { im.count = F.n; im.visible = F.n > 0; im.instanceMatrix.needsUpdate = true; } F.paint.instanceColor.needsUpdate = F.metal.needsUpdate = F.inst.needsUpdate = F.liv.needsUpdate = true; }
   for (const [W, n] of [[WHEELS, nw], [WHEELS_LO, nl]]) { W.count = n; W.visible = n > 0; W.instanceMatrix.needsUpdate = true; }
 }
 { const prev = scene.onBeforeRender; scene.onBeforeRender = function (...a) { prev.apply(this, a); syncFleet(a[2]); }; }
@@ -339,8 +353,11 @@ function makeCar(kind, color) {
   for (const [sx, z, front] of [[-1, d.wo + d.wb / 2, 1], [1, d.wo + d.wb / 2, 1], [-1, d.wo - d.wb / 2, 0], [1, d.wo - d.wb / 2, 0]]) { const piv = new THREE.Object3D(); piv.position.set(sx * (d.W / 2 - d.tw / 2 - .03), d.wr, z); root.add(piv); const w = new THREE.Object3D(); w.scale.set(d.tw, d.wr, d.wr); if (sx < 0) w.rotation.y = Math.PI; piv.add(w); wheels.push({ piv, w, front }); }
   const beam = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 9).rotateX(-Math.PI / 2).translate(0, .03, d.L / 2 + 4.6), BEAM_MAT); beam.renderOrder = 3; beam.visible = false; root.add(beam);
   const pl = Math.floor(Math.random() * PLATE_N);
-  return { root, body, wheels, d, beam, color: new THREE.Color(color), metal: l > .85 || l < .09 ? .15 : 1, pu: (pl % 4) * PLATE_W / 512, pv: -Math.floor(pl / 4) * PLATE_H / 512 };
+  const P = CAR_PROF[kind], zr = Math.min(...P.top.map(p => p[0]));
+  return { root, body, wheels, d, beam, color: new THREE.Color(color), metal: l > .85 || l < .09 ? .15 : 1, pu: (pl % 4) * PLATE_W / 512, pv: -Math.floor(pl / 4) * PLATE_H / 512, liv: [0, d.yb, zr, P.win[0][1] - .03] };
 }
+// G059: patrullero municipal estacionado (pz_f1): utilitario tipo Kangoo blanco liso con la librea de la Municipalidad
+function patrullero(x, z, yaw) { const c = staticParked(x, z, yaw, 'van'), r = c.rig; r.color.set('#f3f4f1'); r.metal = .15; r.liv[0] = 1; return c; }
 // luces según la hora (n = noche 0..1): compartidas por todos los autos; el reflejo de la calle se apaga de noche
 function carLights(n) { CAR_U.uHead.value = .2 + n * 6; CAR_U.uTail.value = .3 + n * 1.6; BEAM_MAT.opacity = n * .28; const env = lerp(1, .12, n); MAT_PAINT.envMapIntensity = 1.1 * env; MAT_DETAIL.envMapIntensity = 1.2 * env; MAT_LENS.envMapIntensity = 2.4 * env; MAT_WHEEL.envMapIntensity = env; }
 const CARS = [], ALLCARS = [];
@@ -399,7 +416,10 @@ function updateTraffic(dt, t) { for (const c of CARS) c.update(dt, t); spawnT -=
 function staticParked(x, z, yaw, kind) { const c = new Car(kind); c.active = false; c.mode = 'static'; CARS.splice(CARS.indexOf(c), 1); c.rig.root.visible = true; c.rig.root.position.set(x, carY(x, z), z); c.rig.root.rotation.y = yaw; return c; }
 function initTraffic() {
   for (const x of [-30, -18, -6, 22, 32]) staticParked(x, RC - PARKOFF, Math.PI / 2);
-  for (const z of [-8, 6, 20, 32]) staticParked(RC - PARKOFF, z, Math.PI);
+  // G059: dos patrulleros municipales contra el cordón de la plaza sobre Madero (pz_f1: cámara en (36,1; 13,8) mirando a +x, autos a ~10 m;
+  // el del centro de la foto queda en z ≈ 15,5 y el que asoma a la derecha en z ≈ 21,7), los dos con la trompa hacia −z (mano de Madero)
+  for (const z of [-8, 6, 32]) staticParked(RC - PARKOFF, z, Math.PI);
+  for (const z of [15.5, 21.7]) patrullero(RC - PARKOFF, z, Math.PI);
   for (const z of [-32, -18, 8, 24]) staticParked(-(RC - PARKOFF), z, 0);
   // G045: Madero al sur de Constitución (con_36): fila casi continua contra los dos cordones, todos mirando a −z (mano única). La calzada
   // va de RE a RO (7,6 m) y el carril de circulación está en RC + 1: del lado este solo entran autos de hasta 1,75 m de ancho para no

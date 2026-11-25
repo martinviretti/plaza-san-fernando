@@ -812,6 +812,6 @@
     "evidence": [
       "pz_f1"
     ],
-    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): Se separa de G006, que queda cerrado."
+    "notes": "critico-visual 2026-11-24 (main 081b228, integrado): Se separa de G006, que queda cerrado. | plaza-vida 2026-11-25: dos patrulleros (patrullero() en vehiculos.js) contra el cordón de la plaza sobre Madero, trompa a −z. Medido en pz_f1 (cámara (36,1; 13,8) a 133°, mira a +x; autos a ~10,3 m): el del centro en z ≈ 15,5 y el que asoma a la derecha en z ≈ 21,7 (se sacó el auto genérico que estaba en z = 20). Librea por instancia en el shader de la pintura (atributo aLiv, posición local del auto): blanco liso, franja verde baja que da toda la vuelta y la vela del logo (triángulo celeste y verde) atrás en los costados. Sin texturas ni mallas nuevas: 0 draw calls extra (vp_pz_f1 en Media: 149 calls). Supuestos: modelo tipo Kangoo para los dos (la silueta del 'van' existente; el del centro podría ser otro utilitario), sin el texto 'San Fernando' de la puerta delantera, logo simplificado a un triángulo de dos colores. Capturas en Media: qa/out/g059_vp_pz_f1.png, g059_patrulleros_cerca.png, g059_patrulleros_frente.png."
   }
 ]
