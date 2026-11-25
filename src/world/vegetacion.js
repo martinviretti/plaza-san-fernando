@@ -2,13 +2,15 @@
    Árboles, pasto, flores
    ============================================================ */
 const FOL = [];
-const COLS = { tipa: ['#6f8f3c', '#7b9a43', '#5f8235', '#86a24a', '#678a3a'], jac: ['#8b72d4', '#9a80e2', '#7b62c4', '#a48be6', '#8569cf', '#5f8a3c'], plat: ['#4e7a31', '#5b8738', '#46702c', '#679340'], palo: ['#4f7a2f', '#5d8a36', '#6b9440'], fres: ['#58842f', '#64903a', '#4b7429'], frisia: ['#c6cf47', '#b9c43d', '#d3d95a', '#aebb3a'], casque: ['#d97aa6', '#c96a97', '#e28bb3', '#6f8f3c', '#5f8235'], shrub: ['#3f6b2c', '#4a7733', '#557f3a'], platano: ['#5f7d32', '#6f8a3a', '#7f9644', '#54722d', '#8a9c4c'] };
+const COLS = { tipa: ['#6f8f3c', '#7b9a43', '#5f8235', '#86a24a', '#678a3a'], jac: ['#8b72d4', '#9a80e2', '#7b62c4', '#a48be6', '#8569cf', '#5f8a3c'], plat: ['#4e7a31', '#5b8738', '#46702c', '#679340'], palo: ['#4f7a2f', '#5d8a36', '#6b9440'], fres: ['#58842f', '#64903a', '#4b7429'], frisia: ['#c6cf47', '#b9c43d', '#d3d95a', '#aebb3a'], casque: ['#d97aa6', '#c96a97', '#e28bb3', '#6f8f3c', '#5f8235'], shrub: ['#3f6b2c', '#4a7733', '#557f3a'], platano: ['#93a85a', '#a2b468', '#889e52', '#adbc72', '#7f9550', '#9cae5e'] }; // G055: plátano en febrero = verde amarillento claro, poco saturado
 const TRUNKS = [];
 // tw (árboles, G044): {from, key, col, r}. Las tarjetas no se reparten sueltas en toda la esfera (quedaban racimos flotando contra el cielo):
 // se arman 'subs' ramilletes, cada uno en la punta de una ramita que nace de tw.from, y las tarjetas se juntan alrededor de esas puntas
 function cluster(c, rad, n, cols, crown, crownR, size, flat = .7, tw = null) {
   const tq = new THREE.Quaternion(), te = new THREE.Euler(), subs = [];
-  if (tw) {
+  // tw.ao: piso del oscurecimiento interior (G055: el plátano no baja tanto); tw.rr: radio de cada ramillete relativo a rad (más grande = menos huecos)
+  const aoLo = tw && tw.ao || .38, rrK = tw && tw.rr || .42;
+  if (tw && tw.from) {
     const ns = Math.max(2, Math.round(n / 5));
     for (let k = 0; k < ns; k++) {
       const d = new V3(R(-1, 1), R(-.4, 1), R(-1, 1)).normalize(), s = new V3(c.x + d.x * rad * R(.3, .72), c.y + d.y * rad * flat * R(.3, .72), c.z + d.z * rad * R(.3, .72));
@@ -18,10 +20,10 @@ function cluster(c, rad, n, cols, crown, crownR, size, flat = .7, tw = null) {
   }
   for (let i = 0; i < n; i++) {
     const u = new V3(R(-1, 1), R(-1, 1), R(-1, 1)); if (u.lengthSq() > 1 || u.lengthSq() < .01) { i--; continue; }
-    const o = subs.length ? subs[i % subs.length] : c, rr = subs.length ? rad * .42 : rad;
+    const o = subs.length ? subs[i % subs.length] : c, rr = subs.length ? rad * rrK : rad;
     const p = new V3(o.x + u.x * rr, o.y + u.y * rr * flat, o.z + u.z * rr); te.set(R(-1.3, 1.3), R(0, 6.28), R(-1.3, 1.3)); tq.setFromEuler(te);
     const out = new V3().subVectors(p, crown).normalize().multiplyScalar(.75).add(new V3().subVectors(p, c).normalize().multiplyScalar(.55)).add(new V3(0, .35, 0)).normalize();
-    const hgt = clamp((p.y - (crown.y - crownR * .7)) / (crownR * 1.4), 0, 1), inner = clamp(p.distanceTo(crown) / crownR, 0, 1), ao = clamp(.42 + hgt * .38 + inner * .32, .38, 1.06);
+    const hgt = clamp((p.y - (crown.y - crownR * .7)) / (crownR * 1.4), 0, 1), inner = clamp(p.distanceTo(crown) / crownR, 0, 1), ao = clamp(aoLo + .04 + hgt * .38 + inner * .32, aoLo, 1.06);
     FOL.push({ p, q: tq.clone(), s: R(size[0], size[1]), col: new THREE.Color(pick(cols)).multiplyScalar(ao * R(.9, 1.08)), out });
   }
 }
@@ -57,8 +59,14 @@ function tPlatano(x, z, sc = 1, tk = 1) { // tk: grosor relativo de tronco y ram
   }
   const crown = new V3(), all = tips.concat(twigs); all.forEach(t => crown.add(t)); crown.divideScalar(all.length);
   const cr = Math.max(...all.map(t => Math.hypot(t.x - crown.x, t.z - crown.z))) + 2.5 * sc;
-  for (const t of tips) cluster(t.clone().add(new V3(0, .6 * sc, 0)), R(2.4, 3.1) * sc, 16, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .65, { from: t, key: 'platBark', col: tint, r: .055 * sc * tk });
-  for (const t of twigs) cluster(t, R(2, 2.7) * sc, 11, COLS.platano, crown, cr, [1.4 * sc, 2.2 * sc], .62, { from: t, key: 'platBark', col: tint, r: .04 * sc * tk });
+  // G055: ramilletes más anchos (rr .58) y con más tarjetas, interior menos oscuro (ao .55): la copa se lee como un techo continuo y no como pompones
+  const F = { ao: .55, rr: .58 };
+  for (const t of tips) cluster(t.clone().add(new V3(0, .6 * sc, 0)), R(2.6, 3.3) * sc, 20, COLS.platano, crown, cr, [1.6 * sc, 2.6 * sc], .62, { ...F, from: t, key: 'platBark', col: tint, r: .055 * sc * tk });
+  for (const t of twigs) cluster(t, R(2.2, 2.9) * sc, 13, COLS.platano, crown, cr, [1.5 * sc, 2.4 * sc], .6, { ...F, from: t, key: 'platBark', col: tint, r: .04 * sc * tk });
+  // relleno: entre cada ramillete y el vecino más cercano otro ramillete a mitad de camino, y un toldo chato arriba del centro de la copa
+  const pairs = new Set();
+  for (const a of all) { let b = null, db = 1e9; for (const o of all) { const d = o === a ? 1e9 : a.distanceToSquared(o); if (d < db) { db = d; b = o; } } const key = [all.indexOf(a), all.indexOf(b)].sort().join(); if (!b || pairs.has(key)) continue; pairs.add(key); if (db > 4 * sc * sc) cluster(a.clone().lerp(b, .5).add(new V3(0, .9 * sc, 0)), R(1.8, 2.3) * sc, 7, COLS.platano, crown, cr, [1.6 * sc, 2.4 * sc], .55, F); }
+  cluster(crown.clone().add(new V3(0, 1.4 * sc, 0)), cr * .55, 16, COLS.platano, crown, cr, [1.8 * sc, 2.6 * sc], .35, F);
   TRUNKS.push({ x, z, r: .55 * sc });
 }
 function frondGeo(top, az, el, L, W, droop) { const H = new V3(Math.cos(az), 0, Math.sin(az)), S = new V3(-Math.sin(az), 0, Math.cos(az)), N = 10, pos = [], uv = []; const P = (t, side) => { const d = L * t, w = W * Math.sin(Math.PI * Math.min(1, t * 1.05 + .04)) * (1 - t * .3) + .02; return new V3().copy(top).addScaledVector(H, d * Math.cos(el)).addScaledVector(UP, d * Math.sin(el) - droop * d * d).addScaledVector(S, side * w / 2).addScaledVector(UP, -Math.abs(side) * w * .2); }; for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N; for (const [sa, sb, va, vb] of [[-1, 0, 0, .5], [0, 1, .5, 1]]) { const a = P(t0, sa), b = P(t1, sa), c = P(t1, sb), d = P(t0, sb); for (const [v, uu, vv] of [[a, t0, va], [b, t1, va], [c, t1, vb], [a, t0, va], [c, t1, vb], [d, t0, vb]]) { pos.push(v.x, v.y, v.z); uv.push(uu, vv); } } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; }
@@ -245,9 +253,9 @@ function buildTrees(root) {
   // En con_36 superan el 3er piso y las copas casi se tocan sobre la calle: más grandes y de tronco más grueso que el resto de las veredas
   for (const x of [RE - .9, RO + .9]) for (let z = -62; z >= -120; z -= R(8.5, 9.5)) if (!occupied(x, z)) streetPlat(x + R(-.15, .15), z, R(1.05, 1.2), .72);
   flush(root);
-  foliageIM(root, FOL, T.leaf, true);
-  // G014: tubos de aguja de las araucarias: una instancia aparte con textura de escobilla (cartas alargadas a lo largo de la rama)
-  foliageIM(root, NEEDLE, needleTex(), true);
+  foliageIM(root, FOL, T.leaf, true, 1.4);
+  // G014: borlas de las araucarias: una instancia aparte con textura de escobilla; la aguja es gruesa y casi no transmite luz
+  foliageIM(root, NEEDLE, needleTex(), true, .25);
   // G043: tarjetas de hoja de los setos (quietos: sin viento)
   foliageIM(root, HEDGE, T.leaf, false);
 }
@@ -257,12 +265,25 @@ function buildTrees(root) {
 // convierte ese borde en cobertura parcial; sin MSAA (Media) el corte queda en .5 del alfa afilado (= el alphaTest de antes, .42).
 // three 0.160 fuerza alfa 1 en materiales opacos (OPAQUE), así que el alfa se escribe a mano en la salida.
 const FOL_CUT = { value: .5 };
-function foliageIM(root, list, map, wind) {
+// G055: contraluz. Las hojas dejan pasar luz: cuando el sol queda detrás de la tarjeta respecto de la cámara se suma luz transmitida,
+// amarillenta (la hoja filtra el azul), con la sombra ya aplicada (así el interior de la copa, a la sombra de otras hojas, no brilla).
+// Va dentro del bucle de luces direccionales de three (lights_fragment_begin), después del RE_Direct, donde directLight ya trae la sombra.
+// trans: intensidad (0 = sin contraluz, el término ni se compila).
+function translucentLights(trans) {
+  const ch = THREE.ShaderChunk.lights_fragment_begin, i0 = ch.indexOf('NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'), call = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );', i1 = ch.indexOf(call, i0);
+  if (!trans || i0 < 0 || i1 < 0) return ch;
+  const add = `
+		{ float bk = saturate( dot( - geometryViewDir, directLight.direction ) ), wr = saturate( dot( - geometryNormal, directLight.direction ) );
+		  reflectedLight.directDiffuse += uTrans * directLight.color * material.diffuseColor * vec3( 1.12, 1.06, .55 ) * RECIPROCAL_PI * ( .45 * wr + 1.6 * pow( bk, 3.0 ) ); }`;
+  return ch.slice(0, i1 + call.length) + add + ch.slice(i1 + call.length);
+}
+function foliageIM(root, list, map, wind, trans = 0) {
   if (!list.length) return null;
   const mat = std({ map, side: THREE.DoubleSide, roughness: .9 });
   // la normal de la copa se inclina hacia la cámara: vista desde abajo (rasante) el Fresnel del cielo las ponía casi blancas
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uCut = FOL_CUT;
+    sh.uniforms.uCut = FOL_CUT; sh.uniforms.uTrans = { value: trans };
+    sh.fragmentShader = 'uniform float uTrans;\n' + sh.fragmentShader.replace('#include <lights_fragment_begin>', translucentLights(trans));
     sh.vertexShader = 'attribute vec3 aOut;\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(aOut);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif');
     sh.fragmentShader = 'uniform float uCut;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\nvec3 normal = normalize( normalize( vNormal ) + vec3( 0.0, 0.0, 0.9 ) );\nvec3 nonPerturbedNormal = normal;')
       .replace('#include <alphatest_fragment>', `{ vec2 tsz = vec2( textureSize( map, 0 ) ), ddx = dFdx( vMapUv * tsz ), ddy = dFdy( vMapUv * tsz );
@@ -270,6 +291,7 @@ function foliageIM(root, list, map, wind) {
   a = clamp( ( a - 0.42 ) / max( fwidth( a ), 1e-4 ) + 0.5, 0.0, 1.0 ); if ( a < uCut ) discard; diffuseColor.a = a; }`)
       .replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, uCut > 0.25 ? 1.0 : diffuseColor.a );');
   };
+  mat.customProgramCacheKey = () => 'fol' + (trans > 0 ? 't' : ''); // con y sin contraluz el shader es distinto: que no compartan programa
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .42 });
   if (wind) { windPatch(mat, 'leaf'); windPatch(depth, 'leaf'); }
   const geo = new THREE.PlaneGeometry(1, 1), outArr = new Float32Array(list.length * 3), im = new THREE.InstancedMesh(geo, mat, list.length), mtx = new THREE.Matrix4(), inv = new THREE.Quaternion();
